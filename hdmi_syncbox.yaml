@@ -351,6 +351,16 @@ light:
             using hdmi_syncbox::SyncBox;
             for (int i = 0; i < it.size(); i++)
               it[i] = id(box).progress_color(i, t / 6000.0f, t < 6000 ? SyncBox::LOADING : SyncBox::LOADED);
+      # Une couleur par bloc, choisie dans l'appli. Un bloc sans couleur valable est en blanc chaud.
+      - addressable_lambda:
+          name: "Paint"
+          update_interval: 50ms
+          lambda: |-
+            const auto &text = id(paint_colours).state;
+            for (int i = 0; i < it.size(); i++) {
+              const int32_t c = hdmi_syncbox::paint_colour(text.c_str(), text.size(), i);
+              it[i] = c < 0 ? Color(255, 180, 107) : Color((uint8_t) (c >> 16), (uint8_t) (c >> 8), (uint8_t) c);
+            }
 
 globals:
   # Dernier mode affiche. ESPHome l'oublie si le courant est coupe pendant que les LED sont eteintes.
@@ -513,6 +523,16 @@ text_sensor:
 # Shared color calibration: use a white test screen for RGB gain, a black screen for
 # black level, and gray or colored screens for gamma and saturation.
 # Apply restored settings through on_value so the controls and device agree after reboot.
+text:
+  # 28 blocs x 6 chiffres hexadecimaux, en partant du cable. Changer la taille ferait perdre le dessin garde.
+  - platform: template
+    name: "Paint colours"
+    id: paint_colours
+    optimistic: true
+    restore_value: true
+    max_length: 168
+    mode: text
+
 select:
   - platform: template
     id: follow_profile

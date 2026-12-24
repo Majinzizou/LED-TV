@@ -541,7 +541,7 @@ Color SyncBox::progress_color(size_t zone, float done, Progress state) const {
   const int position = __builtin_popcount(this->lit_zones_ & ((1UL << zone) - 1));
   // From the bottom left to the bottom right of the TV, whichever side the cable is on.
   const int place = this->clockwise_ ? position : count - 1 - position;
-  const float level = state == LOADING ? 0.04f + 0.66f * bar_level(done, place, count) : 0.7f;
+  const float level = state == LOADING ? 0.7f * bar_level(done, place, count) : 0.7f;  // Blocks not reached yet stay off.
   const Color c = state == LOADING ? Color(10, 132, 255) : state == LOADED ? Color(0, 255, 60) : Color(255, 0, 0);
   return Color((uint8_t) (c.r * level), (uint8_t) (c.g * level), (uint8_t) (c.b * level));
 }

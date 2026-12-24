@@ -20,6 +20,7 @@ The LEDs behind the TV follow the colours at the edge of the picture. The app ru
 - **4 languages**: the phone's language is picked automatically and can be changed in Settings
 - **Automatic settings**: the best settings come back each time you switch to screen following, or “Mine” to keep your own
 - **10 ready-made moods**: Game, Movie, Sport, Night, Reading, Relax, Fireplace, Ocean, Stars and Party, plus 12 of your own
+- **Paint block by block**: one colour per block, with your finger on the TV drawing, and save it as a mood
 - **Loading bar on the LEDs** during an update: blue, green at the end, red if it fails
 - **Game and Movie profiles**: the chosen profile comes back each time you switch to screen following
 - **Adjust the colours**: white, grey, red, green and blue, by comparing the wall with the phone

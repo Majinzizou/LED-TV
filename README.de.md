@@ -20,6 +20,7 @@ Die LEDs hinter dem TV folgen den Farben am Bildrand. Die App läuft in der Box:
 - **4 Sprachen**: Die Sprache des Handys wird automatisch gewählt und lässt sich unter Optionen ändern
 - **Automatische Einstellungen**: Bei jedem Wechsel zur Bildfolge kommen die besten Einstellungen zurück, oder „Meine“ für die eigenen
 - **10 fertige Stimmungen**: Spiel, Film, Sport, Nacht, Lesen, Entspannen, Kamin, Ozean, Sterne und Party, dazu 12 eigene
+- **Block für Block malen**: eine Farbe pro Block, mit dem Finger auf der TV-Zeichnung, als Stimmung speicherbar
 - **Ladebalken auf den LEDs** während eines Updates: blau, am Ende grün, rot bei einem Fehler
 - **Profile Spiel und Film**: Das gewählte Profil kommt bei jedem Wechsel zur Bildfolge zurück
 - **Farben einstellen**: Weiß, Grau, Rot, Grün und Blau, durch Vergleich der Wand mit dem Handy

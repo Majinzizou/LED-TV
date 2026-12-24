@@ -29,6 +29,21 @@ constexpr uint32_t strip_power_scale(uint32_t load) {
   return load <= limit ? 256U : limit * 256U / load;
 }
 
+// Painted colours: six hex digits per zone, zone 0 first. Returns 0xRRGGBB, or -1 when the text has no valid colour there.
+inline int32_t paint_colour(const char *text, size_t length, size_t zone) {
+  if (zone >= length / 6)
+    return -1;
+  int32_t value = 0;
+  for (size_t i = zone * 6; i < zone * 6 + 6; i++) {
+    const char c = text[i];
+    const int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+    if (digit < 0)
+      return -1;
+    value = value * 16 + digit;
+  }
+  return value;
+}
+
 // Loading bar: how full block `position` of `count` is, 0 to 1. The first block lights at once, to show that it started.
 inline float bar_level(float done, int position, int count) {
   const float filled = std::max(done * count, 0.3f);

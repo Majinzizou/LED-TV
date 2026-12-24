@@ -205,6 +205,13 @@ Cheminée|Fireplace|Chimenea|Kamin
 Océan|Ocean|Océano|Ozean
 Fête|Party|Fiesta|Party
 Chargement|Loading|Carga|Ladebalken
+Une couleur|One colour|Un color|Eine Farbe
+Bloc par bloc|Block by block|Bloque a bloque|Block für Block
+Choisis une couleur, puis touche les blocs autour de la TV ou glisse dessus.|Pick a colour, then tap the blocks around the TV or slide over them.|Elige un color y toca los bloques alrededor de la TV o desliza sobre ellos.|Wähle eine Farbe und tippe auf die Blöcke um den TV oder wische darüber.
+Tout peindre|Paint all|Pintar todo|Alles malen
+Gomme|Eraser|Goma|Radierer
+Peindre le bloc {0}|Paint block {0}|Pintar el bloque {0}|Block {0} bemalen
+Peintes bloc par bloc|Painted block by block|Pintados bloque a bloque|Block für Block bemalt
 Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
  (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
 Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
@@ -293,7 +300,7 @@ Démo, sans vraies LED|Demo, no real LEDs|Demo, sin LED reales|Demo ohne echte L
 const DICT = new Map(lang === 'fr' ? [] : WORDS.trim().split('\n').map(l => l.split('|')).map(c => [c[0], c[Object.keys(LANGS).indexOf(lang)]]));
 const tr = (s, ...a) => (DICT.get(s) || s).replace(/\{(\d)\}/g, (_, i) => a[i]);
 const pc = v => Math.round(v) + (lang === 'en' ? '%' : ' %'), dec = v => lang === 'en' ? String(v) : String(v).replace('.', ',');
-const L = 'light/TV Backlight', N = n => 'number/' + n, ZONES = 28;
+const L = 'light/TV Backlight', N = n => 'number/' + n, ZONES = 28, PAINT = 'Paint', PT = 'text/Paint colours';
 const S = {}, sent = {};
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
 const FX = [['Rainbow', tr('Arc-en-ciel')], ['Rainbow fast', tr('Arc-en-ciel rapide')], ['Color wipe', tr('Balayage')],
@@ -351,17 +358,22 @@ const okNum = (n, v) => typeof v === 'number' && Number.isFinite(v) && !!RANGE[n
 const MAX_MOODS = 12;
 // Ce qu'une ambiance de suivi retient. Dans le boitier, les valeurs sont rangees dans cet ordre : ajouter a la fin seulement.
 const KEPT = [BL, SM, SA, HS, PW, DP];
-const packMood = o => o.n ? {...o, n: KEPT.map(k => o.n[k] ?? null)} : o;
+// Le dessin : 28 couleurs a la suite, sans #. Dans une ambiance il est envoye en base64, plus court, pour que 12 tiennent dans le boitier.
+const isPaint = t => typeof t === 'string' && t.length === ZONES * 6 && /^[0-9a-f]*$/.test(t);
+const packPaint = t => btoa(String.fromCharCode(...t.match(/../g).map(h => parseInt(h, 16))));
+const openPaint = t => { if (isPaint(t)) return t; try { const h = [...atob(t)].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join(''); return isPaint(h) ? h : null; } catch { return null; } };
+const packMood = o => o.p ? {...o, p: packPaint(o.p)} : o.n ? {...o, n: KEPT.map(k => o.n[k] ?? null)} : o;
 const cut = t => [...String(t).replace(/\s+/g, ' ').trim()].slice(0, 20).join('').trim();
 // Une ambiance lue dans un fichier ou dans le telephone : ne garde que ce qui est connu et valable.
 function cleanMood(o) {
-  if (!o || typeof o.name !== 'string' || !cut(o.name) || !(['Ambilight', 'None'].includes(o.fx) || FX.some(f => f[0] === o.fx))) return null;
+  if (!o || typeof o.name !== 'string' || !cut(o.name) || !(['Ambilight', 'None'].includes(o.fx) || o.fx === PAINT && openPaint(o.p) || FX.some(f => f[0] === o.fx))) return null;
   const m = {name: cut(o.name), fx: o.fx};
   const v = Array.isArray(o.n) ? Object.fromEntries(KEPT.map((k, i) => [k, o.n[i]])) : o.n;
   if (o.fx === 'Ambilight') m.n = Object.fromEntries(KEPT.filter(n => okNum(n, v?.[n])).map(n => [n, v[n]]));
   else {
     m.b = Number.isFinite(o.b) ? Math.min(255, Math.max(3, Math.round(o.b))) : 255;
-    m.c = /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#ffffff';
+    if (o.fx === PAINT) m.p = openPaint(o.p);
+    else m.c = /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#ffffff';
   }
   return m;
 }
@@ -473,9 +485,15 @@ input[type=range]::-moz-range-thumb{width:1.75rem;height:1.75rem;border:0;border
 #dh{--track:linear-gradient(90deg,#ed3b3b,#eded3b,#3bed3b,#3beded,#3b3bed,#ed3bed,#ed3b3b)}
 #patch{height:7rem;border-radius:1rem;margin:1rem 0;border:1px solid var(--ctl)}
 #profrow{margin-top:.625rem}
-#tints{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;justify-items:center;padding:1rem 0}
+#color{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}#color[hidden]{display:none}
+#tints{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem .25rem;justify-items:center;padding:1rem 0}
 #tints button{width:3rem;height:3rem;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 #tints [aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--link)}
+#paint{display:grid;gap:.75rem;padding:.25rem 0 1rem}#paint div{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}#paint [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--link)}
+/* La TV reste visible pendant qu'on choisit une couleur plus bas. */
+#stage:has(.pt){position:sticky;top:calc(.5rem + env(safe-area-inset-top,0px));z-index:5}
+#tv [data-i]{outline:none}#tv [data-i]:focus-visible{stroke-opacity:.45}
+#tv.pt{touch-action:none;user-select:none;-webkit-user-select:none}#tv.pt [data-i]{cursor:crosshair;pointer-events:stroke}
 #pick{width:3.5rem;height:2.25rem;border:0;border-radius:.75rem;background:none;padding:0}
 #fx{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
 #fx button{background:var(--card);min-height:3.25rem}
@@ -548,7 +566,7 @@ document.body.innerHTML = `<main>
 ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur')], ['data-m=fx', tr('Effets')]])}
 <p class=mut id=hint></p>
 <div class=list id=pwr><label class=sl><span class=row>${tr('Puissance du suivi')}<output id=pwo></output></span><input type=range id=pwi min=50 max=300 step=10></label></div>
-<div id=color class=list hidden><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div></div>
+<div id=color hidden><div class=seg id=how><i class=th></i><button data-w=one>${tr('Une couleur')}</button><button data-w=paint>${tr('Bloc par bloc')}</button></div><p class=mut id=pth>${tr('Choisis une couleur, puis touche les blocs autour de la TV ou glisse dessus.')}</p><div class=list><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div><div id=paint><div><button id=pall>${tr('Tout peindre')}</button><button id=prub>${tr('Gomme')}</button></div></div></div></div>
 <div id=fx hidden></div></section>
 <section><h2>${tr('Ambiances')}</h2><div id=moods></div></section>
 <section><h2>${tr('Mes ambiances')}</h2><div id=mine></div></section>
@@ -601,7 +619,7 @@ $('#fx').innerHTML = FX.map(([k, t]) => `<button data-e="${k}">${t}</button>`).j
 
 // Une seule requete a la fois : le boitier est petit. Seule la derniere valeur de chaque commande compte.
 const drag = new Set();
-let lastFx = 'Rainbow';
+let lastFx = 'Rainbow', lastCol = 'None', brush = '#0a84ff';
 let live = false, tried = false, failed = false, sending = false, lostCmd = false;
 const waiting = new Map();
 // Une requete sans reponse est abandonnee : sinon elle bloquerait toutes les commandes suivantes.
@@ -666,7 +684,7 @@ const setNum = (n, v, always) => {
 const light = q => { post(L, 'turn_on', q); };
 const li = () => S[L] || {};
 const HW = 'HDR reference white', HC = 'HDR contrast', hdrMode = () => S['select/HDR mode']?.state || 'Auto';
-const mode = () => li().effect === 'Ambilight' ? 'hdmi' : !li().effect || li().effect === 'None' ? 'color' : 'fx';
+const mode = () => li().effect === 'Ambilight' ? 'hdmi' : !li().effect || ['None', PAINT].includes(li().effect) ? 'color' : 'fx';
 const hex = c => '#' + ['r', 'g', 'b'].map(k => (c?.[k] ?? 255).toString(16).padStart(2, '0')).join('');
 const rgb = h => ({r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5), 16)});
 const isSw = n => S['switch/' + n]?.state === 'ON';
@@ -696,21 +714,37 @@ function zones() {
   return out;
 }
 function on(patch, q) { Object.assign(S[L] ||= {}, {state: 'ON'}, patch); light(q); draw(); }
+// Peindre : une couleur par bloc, envoyee en entier a chaque coup de pinceau.
+const painting = () => li().state === 'ON' && li().effect === PAINT;
+const painted = () => isPaint(S[PT]?.value) ? S[PT].value : hex(li().color).slice(1).repeat(ZONES);
+function setPaint(t) {
+  const old = S[PT]?.value;
+  if (t === old) return;
+  if (isPaint(old)) note(PT, () => setPaint(old));
+  S[PT] = {...S[PT], value: t, state: t};
+  post(PT, 'set', {value: t});
+  draw();
+}
+const dab = i => { const t = painted(); setPaint(t.slice(0, i * 6) + brush.slice(1) + t.slice(i * 6 + 6)); };
 const tint = h => on({effect: 'None', color: rgb(h)}, {effect: 'None', ...rgb(h)});
 
 function draw() {
   const l = li(), isOn = l.state === 'ON', m = mode(), ready = live && !!S[L];
+  if (m === 'color' && isOn) lastCol = l.effect === PAINT ? PAINT : 'None';
   if (FX.some(f => f[0] === l.effect)) lastFx = l.effect;  // Choisi ailleurs (Siri, autre telephone) : on y revient aussi.
   const sig = S['binary_sensor/HDMI signal']?.state === 'ON';
   const hdr = live && isOn && m === 'hdmi' && sig && S['binary_sensor/HDR picture']?.state === 'ON';
   $('#hdrb').hidden = !hdr || view !== 'ctl';
   $('#st').textContent = !live ? tr(tried ? 'Boîtier injoignable' : 'Connexion…') : failed ? tr('Commande non reçue, réessaie') : !isOn ? tr('Éteintes') :
-    m === 'hdmi' ? (sig ? tr('Suivent l’écran') + (hdr && hdrMode() === 'Auto' ? tr(' · HDR détecté') : '') : tr('Pas d’image HDMI')) : m === 'color' ? tr('Couleur fixe') : l.effect === TEST ? tr('Test de placement') : l.effect === 'Standby' ? tr('Veilleuse') : (FX.find(f => f[0] === l.effect) || [, l.effect])[1];
+    m === 'hdmi' ? (sig ? tr('Suivent l’écran') + (hdr && hdrMode() === 'Auto' ? tr(' · HDR détecté') : '') : tr('Pas d’image HDMI')) : l.effect === PAINT ? tr('Peintes bloc par bloc') : m === 'color' ? tr('Couleur fixe') : l.effect === TEST ? tr('Test de placement') : l.effect === 'Standby' ? tr('Veilleuse') : (FX.find(f => f[0] === l.effect) || [, l.effect])[1];
   all('button,input,select').forEach(e => e.disabled = !ready && !e.closest('#nav,#side,.grab,#lang') && !e.dataset.sheet);
   $('#pw').setAttribute('aria-pressed', isOn);
   const press = (sel, f) => all(sel).forEach(b => b.setAttribute('aria-pressed', !!f(b)));
   press('#mode button', b => isOn && b.dataset.m === m);
-  press('#tints button', b => m === 'color' && b.dataset.h === hex(l.color));
+  press('#tints button', b => m === 'color' && b.dataset.h === (l.effect === PAINT ? brush : hex(l.color)));
+  press('#how button', b => (b.dataset.w === 'paint') === (l.effect === PAINT));
+  $('#paint').hidden = $('#pth').hidden = l.effect !== PAINT;
+  $('#prub').setAttribute('aria-pressed', brush === '#000000');
   press('#fx button', b => b.dataset.e === l.effect);
   $('#color').hidden = !isOn || m !== 'color';
   $('#fx').hidden = !isOn || m !== 'fx';
@@ -719,7 +753,7 @@ function draw() {
   if (!drag.has('pwi')) $('#pwi').value = num(PW) || 100;
   $('#pwo').textContent = pc($('#pwi').value);
   $('#hint').textContent = tr('Les LED reprennent les couleurs du bord de l’image.') + (sig && S['binary_sensor/HDR picture'] ? ' ' + tr('Rendu {0} utilisé.', S['binary_sensor/HDR picture'].state === 'ON' ? 'HDR' : 'SDR') : '');
-  if (document.activeElement !== $('#pick')) $('#pick').value = hex(l.color);
+  if (document.activeElement !== $('#pick')) $('#pick').value = l.effect === PAINT ? brush : hex(l.color);
   const b = m === 'hdmi' ? num('Ambilight brightness') : Math.round((l.brightness ?? 255) / 2.55);
   if (!drag.has('br')) $('#br').value = b;
   $('#bar').classList.toggle('off', !ready || !isOn);
@@ -766,7 +800,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.9';
+const VERSION = '3.0';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -823,8 +857,9 @@ function extra(z, off, isOn, m, l) {
   for (const v of ['ctl', 'place', 'set']) $('#v-' + v).hidden = v !== view;
   $('#stage').style.display = view === 'set' ? 'none' : '';
   $('#tv').classList.toggle('ed', view === 'place');
+  $('#tv').classList.toggle('pt', view === 'ctl' && painting());
   const mine = store.get();
-  const tiles = (l, from) => l.map((o, i) => `<button data-o=${from + i}><span class=dot style="--c:${esc(o.dot || (/^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#7d7aff'))}">${ic(I[o.icon] || I.star)}</span>${esc(o.name)}</button>`).join('');
+  const tiles = (l, from) => l.map((o, i) => `<button data-o=${from + i}><span class=dot style="--c:${esc(o.dot || (o.p ? `linear-gradient(90deg,${[0, 9, 18, 27].map(i => '#' + o.p.slice(i * 6, i * 6 + 6))})` : /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#7d7aff'))}">${ic(I[o.icon] || I.star)}</span>${esc(o.name)}</button>`).join('');
   setHTML('#moods', tiles(MOODS, 0));
   setHTML('#mine', tiles(mine, MOODS.length) +
     `<button data-sheet=moods><span class=dot>${ic(I.plus)}</span>${tr('Ajouter')}</button>`);
@@ -919,7 +954,8 @@ function extra(z, off, isOn, m, l) {
 }
 function tv(z, off, isOn, m, l) {
   const w = dim('width'), h = dim('height'), k = Math.min(230 / w, 130 / h), W = w * k, H = h * k, X = (320 - W) / 2, Y = 42 + (130 - H) / 2;
-  const col = i => !isOn || off >> i & 1 ? '#3a3e47' : l.effect === TEST ? testCol(z, i) : l.effect === 'Standby' ? hue() : m === 'color' ? hex(l.color) : `hsl(${205 + i * 190 / Math.max(1, z.length - 1)} 85% 62%)`;
+  const art = l.effect === PAINT ? painted() : '', brushing = view === 'ctl' && painting();
+  const col = i => !isOn || off >> i & 1 ? '#3a3e47' : l.effect === TEST ? testCol(z, i) : l.effect === 'Standby' ? hue() : art ? (h => h === '000000' ? '#3a3e47' : '#' + h)(art.slice(i * 6, i * 6 + 6)) : m === 'color' ? hex(l.color) : `hsl(${205 + i * 190 / Math.max(1, z.length - 1)} 85% 62%)`;
   // Le ruban est dessine d'un seul trait, en px depuis le bas du cote cable, coins arrondis.
   const flip = right() !== back, total = 2 * H + W, R = 12;
   const flat = d => d < H ? [0, H - d] : d < H + W ? [d - H, 0] : [W, d - H - W];
@@ -944,7 +980,7 @@ function tv(z, off, isOn, m, l) {
     for (let d = a + gap; d < b - gap; d += 2) pts.push(d);
     const d = 'M' + [...pts, b - gap].map(q => at(q).map(n => n.toFixed(1)).join(' ')).join('L');
     lines.push(`<path d="${d}" stroke="${col(i)}"${o ? ' stroke-dasharray="1 7"' : ''}/>`);
-    hits.push(`<path data-i="${i}" role="button" tabindex="${view === 'place' ? 0 : -1}" aria-label="${tr(o ? 'Bloc {0}, éteint' : 'Bloc {0}, allumé', i + 1)}" d="${d}" stroke="#fff" stroke-opacity="0" stroke-width="34"/>`);
+    hits.push(`<path data-i="${i}" role="button" tabindex="${view === 'place' || brushing ? 0 : -1}" aria-label="${tr(brushing ? 'Peindre le bloc {0}' : o ? 'Bloc {0}, éteint' : 'Bloc {0}, allumé', i + 1)}" d="${d}" stroke="#fff" stroke-opacity="0" stroke-width="34"/>`);
     const m = (a + b) / 2, [mx, my] = at(m), top = m > H && m < H + W;
     if (view === 'place') nums.push(`<text x="${top ? mx : mx + (mx < 160 ? -14 : 14)}" y="${top ? Y - 10 : my + 4}" fill="#fff" font-size="11" text-anchor="middle">${i + 1}</text>`);
   });
@@ -1132,12 +1168,37 @@ $('#pw').onclick = power;
 $('#mode').onclick = e => {
   const m = e.target.dataset.m;
   if (!m) return;
-  const fx = m === 'hdmi' ? 'Ambilight' : m === 'color' ? 'None' : lastFx;
+  const fx = m === 'hdmi' ? 'Ambilight' : m === 'color' ? lastCol : lastFx;
   on({effect: fx}, {effect: fx});
 };
 $('#fx').onclick = e => { const f = e.target.dataset.e; if (f) { lastFx = f; on({effect: f}, {effect: f}); } };
-$('#tints').onclick = e => { if (e.target.dataset.h) tint(e.target.dataset.h); };
-$('#pick').oninput = e => tint(e.target.value);
+const pickCol = h => { if (painting()) { brush = h; draw(); } else tint(h); };
+$('#tints').onclick = e => { if (e.target.dataset.h) pickCol(e.target.dataset.h); };
+$('#pick').oninput = e => pickCol(e.target.value);
+$('#how').onclick = e => {
+  const w = e.target.dataset.w;
+  if (!w) return;
+  if (w === 'paint' && !isPaint(S[PT]?.value)) setPaint(painted());  // La premiere fois, on part de la couleur affichee.
+  const fx = w === 'paint' ? PAINT : 'None';
+  on({effect: fx}, {effect: fx});
+};
+$('#pall').onclick = () => setPaint(brush.slice(1).repeat(ZONES));
+$('#prub').onclick = () => { brush = '#000000'; draw(); };
+{
+  let stroke = null, was = null, last = null;
+  // Un geste rapide saute des pixels : on regarde aussi le chemin entre deux points.
+  const at = e => {
+    const to = [e.clientX, e.clientY], from = last || to, n = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 8) || 1;
+    for (let k = 1; k <= n; k++) {
+      const i = document.elementFromPoint(...to.map((v, j) => from[j] + (v - from[j]) * k / n))?.closest?.('#tv [data-i]')?.dataset.i;
+      if (i && i !== was) dab(+(was = i));
+    }
+    last = to;
+  };
+  $('#tv').addEventListener('pointerdown', e => { if (e.button || stroke !== null || !live || view !== 'ctl' || !painting()) return; stroke = e.pointerId; was = last = null; past = null; at(e); });
+  addEventListener('pointermove', e => { if (e.pointerId === stroke) at(e); });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === stroke) stroke = null; });
+}
 slider($('#br'), 'br', v => {
   if (mode() === 'hdmi') setNum('Ambilight brightness', +v);
   else { const b = Math.round(v * 2.55); on({brightness: b}, {brightness: b}); }
@@ -1171,7 +1232,7 @@ all('[data-in]').forEach(b => hold(b, () => {
 }));
 const setOff = m => { setNum('Layout zones off A', m & 16383); setNum('Layout zones off B', m >> 14); };
 $('#tv').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.i) { e.preventDefault(); $('#tv').onclick(e); } };
-$('#tv').onclick = e => { const i = e.target.dataset.i; if (i && live) setOff(offMask() ^ 1 << i); };
+$('#tv').onclick = e => { const i = e.target.dataset.i; if (!i || !live) return; if (view === 'ctl') { if (painting()) dab(+i); return; } setOff(offMask() ^ 1 << i); };
 $('#allon').onclick = () => setOff(0);
 function cable(r) {
   const old = right();
@@ -1270,12 +1331,13 @@ function apply(o) {
   const p = {effect: o.fx}, q = {effect: o.fx};
   if (o.b) p.brightness = q.brightness = o.b;
   if (o.c) { p.color = rgb(o.c); Object.assign(q, rgb(o.c)); }
+  if (o.p) setPaint(o.p);
   on(p, q);  // D'abord l'effet : le boitier remet le suivi a 100 % quand il demarre.
   for (const [n, v] of Object.entries(s)) setNum(n, v, true);
 }
 const snapshot = name => {
   const l = li(), fx = l.effect === 'Standby' ? 'Ambilight' : !l.effect || l.effect === TEST ? 'None' : l.effect;
-  return fx === 'Ambilight' ? {name, fx, n: Object.fromEntries(KEPT.map(n => [n, num(n)]))} : {name, fx, b: l.brightness, c: hex(l.color)};
+  return fx === 'Ambilight' ? {name, fx, n: Object.fromEntries(KEPT.map(n => [n, num(n)]))} : fx === PAINT ? {name, fx, b: l.brightness, p: painted()} : {name, fx, b: l.brightness, c: hex(l.color)};
 };
 $('#moods').onclick = $('#mine').onclick = e => {
   const o = [...MOODS, ...store.get()][e.target.dataset.o];

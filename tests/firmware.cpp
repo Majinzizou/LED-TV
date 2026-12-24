@@ -109,6 +109,9 @@ int main() {
     for (int i = 0; i < 300; i++) { g = a.update(i < 150 ? dark : bright, t += 100); OK("puissance auto lente", std::abs(g - p) < .011f && g >= .899f && g <= 1.251f); p = g; if (i == 149) OK("scene sombre", g > 1.2f); }
     OK("scene claire", g < .92f); OK("noir ignore", a.update(black, t += 100) == g); }
   { using namespace esphome::led_local; OK("programmation", reached(599, 600, 600) && !reached(600, 600, 600) && !reached(-1, 600, 600) && !reached(599, 600, 601) && reached(1439, 0, 0) && !reached(5, -1, 5)); }
+  { const char *t = "ff0000" "00Ff7a" "12x456" "0000"; const size_t l = 22;
+    OK("peinture : rouge", paint_colour(t, l, 0) == 0xff0000); OK("peinture : majuscules", paint_colour(t, l, 1) == 0x00ff7a);
+    OK("peinture : lettre fausse", paint_colour(t, l, 2) == -1); OK("peinture : texte coupe", paint_colour(t, l, 3) == -1); OK("peinture : vide", paint_colour("", 0, 0) == -1); }
   for (int n : {1, 16, 28}) { float last = 0; for (int p = 0; p <= 100; p++) { float sum = 0; for (int i = 0; i < n; i++) { const float l = bar_level(p / 100.f, i, n); OK("barre : bornes", l >= 0 && l <= 1); sum += l; } OK("barre : avance", sum >= last - .001f); last = sum; } OK("barre : pleine a la fin", std::abs(last - n) < .001f && bar_level(0, 0, n) > 0); }
   OK("puissance : 16 blocs blancs inchanges", strip_power_scale(16 * 765) == 256);
   for (uint32_t n = 0; n <= 28 * 765; n += 5) OK("puissance limitee", n * strip_power_scale(n) / 256 * STRIP_CHANNEL_MA / 255 <= STRIP_BUDGET_MA);

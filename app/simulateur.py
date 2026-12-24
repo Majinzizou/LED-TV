@@ -9,7 +9,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8088
 INDEX = ('<!DOCTYPE html><html><head><meta charset=UTF-8><link rel=icon href=data:></head><body>'
          '<script type=module src=/0.js></script><esp-app></esp-app></body></html>')
 EFFETS = ["None", "Ambilight", "Rainbow", "Rainbow fast", "Color wipe", "Scan", "Twinkle", "Random twinkle",
-          "Fireworks", "Flicker", "Breathing", "Wave", "Placement test", "Standby", "Loading"]
+          "Fireworks", "Flicker", "Breathing", "Wave", "Placement test", "Standby", "Loading", "Paint"]
 NUM = {"Schedule on": (1140, 0, 1439), "Schedule off": (1410, 0, 1439), "Test colour": (0, 0, 5), "Color: gamma B": (1, .6, 2.5),
        **{f"Color: mix {a} into {b}": (0, 0, 40) for a, b in ("RG", "RB", "GR", "GB", "BR", "BG")},
        "Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (0, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
@@ -22,6 +22,7 @@ MINUTE = float(os.environ.get("MINUTE", 60))  # secondes par minute simulee
 etat = {"light/TV Backlight": {"state": "ON", "effect": "Ambilight", "color_mode": "rgb", "brightness": 255,
                                "color": {"r": 255, "g": 255, "b": 255}},
         "select/HDR mode": {"state": "Auto", "value": "Auto"},
+        "text/Paint colours": {"state": "", "value": ""},
         "binary_sensor/HDR picture": {"state": "OFF", "value": False},
         "select/Ambilight profile": {"state": "Game", "value": "Game"},
         **{f"switch/{n}": {"state": "ON" if n != "Schedule" else "OFF", "value": n != "Schedule"} for n in ("Ambilight auto power", "Ambilight steady", "Schedule")},
@@ -185,6 +186,8 @@ class H(BaseHTTPRequestHandler):
                 change(ident, state=a["option"], value=a["option"])
                 if etat["switch/Ambilight auto settings"]["value"]:
                     plein()
+            elif ident.startswith("text/") and action == "set" and len(a.get("value", "")) <= 168:
+                change(ident, state=a.get("value", ""), value=a.get("value", ""))
             elif ident == "select/HDR mode" and action == "set" and a.get("option") in ("Auto", "HDR", "SDR"):
                 change(ident, state=a["option"], value=a["option"])
                 if a["option"] != "Auto":

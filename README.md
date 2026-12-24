@@ -20,6 +20,7 @@ Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dan
 - **4 langues** : celle du téléphone est choisie toute seule, et se change dans Réglages
 - **Réglages automatiques** : les meilleurs réglages reviennent à chaque passage en suivi, ou « Les miens » pour garder les tiens
 - **10 ambiances prêtes** : Jeu, Film, Sport, Nuit, Lecture, Détente, Cheminée, Océan, Étoiles et Fête, plus 12 à toi
+- **Peindre bloc par bloc** : une couleur par bloc, au doigt sur le dessin de la TV, à garder comme ambiance
 - **Barre de chargement sur les LED** pendant une mise à jour : bleu, vert à la fin, rouge en cas d’échec
 - **Profils Jeu et Film** : le profil choisi revient à chaque passage en suivi
 - **Régler les couleurs** : blanc, gris, rouge, vert et bleu, en comparant le mur avec le téléphone

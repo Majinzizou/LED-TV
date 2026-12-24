@@ -4,7 +4,7 @@ const src = fs.readFileSync('../app/app.js', 'utf8');
 const part = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw Error('introuvable : ' + a); return src.slice(i, j); };
 const code = part('const L = ', 'const TINTS') + part('const TUNE', 'const MOODS = [') + part('const WB', 'const SIRI') + part('const NL = ', 'const store') +
   part('const num = n', 'const setNum') + part('const right = ', 'function on(') + part('const inch =', 'let drawn') + part('function middle()', 'const testCol') + `
-return {S, DIMS, zones, dim, inch, middle, SAVED, readBackup, backupSum, cleanMood, packMood, KEPT, MAX_MOODS, freeName, cut, okNum, RANGE, TUNE};`;
+return {packPaint, openPaint, S, DIMS, zones, dim, inch, middle, SAVED, readBackup, backupSum, cleanMood, packMood, KEPT, MAX_MOODS, freeName, cut, okNum, RANGE, TUNE};`;
 const dico = src.slice(src.indexOf('const WORDS = `') + 15, src.indexOf('`;\nconst DICT')).trim().split('\n').map(l => l.split('|'));
 const A = new Function('const tr = (s, ...a) => s.replace(/\\{(\\d)\\}/g, (_, i) => a[i]);' + 'const MARKS = 29, KC = {L: 1, T: 2, R: 3};' + code.replace('const MARKS', 'const MARKS_'))();
 let n = 0, bad = 0;
@@ -38,6 +38,10 @@ for (const f of [d => { d.sw = [1, 2, 3]; }, d => { d.sw = [true]; }, d => { del
   ok('ambiance d’avant', JSON.stringify(A.cleanMood({name: 'x', fx: 'Ambilight', n: {'Color: saturation': 1.5}}).n) === '{"Color: saturation":1.5}');
   ok('ambiance incomplete', JSON.stringify(A.cleanMood(A.packMood({name: 'x', fx: 'Ambilight', n: {'HDR saturation': 1}})).n) === '{"HDR saturation":1}');
   const full = Array(A.MAX_MOODS).fill({...m, name: '🎮'.repeat(20)}); ok('12 ambiances tiennent dans le boitier', Buffer.byteLength(JSON.stringify(full.map(A.packMood))) <= 3000); }
+{ const p = Array.from({length: 28}, (_, i) => (i * 599479).toString(16).padStart(6, '0')).join(''), m = {name: 'Dessin', fx: 'Paint', b: 200, p};
+  ok('dessin range puis relu', JSON.stringify(A.cleanMood(JSON.parse(JSON.stringify(A.packMood(m))))) === JSON.stringify(m));
+  for (const v of [undefined, null, 5, '', p.slice(6), p + '00', p.replace('0', 'x'), '"><img>', 'AAAA']) ok('dessin refuse ' + v, A.cleanMood({...m, p: v}) === null);
+  const full = Array(A.MAX_MOODS).fill({...m, b: 255, name: '🎮'.repeat(20)}); ok('12 dessins tiennent dans le boitier', Buffer.byteLength(JSON.stringify(full.map(A.packMood))) <= 3000); }
 ok('profil garde', load(() => {}).profile === 'Film');
 ok('reglage automatique garde', load(() => {}).auto === true);
 ok('reglage automatique absent', refused(load(d => { delete d.auto; d.sum = A.backupSum(d); })));
