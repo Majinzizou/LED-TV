@@ -534,6 +534,35 @@ void SyncBox::publish_video_target_(bool source_changed) {
     ESP_LOGI(TAG, "Ambilight cut detected (%s)", hdmi ? "HDMI" : "UDP RAW");
 }
 
+void SyncBox::show_progress(float done, Progress state) {
+  std::vector<uint8_t> rgb(this->total_segments() * 3U, 0);
+  const int count = __builtin_popcount(this->lit_zones_);
+  int position = 0;
+  for (size_t i = 0; i < this->total_segments() && i < 32; i++) {
+    if ((this->lit_zones_ & (1UL << i)) == 0)
+      continue;
+    // From the bottom left to the bottom right of the TV, whichever side the cable is on.
+    const int place = this->clockwise_ ? position : count - 1 - position;
+    position++;
+    const float level = state == LOADING ? 0.04f + 0.66f * bar_level(done, place, count) : 0.7f;
+    const Color c = state == LOADING ? Color(10, 132, 255) : state == LOADED ? Color(0, 255, 60) : Color(255, 0, 0);
+    rgb[i * 3] = (uint8_t) (c.r * level);
+    rgb[i * 3 + 1] = (uint8_t) (c.g * level);
+    rgb[i * 3 + 2] = (uint8_t) (c.b * level);
+  }
+  this->transmit(rgb.data(), this->total_segments(), true);
+}
+
+void SyncBox::end_progress() {
+  if (this->light_ != nullptr && this->light_->is_on()) {
+    this->output_active_ = false;
+    this->light_->refresh();
+  } else {
+    const std::vector<uint8_t> dark(this->total_segments() * 3U, 0);
+    this->transmit(dark.data(), this->total_segments(), false);
+  }
+}
+
 void SyncBox::publish_test_colour_(bool source_changed) {
   static const uint8_t COLOURS[5][3] = {{255, 255, 255}, {110, 110, 110}, {255, 0, 0}, {0, 255, 0}, {0, 0, 255}};
   if (this->light_ == nullptr || !this->light_->is_on())

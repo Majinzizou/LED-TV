@@ -106,6 +106,17 @@ api:
 
 ota:
   - platform: esphome
+    # Barre de chargement sur les LED pendant une mise a jour : bleu, puis vert ; rouge si elle echoue.
+    on_begin:
+      - lambda: id(box).show_progress(0);
+    on_progress:
+      - lambda: id(box).show_progress(x / 100.0f);
+    on_end:
+      - lambda: id(box).show_progress(1, hdmi_syncbox::SyncBox::LOADED);
+    on_error:
+      - lambda: id(box).show_progress(1, hdmi_syncbox::SyncBox::FAILED);
+      - delay: 2s
+      - lambda: id(box).end_progress();
     encryption:  # Meme cle que l'API : une mise a jour sans elle est refusee.
 
 web_server:

@@ -29,6 +29,12 @@ constexpr uint32_t strip_power_scale(uint32_t load) {
   return load <= limit ? 256U : limit * 256U / load;
 }
 
+// Loading bar: how full block `position` of `count` is, 0 to 1. The first block lights at once, to show that it started.
+inline float bar_level(float done, int position, int count) {
+  const float filled = std::max(done * count, 0.3f);
+  return std::min(1.0f, std::max(0.0f, filled - position));
+}
+
 // Gain for one zone: the brightest channel never goes past full, so the hue does not change.
 inline float power_gain(float power, float peak) { return power * peak > 255.0f ? (peak < 255.0f ? 255.0f / peak : 1.0f) : power; }
 

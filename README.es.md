@@ -19,6 +19,8 @@ Las LED detrás de la TV siguen los colores del borde de la imagen. La app está
 - **Diagnóstico**: Wi-Fi, señal, cortes y aviso si la imagen no coincide con el modo HDR elegido
 - **4 idiomas**: se usa el del teléfono y se puede cambiar en Ajustes
 - **Ajustes automáticos**: los mejores ajustes vuelven cada vez que pasas al seguimiento, o «Los míos» para conservar los tuyos
+- **10 ambientes listos**: Juego, Película, Deporte, Noche, Lectura, Relax, Chimenea, Océano, Estrellas y Fiesta, más 12 tuyos
+- **Barra de carga en los LED** durante una actualización: azul, verde al final, rojo si falla
 - **Perfiles Juego y Película**: el perfil elegido vuelve cada vez que pasas al seguimiento
 - **Ajustar los colores**: blanco, gris, rojo, verde y azul, comparando la pared con el teléfono
 - **Potencia automática** y **antiparpadeo**, sin retrasar los grandes cambios

@@ -198,6 +198,12 @@ Allumer à|Turn on at|Encender a las|Einschalten um
 Éteindre à|Turn off at|Apagar a las|Ausschalten um
 Tous les jours, même sans téléphone.|Every day, even without a phone.|Todos los días, incluso sin teléfono.|Jeden Tag, auch ohne Handy.
 Choisis deux heures différentes.|Choose two different times.|Elige dos horas distintas.|Wähle zwei verschiedene Uhrzeiten.
+Sport|Sport|Deporte|Sport
+Lecture|Reading|Lectura|Lesen
+Détente|Relax|Relax|Entspannen
+Cheminée|Fireplace|Chimenea|Kamin
+Océan|Ocean|Océano|Ozean
+Fête|Party|Fiesta|Party
 Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
  (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
 Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
@@ -307,10 +313,18 @@ const dim = k => { const v = num(DIMS[k][0]); return isNaN(v) ? DIMS[k][2] : v; 
 const TEST = 'Placement test';
 const BL = 'Ambilight brightness', SM = 'Ambilight smoothing', SA = 'Color: saturation', HS = 'HDR saturation';
 // Ambiances : effet, luminosite, et reglages du suivi ou couleur fixe.
+const PW = 'Ambilight power', DP = 'HDMI: sampling depth';
 const MOODS = [
-  {name: tr('Jeu'), icon: 'game', dot: '#2f7cf6', fx: 'Ambilight', n: {[BL]: 100, [SM]: 0, [SA]: 1.5, [HS]: 1.2}},
-  {name: tr('Film'), icon: 'film', dot: '#a24bd8', fx: 'Ambilight', n: {[BL]: 60, [SM]: 45, [SA]: 1.3, [HS]: 1}},
-  {name: tr('Nuit'), icon: 'moon', dot: '#c75b12', fx: 'None', c: '#ff7a2e', b: 26}];
+  {name: tr('Jeu'), icon: 'game', dot: '#2f7cf6', fx: 'Ambilight', n: {[BL]: 100, [SM]: 0, [SA]: 1.5, [HS]: 1.2, [PW]: 130, [DP]: 2}},
+  {name: tr('Film'), icon: 'film', dot: '#a24bd8', fx: 'Ambilight', n: {[BL]: 60, [SM]: 45, [SA]: 1.3, [HS]: 1, [PW]: 100, [DP]: 2}},
+  {name: tr('Sport'), icon: 'ball', dot: '#1f9d55', fx: 'Ambilight', n: {[BL]: 100, [SM]: 0, [SA]: 1.7, [HS]: 1.3, [PW]: 160, [DP]: 3}},
+  {name: tr('Nuit'), icon: 'moon', dot: '#c75b12', fx: 'None', c: '#ff7a2e', b: 26},
+  {name: tr('Lecture'), icon: 'book', dot: '#b7791f', fx: 'None', c: '#ffc98a', b: 204},
+  {name: tr('Détente'), icon: 'leaf', dot: '#d1495b', fx: 'Breathing', c: '#ff8a4a', b: 128},
+  {name: tr('Cheminée'), icon: 'fire', dot: '#e4572e', fx: 'Flicker', c: '#ff5a14', b: 179},
+  {name: tr('Océan'), icon: 'wave', dot: '#0077b6', fx: 'Wave', c: '#0091ff', b: 179},
+  {name: tr('Étoiles'), icon: 'star', dot: '#5a54d6', fx: 'Random twinkle', b: 153},
+  {name: tr('Fête'), icon: 'party', dot: '#d6257d', fx: 'Rainbow fast', b: 255}];
 const WB = 'Color: white balance ';
 const WHITE = [[tr('Trop violet'), {R: -.04, B: -.04}], [tr('Trop bleu'), {B: -.06}], [tr('Trop jaune'), {B: .06}],
   [tr('Trop rouge'), {R: -.06}], [tr('Trop vert'), {G: -.06}]];
@@ -326,7 +340,7 @@ const SIRI = [[tr('Allume les LED'), 'turn_on'], [tr('Éteins les LED'), 'turn_o
   [tr('LED violettes'), 'turn_on?effect=None&r=94&g=92&b=230'], [tr('LED blanches'), 'turn_on?effect=None&r=255&g=255&b=255'],
   [tr('LED mode nuit'), 'turn_on?effect=None&r=255&g=122&b=46&brightness=26'], [tr('LED arc-en-ciel'), 'turn_on?effect=Rainbow']];
 const siriUrl = i => 'http://hdmi-syncbox.local/light/TV%20Backlight/' + SIRI[i][1];
-const PW = 'Ambilight power', NL = 'Night level', NS = 'Night start', NE = 'Night end', SO = 'Schedule on', SF = 'Schedule off', TC = 'Test colour';
+const NL = 'Night level', NS = 'Night start', NE = 'Night end', SO = 'Schedule on', SF = 'Schedule off', TC = 'Test colour';
 const SWS = ['Ambilight auto power', 'Ambilight steady', 'Schedule'];
 const SAVED = (version = 5) => [...(version > 4 ? [GB, ...MIX, SO, SF] : []), ...(version > 2 ? [PW, NL, NS, NE] : []), ...TUNE.map(t => t[0]), BL, 'HDR reference white', 'HDR saturation', 'HDR contrast', 'Auto off delay', 'Standby level', 'Standby hue', ...Object.values(DIMS).map(d => d[0]), 'Layout zones off A', 'Layout zones off B'];
 // Valeurs acceptees par le boitier : controle des sauvegardes et des ambiances.
@@ -334,12 +348,16 @@ const RANGE = {...LIM, [PW]: [50, 300], [NL]: [0, 100], [NS]: [0, 1439], [NE]: [
   'Standby level': [0, 40], 'Standby hue': [0, 359], ...Object.fromEntries(Object.values(DIMS).map(d => [d[0], d.slice(3)])), 'Layout zones off A': [0, 16383], 'Layout zones off B': [0, 16383]};
 const okNum = (n, v) => typeof v === 'number' && Number.isFinite(v) && !!RANGE[n] && v >= RANGE[n][0] && v <= RANGE[n][1];
 const MAX_MOODS = 12;
+// Ce qu'une ambiance de suivi retient. Dans le boitier, les valeurs sont rangees dans cet ordre : ajouter a la fin seulement.
+const KEPT = [BL, SM, SA, HS, PW, DP];
+const packMood = o => o.n ? {...o, n: KEPT.map(k => o.n[k] ?? null)} : o;
 const cut = t => [...String(t).replace(/\s+/g, ' ').trim()].slice(0, 20).join('').trim();
 // Une ambiance lue dans un fichier ou dans le telephone : ne garde que ce qui est connu et valable.
 function cleanMood(o) {
   if (!o || typeof o.name !== 'string' || !cut(o.name) || !(['Ambilight', 'None'].includes(o.fx) || FX.some(f => f[0] === o.fx))) return null;
   const m = {name: cut(o.name), fx: o.fx};
-  if (o.fx === 'Ambilight') m.n = Object.fromEntries([BL, SM, SA, HS].filter(n => okNum(n, o.n?.[n])).map(n => [n, o.n[n]]));
+  const v = Array.isArray(o.n) ? Object.fromEntries(KEPT.map((k, i) => [k, o.n[i]])) : o.n;
+  if (o.fx === 'Ambilight') m.n = Object.fromEntries(KEPT.filter(n => okNum(n, v?.[n])).map(n => [n, v[n]]));
   else {
     m.b = Number.isFinite(o.b) ? Math.min(255, Math.max(3, Math.round(o.b))) : 255;
     m.c = /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#ffffff';
@@ -431,9 +449,9 @@ button.li:active{transform:none;opacity:.55}
 .li small{display:block;color:var(--mut);font-size:.8125rem;letter-spacing:.005em}
 .li svg.i{width:1.125rem;height:1.125rem;color:var(--mut);flex:none}
 output{color:var(--mut);font-variant-numeric:tabular-nums}
-#moods{display:flex;gap:.75rem;overflow-x:auto;margin:0 -1rem;padding:.25rem 1rem;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:1rem}
-#moods::-webkit-scrollbar{display:none}
-#moods button{flex:0 0 6.25rem;scroll-snap-align:start;min-height:6rem;background:var(--card);border-radius:1.25rem;padding:.75rem;display:grid;align-content:space-between;justify-items:start;text-align:left;font-size:.9375rem;line-height:1.15;overflow:hidden;overflow-wrap:anywhere}
+#moods,#mine{display:flex;gap:.75rem;overflow-x:auto;margin:0 -1rem;padding:.25rem 1rem;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:1rem}
+#moods::-webkit-scrollbar,#mine::-webkit-scrollbar{display:none}
+#moods button,#mine button{flex:0 0 6.25rem;scroll-snap-align:start;min-height:6rem;background:var(--card);border-radius:1.25rem;padding:.75rem;display:grid;align-content:space-between;justify-items:start;text-align:left;font-size:.9375rem;line-height:1.15;overflow:hidden;overflow-wrap:anywhere}
 .dot{width:2.25rem;height:2.25rem;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c,#6e6e73)}
 .dot svg.i{width:1.25rem;height:1.25rem}
 #bar{position:relative;height:4rem;border-radius:1.375rem;background:var(--bar);overflow:hidden;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -499,7 +517,7 @@ nav [aria-pressed=true]{color:var(--link)}
 .body>*{min-width:0}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}button:active{transform:none;opacity:.6}.sheet{animation:in .2s!important;animation-duration:.2s!important}}
 @media(prefers-reduced-transparency:reduce){nav{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media(prefers-contrast:more){:root{--mut:var(--tx);--sep:var(--tx)}nav{background:var(--card)!important;border:1px solid var(--tx)}.list,#moods button{outline:1px solid var(--tx)}}
+@media(prefers-contrast:more){:root{--mut:var(--tx);--sep:var(--tx)}nav{background:var(--card)!important;border:1px solid var(--tx)}.list,#moods button,#mine button{outline:1px solid var(--tx)}}
 `});
 
 const ic = p => `<svg class=i viewBox="0 0 24 24" aria-hidden=true>${p}</svg>`;
@@ -507,6 +525,9 @@ const I = {
   power: '<path d="M12 3v8M6.8 6.6a7.8 7.8 0 1 0 10.4 0"/>', sun: '<circle cx=12 cy=12 r=4 /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   game: '<path d="M7.5 7h9a5 5 0 0 1 5 5.6l-.4 3a2.4 2.4 0 0 1-4.2 1.2L15 14.5H9l-1.9 2.3a2.4 2.4 0 0 1-4.2-1.2l-.4-3A5 5 0 0 1 7.5 7zM8 9.5v2.5M6.750 10.750h2.5M16 10.750h.01"/>',
   film: '<rect x=3 y=5 width=18 height=14 rx=2.5 /><path d="M8 5v14M16 5v14M3 12h18"/>', moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  ball: '<circle cx=12 cy=12 r=8.5 /><path d="M12 8l3.800 2.800-1.500 4.500H9.700l-1.500-4.500zM12 3.500V8M20 10l-4.200.8M17 18.800l-2.700-3.500M7 18.800l2.700-3.500M4 10l4.200.8"/>', book: '<path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/>',
+  leaf: '<path d="M5 19C4 10 9 4.500 20 4c.5 11-5 16-13 14M5 20.500c1.500-5 4.500-8 9-10"/>', fire: '<path d="M12 3c.5 4 5.500 6 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-4 2.500-5.500.5 1.500 1 2 2 2.500C11.500 8.500 11 6 12 3z"/>',
+  wave: '<path d="M3 9c3-3 6-3 9 0s6 3 9 0M3 15.500c3-3 6-3 9 0s6 3 9 0"/>', party: '<path d="M4 20l5-12 7 7zM14 7c0-2 1-3.500 3-3.500M17 10.500c1.500-1 3-1 4 0M18 6.500h.01M13 3.500h.01M20.500 14.500h.01"/>',
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   next: '<path d="M9 5l7 7-7 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   tv: '<rect x=3 y=5 width=18 height=12 rx=2 /><path d="M8 20.5h8"/>', dial: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx=15 cy=7 r=2 /><circle cx=9 cy=17 r=2 />'};
@@ -529,6 +550,7 @@ ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur
 <div id=color class=list hidden><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div></div>
 <div id=fx hidden></div></section>
 <section><h2>${tr('Ambiances')}</h2><div id=moods></div></section>
+<section><h2>${tr('Mes ambiances')}</h2><div id=mine></div></section>
 <section><div class=row><h2>${tr('Minuterie')}</h2><output id=slp></output></div><div class=chips id=sleep><button data-s=0>${tr('Arrêt')}</button><button data-s=30>30 min</button><button data-s=60>1 h</button><button data-s=120>2 h</button></div></section>
 </div>
 <div class=view id=v-place hidden>
@@ -743,7 +765,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.7';
+const VERSION = '2.8';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -801,7 +823,9 @@ function extra(z, off, isOn, m, l) {
   $('#stage').style.display = view === 'set' ? 'none' : '';
   $('#tv').classList.toggle('ed', view === 'place');
   const mine = store.get();
-  setHTML('#moods', [...MOODS, ...mine].map((o, i) => `<button data-o=${i}><span class=dot style="--c:${esc(o.dot || (/^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#7d7aff'))}">${ic(I[o.icon] || I.star)}</span>${esc(o.name)}</button>`).join('') +
+  const tiles = (l, from) => l.map((o, i) => `<button data-o=${from + i}><span class=dot style="--c:${esc(o.dot || (/^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#7d7aff'))}">${ic(I[o.icon] || I.star)}</span>${esc(o.name)}</button>`).join('');
+  setHTML('#moods', tiles(MOODS, 0));
+  setHTML('#mine', tiles(mine, MOODS.length) +
     `<button data-sheet=moods><span class=dot>${ic(I.plus)}</span>${tr('Ajouter')}</button>`);
   setHTML('#mlist', mine.map((o, i) => `<div class=mood><input class=txt data-n=${i} maxlength=20 autocomplete=off value="${esc(o.name)}" aria-label="${tr('Renommer {0}', esc(o.name))}"><div class=row><button class=link data-u=${i} aria-label="${tr('Mettre à jour {0}', esc(o.name))}">${tr('Mettre à jour')}</button><button class=del data-x=${i} aria-label="${tr('Supprimer {0}', esc(o.name))}">${tr('Supprimer')}</button></div></div>`).join(''));
   $('#mlist').hidden = !mine.length;
@@ -1250,9 +1274,9 @@ function apply(o) {
 }
 const snapshot = name => {
   const l = li(), fx = l.effect === 'Standby' ? 'Ambilight' : !l.effect || l.effect === TEST ? 'None' : l.effect;
-  return fx === 'Ambilight' ? {name, fx, n: Object.fromEntries([BL, SM, SA, HS].map(n => [n, num(n)]))} : {name, fx, b: l.brightness, c: hex(l.color)};
+  return fx === 'Ambilight' ? {name, fx, n: Object.fromEntries(KEPT.map(n => [n, num(n)]))} : {name, fx, b: l.brightness, c: hex(l.color)};
 };
-$('#moods').onclick = e => {
+$('#moods').onclick = $('#mine').onclick = e => {
   const o = [...MOODS, ...store.get()][e.target.dataset.o];
   if (o) apply(o);
   draw();
@@ -1344,7 +1368,7 @@ $('#file').onchange = async e => {
 async function sendMoods() {
   const flag = v => { try { v ? localStorage.moodsLate = 1 : delete localStorage.moodsLate; } catch {} };
   flag(true);  // Pas encore recu par le boitier : renvoye a la prochaine connexion.
-  try { if ((await fetch('/moods', {method: 'POST', headers: {'X-Led': '1', 'Content-Type': 'application/octet-stream'}, body: JSON.stringify(store.get())})).ok) flag(false); } catch {}
+  try { if ((await fetch('/moods', {method: 'POST', headers: {'X-Led': '1', 'Content-Type': 'application/octet-stream'}, body: JSON.stringify(store.get().map(packMood))})).ok) flag(false); } catch {}
 }
 let syncing = false;
 async function syncMoods() {
