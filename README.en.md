@@ -11,7 +11,7 @@ The LEDs behind the TV follow the colours at the edge of the picture. The app ru
 
 ## Features
 
-- **Screen following**, fixed colour, 10 effects, moods and a sleep timer
+- **Screen following**, fixed colour, 11 effects, moods and a sleep timer
 - **HDR**: colour conversion, adjustable contrast, Auto, HDR or SDR mode. Auto guesses from the picture and can be wrong
 - **Size to the centimetre**, cable on the left or right, fitting guide and colour markers
 - **HDMI cuts**: the LEDs keep the last picture instead of flashing

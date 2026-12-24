@@ -11,7 +11,7 @@ Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dan
 
 ## Fonctions
 
-- **Suivi de l'écran**, couleur fixe, 10 effets, ambiances et minuterie
+- **Suivi de l'écran**, couleur fixe, 11 effets, ambiances et minuterie
 - **HDR** : conversion des couleurs, contraste réglable, mode Auto, HDR ou SDR. Le mode Auto devine d'après l'image et peut se tromper
 - **Taille au centimètre**, câble à gauche ou à droite, guide de pose et repères de couleur
 - **Coupures HDMI** : les LED gardent la dernière image au lieu de clignoter

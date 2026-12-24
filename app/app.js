@@ -204,6 +204,7 @@ Détente|Relax|Relax|Entspannen
 Cheminée|Fireplace|Chimenea|Kamin
 Océan|Ocean|Océano|Ozean
 Fête|Party|Fiesta|Party
+Chargement|Loading|Carga|Ladebalken
 Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
  (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
 Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
@@ -297,7 +298,7 @@ const S = {}, sent = {};
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
 const FX = [['Rainbow', tr('Arc-en-ciel')], ['Rainbow fast', tr('Arc-en-ciel rapide')], ['Color wipe', tr('Balayage')],
   ['Scan', tr('Va-et-vient')], ['Twinkle', tr('Scintillement')], ['Random twinkle', tr('Étoiles')],
-  ['Fireworks', tr('Feux d’artifice')], ['Flicker', tr('Bougie')], ['Breathing', tr('Respiration')], ['Wave', tr('Vague')]];
+  ['Fireworks', tr('Feux d’artifice')], ['Flicker', tr('Bougie')], ['Breathing', tr('Respiration')], ['Wave', tr('Vague')], ['Loading', tr('Chargement')]];
 const TINTS = ['#ffffff', '#ffb46b', '#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#5e5ce6', '#ff2d92'];
 const TUNE = [['Color: saturation', tr('Intensité des couleurs, hors HDR'), 1.5], ['Color: white balance R', tr('Rouge'), 1],
   ['Color: white balance G', tr('Vert'), 1], ['Color: white balance B', tr('Bleu'), .85],
@@ -765,7 +766,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.8';
+const VERSION = '2.9';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';

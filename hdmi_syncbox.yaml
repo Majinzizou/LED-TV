@@ -339,6 +339,18 @@ light:
             // Intensite voulue : la luminosite de la lumiere ne compte pas pour cet effet.
             const float level = 2.55f * id(standby_level).state;
             it.all() = Color((uint8_t) (r * level), (uint8_t) (g * level), (uint8_t) (b * level));
+      # La barre des mises a jour, en boucle : 6 s de bleu, 1,2 s de vert. A la fin de la liste : last_effect retient un numero.
+      - addressable_lambda:
+          name: "Loading"
+          update_interval: 32ms
+          lambda: |-
+            static uint32_t start = 0;
+            if (initial_run)
+              start = millis();
+            const uint32_t t = (millis() - start) % 7200;
+            using hdmi_syncbox::SyncBox;
+            for (int i = 0; i < it.size(); i++)
+              it[i] = id(box).progress_color(i, t / 6000.0f, t < 6000 ? SyncBox::LOADING : SyncBox::LOADED);
 
 globals:
   # Dernier mode affiche. ESPHome l'oublie si le courant est coupe pendant que les LED sont eteintes.

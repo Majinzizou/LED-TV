@@ -148,6 +148,7 @@ class SyncBox : public Component {
   bool testing_colour() const { return this->test_colour_ != 0 && millis() - this->test_colour_ms_ < 180000U; }
   // Loading bar along the TV while an update arrives. The main loop is busy then, so this writes to the strip itself.
   enum Progress : uint8_t { LOADING, LOADED, FAILED };
+  Color progress_color(size_t zone, float done, Progress state) const;
   void show_progress(float done, Progress state = LOADING);
   void end_progress();
   // Dims every mode at night, on top of the other settings.

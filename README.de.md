@@ -11,7 +11,7 @@ Die LEDs hinter dem TV folgen den Farben am Bildrand. Die App läuft in der Box:
 
 ## Funktionen
 
-- **Dem Bild folgen**, feste Farbe, 10 Effekte, Stimmungen und Timer
+- **Dem Bild folgen**, feste Farbe, 11 Effekte, Stimmungen und Timer
 - **HDR**: Farbumrechnung, einstellbarer Kontrast, Modus Auto, HDR oder SDR. Auto schätzt anhand des Bildes und kann falsch liegen
 - **Größe auf den Zentimeter**, Kabel links oder rechts, Montageanleitung und farbige Markierungen
 - **HDMI-Ausfälle**: Die LEDs behalten das letzte Bild, statt zu flackern

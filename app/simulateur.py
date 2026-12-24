@@ -9,7 +9,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8088
 INDEX = ('<!DOCTYPE html><html><head><meta charset=UTF-8><link rel=icon href=data:></head><body>'
          '<script type=module src=/0.js></script><esp-app></esp-app></body></html>')
 EFFETS = ["None", "Ambilight", "Rainbow", "Rainbow fast", "Color wipe", "Scan", "Twinkle", "Random twinkle",
-          "Fireworks", "Flicker", "Breathing", "Wave", "Placement test", "Standby"]
+          "Fireworks", "Flicker", "Breathing", "Wave", "Placement test", "Standby", "Loading"]
 NUM = {"Schedule on": (1140, 0, 1439), "Schedule off": (1410, 0, 1439), "Test colour": (0, 0, 5), "Color: gamma B": (1, .6, 2.5),
        **{f"Color: mix {a} into {b}": (0, 0, 40) for a, b in ("RG", "RB", "GR", "GB", "BR", "BG")},
        "Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (0, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
