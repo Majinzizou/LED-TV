@@ -73,6 +73,11 @@ def horloge():
             elif image and (allume and lum["effect"] == "Standby" or not allume and coupe):
                 coupe = False
                 change("light/TV Backlight", state="ON", effect="Ambilight")
+                plein()
+
+
+def plein():  # comme le boitier : le suivi repart toujours a 100 %
+    change("number/Ambilight brightness", value="100", state="100")
 
 
 class H(BaseHTTPRequestHandler):
@@ -147,6 +152,8 @@ class H(BaseHTTPRequestHandler):
                 if ident == "number/Test block" and v >= 30:
                     if etat["light/TV Backlight"]["effect"] == "Placement test":
                         change("light/TV Backlight", **avant)
+                        if avant["effect"] == "Ambilight" and avant["state"] == "ON":
+                            plein()
                 elif mini <= v <= maxi:
                     change(ident, value=f"{v:.10g}", state=f"{v:.10g}")
             elif ident == "select/HDR mode" and action == "set" and a.get("option") in ("Auto", "HDR", "SDR"):
@@ -167,7 +174,12 @@ class H(BaseHTTPRequestHandler):
                     n["color"] = {c: int(a[c]) for c in "rgb"}
                 if n.get("effect") == "Placement test" and etat[ident]["effect"] != "Placement test":
                     avant.update({k: etat[ident][k] for k in ("state", "effect")})
+                    if avant["effect"] == "Standby":
+                        avant["effect"] = "Ambilight"
+                depart = "effect" in n or etat[ident]["state"] == "OFF"
                 change(ident, **n)
+                if depart and etat[ident]["effect"] == "Ambilight":
+                    plein()
             else:
                 return self.rep(404)
         self.rep(200)

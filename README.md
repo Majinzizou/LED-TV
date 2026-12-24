@@ -52,11 +52,33 @@ tests/lancer.sh
 
 Tailles, ordre des blocs, minuterie, veille, coupures, puissance et sauvegardes sont vérifiés sur PC (g++ et Node.js).
 
+## Écran noir sur PS5 au lancement d'un jeu
+
+**Le problème :** l'écran devient noir quelques secondes, souvent deux fois, quand tu lances un jeu ou une appli. Jamais en pleine partie, et jamais avec la PS5 branchée directement à la TV.
+
+**Ce qui l'a réglé ici :** forcer la PS5 en HDCP 1.4.
+
+1. Éteins complètement la PS5 (pas en mode repos).
+2. Garde le bouton d'alimentation appuyé jusqu'au **deuxième bip** (environ 7 secondes) : c'est le mode sans échec.
+3. Branche la manette avec son câble USB et appuie sur la touche PS.
+4. Choisis **Changer la sortie vidéo**, puis **Changer le mode HDCP**, puis **HDCP 1.4 uniquement**.
+5. Redémarre la PS5.
+
+> [!CAUTION]
+> Dans ce menu, ne choisis pas les options de réinitialisation ou de réinstallation : elles peuvent effacer tes données.
+
+- **Netflix, Disney+ et autres :** ils peuvent refuser de se lancer sur la PS5 en HDCP 1.4 ([un exemple](https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/)), et la 4K y est normalement impossible. Utilise l'appli de la TV, ou reviens en arrière.
+- **Revenir en arrière :** même menu, choisis **Automatique**.
+- **Cause probable, non prouvée :** le boîtier accepte HDCP 2.2, mais pas cette TV. La protection est alors renégociée à chaque lancement.
+- **Si ça ne suffit pas :** essaie des câbles HDMI courts des deux côtés du boîtier.
+
+Testé avec une seule PS5 et une TV HDMI 1.4, en 1080p HDR.
+
 ## Limites
 
 - Le boîtier fournit 10 images de 16 × 16 points par seconde : un léger retard est normal.
 - Il ne dit pas si l'image est en HDR.
-- L'appli ne commande pas le passage de l'image vers la TV. Elle ne peut pas empêcher un écran noir. Utilise des câbles HDMI courts des deux côtés du boîtier.
+- L'appli ne commande pas le passage de l'image vers la TV. Elle ne peut pas empêcher un écran noir : voir la solution pour PS5 plus haut.
 - Testé sur un seul boîtier, avec une TV 32 pouces.
 
 ## Crédits

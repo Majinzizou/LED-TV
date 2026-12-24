@@ -44,6 +44,7 @@ class Keeper {
       this->sleep_ = in.on ? this->sleep_ - 1 : 0;
       if (this->sleep_ == 0) {
         this->remember_(in);
+        this->test_ = 0;  // A test ended by the timer must not resume with the light.
         return in.on ? TURN_OFF : NOTHING;
       }
     }

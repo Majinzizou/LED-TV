@@ -31,6 +31,18 @@ esphome:
     name: vevsvevs.action_hdmi_syncbox
     version: "1.0.0"
   loop_interval: 2ms
+  # Le suivi de l'ecran repart toujours a 100 % : au demarrage et a chaque fois qu'on y entre.
+  # Le curseur et les ambiances reglent ensuite la valeur voulue.
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          auto full = []() {
+            if (id(video_brightness).state != 100.0f)
+              id(video_brightness).make_call().set_value(100).perform();
+          };
+          id(box).set_on_follow(full);
+          full();
 
 bk72xx:
   board: generic-bk7238-tuya
@@ -276,9 +288,8 @@ light:
           lambda: |-
             float r, g, b;
             hsv_to_rgb((int) id(standby_hue).state, 0.85f, 1.0f, r, g, b);
-            // Intensite voulue, quelle que soit la luminosite de la lumiere.
-            const float gain = std::max(0.01f, id(strip).current_values.get_brightness());
-            const float level = 255.0f * std::min(1.0f, id(standby_level).state / 100.0f / gain);
+            // Intensite voulue : la luminosite de la lumiere ne compte pas pour cet effet.
+            const float level = 2.55f * id(standby_level).state;
             it.all() = Color((uint8_t) (r * level), (uint8_t) (g * level), (uint8_t) (b * level));
 
 globals:

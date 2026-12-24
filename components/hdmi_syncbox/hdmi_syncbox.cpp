@@ -1672,6 +1672,7 @@ void SyncBoxLight::on_light_remote_values_update() {
       this->start_fade_(Fade::POWER_ON, this->manual_transition_ms_ * 1000U);
   }
   this->selected_effect_ = light.get_current_effect_index();
+  this->full_brightness_ = light.get_effect_name() == "Standby";
 }
 
 void SyncBoxLight::update_state(light::LightState *state) {
@@ -1727,7 +1728,8 @@ void SyncBoxLight::write_precision_(bool force) {
   this->last_refresh_ = now;
   const auto &state = this->state_parent_->current_values;
   // Ambilight targets already include the configured brightness.
-  const float manual_gain = this->parent_->uses_video_brightness() ? 1.0f : state.get_brightness();
+  const float manual_gain =
+      this->parent_->uses_video_brightness() || this->full_brightness_ ? 1.0f : state.get_brightness();
   const float power_level = state.get_state();
   const bool animation = this->parent_->uses_animation();
   const bool dither = this->parent_->uses_output_dithering();

@@ -60,6 +60,7 @@ int main() {
   { Box b; b.tick(); b.test(); b.tick(800); b.k.touch_test(); b.tick(800); OK("test : l'appli ouverte le prolonge", b.in.mode == K::TESTS); }
   { Box b; b.in.on = false; b.tick(); b.k.touch_test(); b.tick(); b.in.on = true; b.in.mode = K::TESTS; b.in.effect = 12; b.tick(3); OK("test lance eteint : tient", b.in.mode == K::TESTS); b.tick(900); OK("test lance eteint : se reteint", !b.in.on); }
   { Box b; b.tick(); b.test(); b.tick(5); b.in.on = false; b.tick(5); b.in.on = true; b.tick(); OK("test coupe puis rallume : pas repris", b.in.mode != K::TESTS); }
+  { Box b; b.in.mode = K::OTHER; b.in.effect = 5; b.tick(); b.test(); b.k.set_sleep(1); b.tick(60); OK("minuterie pendant le test : eteint", !b.in.on); b.in.on = true; b.tick(); OK("minuterie pendant le test : pas repris", b.in.mode != K::TESTS && b.in.effect == 5); }
   { Box b; b.k.touch_test(); b.in.mode = K::TESTS; b.in.effect = 12; b.tick(); OK("demarrage en plein test", b.in.mode == K::FOLLOWS); }
 
   { HdmiActivity h; bool lost = false; uint32_t t = 1000;

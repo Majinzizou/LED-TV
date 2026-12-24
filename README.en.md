@@ -52,11 +52,33 @@ tests/lancer.sh
 
 Sizes, block order, timer, standby, cuts, power, backups and translations are checked on a PC (g++ and Node.js).
 
+## Black screen on PS5 when launching a game
+
+**The problem:** the screen goes black for a few seconds, often twice, when you launch a game or an app. Never in the middle of a game, and never with the PS5 plugged straight into the TV.
+
+**What fixed it here:** forcing the PS5 to HDCP 1.4.
+
+1. Turn the PS5 off completely (not rest mode).
+2. Hold the power button until the **second beep** (about 7 seconds): this is safe mode.
+3. Connect the controller with its USB cable and press the PS button.
+4. Choose **Change Video Output**, then **Change HDCP Mode**, then **HDCP 1.4 Only**.
+5. Restart the PS5.
+
+> [!CAUTION]
+> In this menu, do not choose the reset or reinstall options: they can erase your data.
+
+- **Netflix, Disney+ and others:** they may refuse to start on the PS5 with HDCP 1.4 ([one example](https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/)), and 4K is normally not possible there. Use the TV's own app, or switch back.
+- **To switch back:** same menu, choose **Automatic**.
+- **Likely cause, not proven:** the box accepts HDCP 2.2 but this TV does not, so the protection is renegotiated at every launch.
+- **If that is not enough:** try short HDMI cables on both sides of the box.
+
+Tested with a single PS5 and an HDMI 1.4 TV, in 1080p HDR.
+
 ## Limits
 
 - The box provides 10 pictures of 16 × 16 pixels per second: a slight delay is normal.
 - It does not say whether the picture is HDR.
-- The app does not control the HDMI path to the TV, so it cannot prevent a black screen. Use short HDMI cables on both sides of the box.
+- The app does not control the HDMI path to the TV, so it cannot prevent a black screen: see the PS5 fix above.
 - Tested on a single box, with a 32-inch TV.
 
 ## Credits

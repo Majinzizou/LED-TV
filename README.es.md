@@ -52,11 +52,33 @@ tests/lancer.sh
 
 Tamaños, orden de los bloques, temporizador, reposo, cortes, potencia, copias y traducciones se comprueban en un PC (g++ y Node.js).
 
+## Pantalla negra en la PS5 al abrir un juego
+
+**El problema:** la pantalla se queda en negro unos segundos, a menudo dos veces, al abrir un juego o una app. Nunca en plena partida, y nunca con la PS5 conectada directamente a la TV.
+
+**Lo que lo arregló aquí:** forzar la PS5 a HDCP 1.4.
+
+1. Apaga la PS5 por completo (no en modo de reposo).
+2. Mantén pulsado el botón de encendido hasta el **segundo pitido** (unos 7 segundos): es el modo seguro.
+3. Conecta el mando con su cable USB y pulsa el botón PS.
+4. Elige cambiar la salida de vídeo (*Change Video Output*), luego el modo HDCP (*Change HDCP Mode*) y por último **solo HDCP 1.4** (*HDCP 1.4 Only*).
+5. Reinicia la PS5.
+
+> [!CAUTION]
+> En ese menú, no elijas las opciones de restablecer o reinstalar: pueden borrar tus datos.
+
+- **Netflix, Disney+ y otras:** pueden negarse a abrir en la PS5 con HDCP 1.4 ([un ejemplo](https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/)), y el 4K normalmente no es posible. Usa la app de la TV o vuelve atrás.
+- **Volver atrás:** en el mismo menú, elige **Automático**.
+- **Causa probable, sin demostrar:** la caja acepta HDCP 2.2, pero esta TV no, y la protección se renegocia en cada apertura.
+- **Si no basta:** prueba cables HDMI cortos a ambos lados de la caja.
+
+Probado con una sola PS5 y una TV HDMI 1.4, en 1080p HDR.
+
 ## Límites
 
 - La caja da 10 imágenes de 16 × 16 píxeles por segundo: un pequeño retraso es normal.
 - No indica si la imagen es HDR.
-- La app no controla el paso de la imagen hacia la TV, así que no puede evitar una pantalla negra. Usa cables HDMI cortos a ambos lados de la caja.
+- La app no controla el paso de la imagen hacia la TV, así que no puede evitar una pantalla negra: mira la solución para PS5 más arriba.
 - Probado con una sola caja y una TV de 32 pulgadas.
 
 ## Créditos

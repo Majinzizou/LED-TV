@@ -58,7 +58,11 @@ class Appli(Gtk.Application):
         threading.Thread(target=lambda: GLib.idle_add(self.vue.load_uri, adresse()), daemon=True).start()
         return False
 
-    def echec(self, *a):
+    def echec(self, _vue, _moment, _url, err):
+        # Un telechargement ou un rechargement interrompt la page sans que le boitier soit perdu.
+        if err.matches(WebKit.NetworkError.quark(), WebKit.NetworkError.CANCELLED) or \
+                err.matches(WebKit.PolicyError.quark(), WebKit.PolicyError.FRAME_LOAD_INTERRUPTED_BY_POLICY_CHANGE):
+            return True
         GLib.timeout_add(2000, self.cherche)
         return False
 

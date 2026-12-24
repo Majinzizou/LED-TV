@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -224,6 +225,12 @@ class SyncBox : public Component {
 #endif
 
   void set_mode(SyncBoxMode m);
+  // Called each time Ambilight starts, before the values sent after it (moods).
+  void set_on_follow(std::function<void()> &&f) { this->on_follow_ = std::move(f); }
+  void follow_started() {
+    if (this->on_follow_)
+      this->on_follow_();
+  }
   void set_output_limits(uint16_t rate, bool dithering, bool interpolation) {
     this->render_rate_hz_ = rate;
     this->dithering_available_ = dithering;
@@ -341,6 +348,7 @@ class SyncBox : public Component {
   bool first_video_frame_{false};
   float saturation_{1.3f};
   float video_brightness_{1.0f};
+  std::function<void()> on_follow_;
   uint8_t level_black_{0};
   uint8_t level_white_{255};
   float wb_[3]{1.0f, 1.0f, 1.0f};
@@ -534,6 +542,7 @@ class SyncBoxLight : public light::AddressableLight, public light::LightRemoteVa
   bool resume_effect_{false};
   bool was_off_{true};
   uint32_t selected_effect_{0};
+  bool full_brightness_{false};  // Standby has its own level, whatever the light brightness.
   light::LightColorValues expected_on_;
   uint32_t max_refresh_rate_{0};
   bool dither_{true};
@@ -552,8 +561,10 @@ class SyncBoxVideoEffect : public light::AddressableLightEffect {
   explicit SyncBoxVideoEffect(const char *name) : AddressableLightEffect(name) {}
   void set_parent(SyncBox *p) { this->parent_ = p; }
   void start() override {
-    if (this->parent_ != nullptr)
-      this->parent_->set_mode(MODE_VIDEO);
+    if (this->parent_ == nullptr)
+      return;
+    this->parent_->set_mode(MODE_VIDEO);
+    this->parent_->follow_started();
   }
   void stop() override {
     AddressableLightEffect::stop();

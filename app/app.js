@@ -167,6 +167,7 @@ Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de 
 Le Wi-Fi est faible : rapproche la box, ou le boîtier.|The Wi-Fi is weak: move the router or the box closer.|El Wi-Fi es débil: acerca el router o la caja.|Das WLAN ist schwach: Stelle den Router oder die Box näher.
 Allume la console et vérifie que son câble HDMI passe par le boîtier.|Turn on the console and check that its HDMI cable goes through the box.|Enciende la consola y comprueba que su cable HDMI pase por la caja.|Schalte die Konsole ein und prüfe, ob ihr HDMI-Kabel durch die Box läuft.
 L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».|The picture cuts out often: try another HDMI cable, short and marked “Ultra High Speed”.|La imagen se corta a menudo: prueba otro cable HDMI, corto y con la marca «Ultra High Speed».|Das Bild fällt oft aus: Probiere ein anderes, kurzes HDMI-Kabel mit der Aufschrift „Ultra High Speed“.
+Si l’écran devient noir quand tu lances un jeu sur PS5, démarre-la en mode sans échec et choisis HDCP 1.4.|If the screen goes black when you launch a game on PS5, start it in safe mode and choose HDCP 1.4.|Si la pantalla se queda en negro al abrir un juego en la PS5, iníciala en modo seguro y elige HDCP 1.4.|Wenn der Bildschirm beim Starten eines Spiels auf der PS5 schwarz wird, starte sie im abgesicherten Modus und wähle HDCP 1.4.
 Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
  (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
 Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
@@ -527,6 +528,7 @@ $('#fx').innerHTML = FX.map(([k, t]) => `<button data-e="${k}">${t}</button>`).j
 
 // Une seule requete a la fois : le boitier est petit. Seule la derniere valeur de chaque commande compte.
 const drag = new Set();
+let lastFx = 'Rainbow';
 let live = false, tried = false, failed = false, sending = false, lostCmd = false;
 const waiting = new Map();
 // Une requete sans reponse est abandonnee : sinon elle bloquerait toutes les commandes suivantes.
@@ -614,6 +616,7 @@ const tint = h => on({effect: 'None', color: rgb(h)}, {effect: 'None', ...rgb(h)
 
 function draw() {
   const l = li(), isOn = l.state === 'ON', m = mode(), ready = live && !!S[L];
+  if (FX.some(f => f[0] === l.effect)) lastFx = l.effect;  // Choisi ailleurs (Siri, autre telephone) : on y revient aussi.
   const sig = S['binary_sensor/HDMI signal']?.state === 'ON';
   const hdr = live && isOn && m === 'hdmi' && sig && S['binary_sensor/HDR picture']?.state === 'ON';
   $('#hdrb').hidden = !hdr || view !== 'ctl';
@@ -676,7 +679,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.2';
+const VERSION = '2.3';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -685,7 +688,7 @@ function diag() {
     [tr('Image HDMI'), sig ? tr('Reçue') : tr('Aucune')], [tr('Images par seconde'), sig && has(fps) ? dec(fps) : '–'], [tr('Rendu'), $('#hdrnow').textContent],
     [tr('Coupures d’image'), has(cuts) ? String(cuts) : '–'], [tr('Mémoire libre'), has(mem) ? tr('{0} Ko', Math.round(mem)) : '–'], [tr('Allumé depuis'), !has(up) ? '–' : up < 60 ? Math.floor(up) + ' min' : up < 2880 ? Math.floor(up / 60) + ' h' : tr('{0} jours', Math.floor(up / 1440))], ['Version', VERSION]];
   setHTML('#dg', rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join(''));
-  $('#dgh').textContent = !live ? tr('Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.') : has(wifi) && wifi <= -72 ? tr('Le Wi-Fi est faible : rapproche la box, ou le boîtier.') : !sig ? tr('Allume la console et vérifie que son câble HDMI passe par le boîtier.') : cuts >= 5 && cuts / Math.max(up / 60, 1) >= 3 ? tr('L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».') : tr('Tout va bien.');
+  $('#dgh').textContent = !live ? tr('Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.') : has(wifi) && wifi <= -72 ? tr('Le Wi-Fi est faible : rapproche la box, ou le boîtier.') : !sig ? tr('Allume la console et vérifie que son câble HDMI passe par le boîtier.') : cuts >= 5 && cuts / Math.max(up / 60, 1) >= 3 ? tr('L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».') + ' ' + tr('Si l’écran devient noir quand tu lances un jeu sur PS5, démarre-la en mode sans échec et choisis HDCP 1.4.') : tr('Tout va bien.');
 }
 const inch = () => Math.round(Math.hypot(dim('width'), dim('height')) / 2.54);
 
@@ -802,7 +805,7 @@ function extra(z, off, isOn, m, l) {
   $('#test').classList.toggle('on', testing);
   $('#test').textContent = testing ? tr('Arrêter le test') : tr('Lancer le test');
   const mid = middle().map(i => i + 1);
-  $('#testhint').textContent = marks ? tr('Vert : le milieu du haut ({0}), à mettre au centre de la TV. Blanc : les deux coins du haut. Bleu : le bas à gauche. Rouge : le bas à droite{1}. Depuis le début du ruban : {2} cm pour le premier coin, le milieu et le deuxième coin.', mid.length > 1 ? tr('entre les blocs {0} et {1}', ...mid) : tr('bloc {0}', mid[0]), FRONT(), [c1, c1 + w / 2, c2].map(v => dec(Math.round(v * 2) / 2)).join(lang === 'fr' ? ', ' : ' / ')) : testing && one ? tr('Seul ce bloc est allumé, en blanc.') : tr('Bleu à gauche, vert en haut, rouge à droite, blanc dans les coins du haut{0}.', FRONT());
+  $('#testhint').textContent = marks ? tr('Vert : le milieu du haut ({0}), à mettre au centre de la TV. Blanc : les deux coins du haut. Bleu : le bas à gauche. Rouge : le bas à droite{1}. Depuis le début du ruban : {2} cm pour le premier coin, le milieu et le deuxième coin.', mid.length > 1 ? tr('entre les blocs {0} et {1}', ...mid) : tr('bloc {0}', mid[0]), FRONT(), [c1, c1 + w / 2, c2].map(v => dec(Math.round(v * 2) / 2)).join(lang === 'fr' ? ', ' : ' / ')) : testing && one && off >> one - 1 & 1 ? tr('Bloc {0}, éteint', one) : testing && one ? tr('Seul ce bloc est allumé, en blanc.') : tr('Bleu à gauche, vert en haut, rouge à droite, blanc dans les coins du haut{0}.', FRONT());
   $('#blk').textContent = testing && one ? one : '–';
   $('#where').textContent = testing && one ? (one > z.length ? tr('Surplus : reste éteint, rangé derrière la TV.') : place(z[one - 1])) : tr('Appuie sur + pour suivre les blocs un par un et voir où chacun doit aller.');
 }
@@ -1014,8 +1017,8 @@ function slider(el, id, fn) {
   el.addEventListener('input', () => { clearTimeout(t); drag.add(id); fn(el.value); });
   el.addEventListener('change', () => { clearTimeout(t); drag.add(id); fn(el.value); t = setTimeout(() => { drag.delete(id); draw(); }, 600); });
 }
-$('#pw').onclick = () => { const o = li().state === 'ON'; (S[L] ||= {}).state = o ? 'OFF' : 'ON'; post(L, o ? 'turn_off' : 'turn_on'); draw(); };
-let lastFx = 'Rainbow';
+function power() { const o = li().state === 'ON'; (S[L] ||= {}).state = o ? 'OFF' : 'ON'; post(L, o ? 'turn_off' : 'turn_on'); draw(); }
+$('#pw').onclick = power;
 $('#mode').onclick = e => {
   const m = e.target.dataset.m;
   if (!m) return;
@@ -1109,15 +1112,16 @@ $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch {
 $('#wreset').onclick = () => TUNE.forEach(([n, , v]) => { if (n.startsWith(WB)) setNum(n, v); });
 
 function apply(o) {
-  if (li().state === 'ON' && li().effect !== TEST) { const old = snapshot('avant'); note(L, () => apply({...old, n: {}})); }
+  if (li().state !== 'ON') note(L, power);  // Annuler doit aussi eteindre.
+  else if (li().effect !== TEST) { const old = snapshot('avant'); note(L, () => apply({...old, n: old.n ? {[BL]: old.n[BL]} : {}})); }
   const s = {...o.n};
   // Les ambiances enregistrees avant le mode HDR n'ont que l'intensite SDR.
   if (s[SA] && !s[HS]) s[HS] = Math.round(s[SA] * 8) / 10;
-  for (const [n, v] of Object.entries(s)) setNum(n, v, true);
   const p = {effect: o.fx}, q = {effect: o.fx};
   if (o.b) p.brightness = q.brightness = o.b;
   if (o.c) { p.color = rgb(o.c); Object.assign(q, rgb(o.c)); }
-  on(p, q);
+  on(p, q);  // D'abord l'effet : le boitier remet le suivi a 100 % quand il demarre.
+  for (const [n, v] of Object.entries(s)) setNum(n, v, true);
 }
 const snapshot = name => {
   const l = li(), fx = l.effect === 'Standby' ? 'Ambilight' : !l.effect || l.effect === TEST ? 'None' : l.effect;

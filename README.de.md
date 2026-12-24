@@ -52,11 +52,33 @@ tests/lancer.sh
 
 Größen, Reihenfolge der Blöcke, Timer, Standby, Ausfälle, Leistung, Sicherungen und Übersetzungen werden am PC geprüft (g++ und Node.js).
 
+## Schwarzer Bildschirm auf der PS5 beim Starten eines Spiels
+
+**Das Problem:** Der Bildschirm wird einige Sekunden schwarz, oft zweimal, wenn du ein Spiel oder eine App startest. Nie mitten im Spiel und nie, wenn die PS5 direkt am TV hängt.
+
+**Was hier geholfen hat:** die PS5 auf HDCP 1.4 festlegen.
+
+1. Schalte die PS5 ganz aus (nicht in den Ruhemodus).
+2. Halte die Einschalttaste bis zum **zweiten Piepton** gedrückt (etwa 7 Sekunden): Das ist der abgesicherte Modus.
+3. Verbinde den Controller per USB-Kabel und drücke die PS-Taste.
+4. Wähle die Videoausgabe ändern (*Change Video Output*), dann den HDCP-Modus (*Change HDCP Mode*), dann **nur HDCP 1.4** (*HDCP 1.4 Only*).
+5. Starte die PS5 neu.
+
+> [!CAUTION]
+> Wähle in diesem Menü keine Optionen zum Zurücksetzen oder Neuinstallieren: Sie können deine Daten löschen.
+
+- **Netflix, Disney+ und andere:** Sie starten mit HDCP 1.4 auf der PS5 vielleicht nicht ([ein Beispiel](https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/)), und 4K ist dort normalerweise nicht möglich. Nutze die App des TVs oder stelle zurück.
+- **Zurückstellen:** Wähle im selben Menü **Automatisch**.
+- **Wahrscheinliche Ursache, nicht bewiesen:** Die Box akzeptiert HDCP 2.2, dieser TV aber nicht. Der Schutz wird dann bei jedem Start neu ausgehandelt.
+- **Falls das nicht reicht:** Probiere kurze HDMI-Kabel auf beiden Seiten der Box.
+
+Getestet mit einer einzigen PS5 und einem HDMI-1.4-TV, in 1080p HDR.
+
 ## Grenzen
 
 - Die Box liefert 10 Bilder mit 16 × 16 Punkten pro Sekunde: Eine leichte Verzögerung ist normal.
 - Sie meldet nicht, ob das Bild HDR ist.
-- Die App steuert den Weg des Bildes zum TV nicht und kann einen schwarzen Bildschirm nicht verhindern. Nutze auf beiden Seiten der Box kurze HDMI-Kabel.
+- Die App steuert den Weg des Bildes zum TV nicht und kann einen schwarzen Bildschirm nicht verhindern: siehe die PS5-Lösung oben.
 - Nur mit einer Box und einem 32-Zoll-TV getestet.
 
 ## Dank
