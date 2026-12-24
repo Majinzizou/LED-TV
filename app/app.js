@@ -84,8 +84,6 @@ Blocs|Blocks|Bloques|Blöcke
 Touche un bloc sur le dessin de la TV pour l’éteindre ou le rallumer.|Tap a block on the TV drawing to turn it off or on.|Toca un bloque en el dibujo de la TV para apagarlo o encenderlo.|Tippe im TV-Bild auf einen Block, um ihn aus- oder einzuschalten.
 Rallumer tous les blocs|Turn all blocks back on|Encender todos los bloques|Alle Blöcke einschalten
 Image|Picture|Imagen|Bild
-Corriger le blanc|Correct the white|Corregir el blanco|Weiß korrigieren
-Si le blanc paraît violet, bleu ou jaune|If white looks purple, blue or yellow|Si el blanco se ve violeta, azul o amarillo|Wenn Weiß violett, blau oder gelb wirkt
 Couleurs et douceur|Colours and smoothness|Colores y suavidad|Farben und Sanftheit
 Mode HDR|HDR mode|Modo HDR|HDR-Modus
 Utilisé en ce moment|In use now|En uso ahora|Gerade aktiv
@@ -113,7 +111,6 @@ Mes ambiances|My moods|Mis ambientes|Meine Stimmungen
 Nom, par exemple Course|Name, for example Racing|Nombre, por ejemplo Carreras|Name, zum Beispiel Rennen
 Nom de l’ambiance|Mood name|Nombre del ambiente|Name der Stimmung
 Enregistrer|Save|Guardar|Speichern
-Affiche une image toute blanche sur la console, mets « Suivi écran », puis regarde le mur sans passer par la caméra du téléphone. Appuie jusqu’à ce que ce soit blanc.|Show an all-white picture on the console, choose “Follow screen”, then look at the wall, not through the phone camera. Tap until it looks white.|Muestra una imagen blanca en la consola, elige «Seguir pantalla» y mira la pared, no a través de la cámara. Toca hasta que se vea blanco.|Zeige auf der Konsole ein ganz weißes Bild, wähle „Bild folgen“ und schau auf die Wand, nicht durch die Handykamera. Tippe, bis es weiß ist.
 Remettre à zéro|Reset|Restablecer|Zurücksetzen
 Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.|These settings affect screen following. Smoothness at 0: the least possible delay. Raise it a little if the light jumps.|Estos ajustes afectan al seguimiento de la pantalla. Suavidad a 0: el menor retraso posible. Súbela un poco si la luz da saltos.|Diese Einstellungen wirken auf die Bildfolge. Sanftheit auf 0: die geringste mögliche Verzögerung. Erhöhe sie etwas, wenn das Licht springt.
 Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.|Thin edge: the LEDs follow details better. Wide edge: colours move less. The size shown is for the left and right sides.|Borde fino: las LED siguen mejor los detalles. Borde ancho: los colores cambian menos. El tamaño indicado es el de los lados izquierdo y derecho.|Schmaler Rand: Die LEDs folgen Details besser. Breiter Rand: Die Farben bewegen sich weniger. Die Größe gilt für die linke und rechte Seite.
@@ -182,6 +179,25 @@ Automatiques|Automatic|Automáticos|Automatisch
 Les miens|Mine|Los míos|Meine
 Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.|The best settings come back each time you switch to screen following. A manual change lasts until then.|Los mejores ajustes vuelven cada vez que pasas al seguimiento. Un cambio manual dura hasta entonces.|Bei jedem Wechsel zur Bildfolge kommen die besten Einstellungen zurück. Eigene Änderungen gelten bis dahin.
 Le suivi garde tes réglages. Seule la luminosité revient à 100 %.|Following keeps your settings. Only the brightness goes back to 100%.|El seguimiento conserva tus ajustes. Solo el brillo vuelve al 100 %.|Die Bildfolge behält deine Einstellungen. Nur die Helligkeit geht auf 100 % zurück.
+Oui|Yes|Sí|Ja
+Non|No|No|Nein
+Blanc|White|Blanco|Weiß
+Gris|Grey|Gris|Grau
+Régler les couleurs|Adjust the colours|Ajustar los colores|Farben einstellen
+Blanc, gris, rouge, vert et bleu|White, grey, red, green and blue|Blanco, gris, rojo, verde y azul|Weiß, Grau, Rot, Grün und Blau
+Les LED montrent la couleur choisie. Éteins la lampe, mets la luminosité du téléphone à fond, puis compare le mur avec le carré. Commence par le blanc.|The LEDs show the chosen colour. Turn off the lamp, set the phone to full brightness, then compare the wall with the square. Start with white.|Los LED muestran el color elegido. Apaga la lámpara, pon el brillo del teléfono al máximo y compara la pared con el cuadro. Empieza por el blanco.|Die LEDs zeigen die gewählte Farbe. Mach die Lampe aus, stell das Handy auf volle Helligkeit und vergleiche die Wand mit dem Quadrat. Beginne mit Weiß.
+Trop rose|Too pink|Demasiado rosa|Zu rosa
+Trop orange|Too orange|Demasiado naranja|Zu orange
+Trop turquoise|Too turquoise|Demasiado turquesa|Zu türkis
+Puissance automatique|Automatic power|Potencia automática|Automatische Stärke
+Monte un peu les scènes sombres, calme les très claires|Lifts dark scenes a little, calms very bright ones|Sube un poco las escenas oscuras y calma las muy claras|Hebt dunkle Szenen etwas an, beruhigt sehr helle
+Anti-scintillement|Anti-flicker|Antiparpadeo|Gegen Flimmern
+Calme les petits tremblements, sans retarder les grands changements|Calms small trembling without delaying big changes|Calma los pequeños temblores sin retrasar los grandes cambios|Beruhigt leichtes Zittern, ohne große Wechsel zu verzögern
+Programmation|Schedule|Programación|Zeitplan
+Allumer à|Turn on at|Encender a las|Einschalten um
+Éteindre à|Turn off at|Apagar a las|Ausschalten um
+Tous les jours, même sans téléphone.|Every day, even without a phone.|Todos los días, incluso sin teléfono.|Jeden Tag, auch ohne Handy.
+Choisis deux heures différentes.|Choose two different times.|Elige dos horas distintas.|Wähle zwei verschiedene Uhrzeiten.
 Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
  (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
 Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
@@ -298,15 +314,23 @@ const MOODS = [
 const WB = 'Color: white balance ';
 const WHITE = [[tr('Trop violet'), {R: -.04, B: -.04}], [tr('Trop bleu'), {B: -.06}], [tr('Trop jaune'), {B: .06}],
   [tr('Trop rouge'), {R: -.06}], [tr('Trop vert'), {G: -.06}]];
+// Reglage guide : couleur du carre, puis boutons. Une couleur pure se corrige en y melant un peu d'une autre ; l'inverse retire d'abord l'ancien melange.
+const mix = (a, b) => `Color: mix ${a} into ${b}`, GB = 'Color: gamma B', MIX = ['RG', 'RB', 'GR', 'GB', 'BR', 'BG'].map(m => mix(...m));
+const COLOURS = [[tr('Blanc'), '#ffffff', WHITE],
+  [tr('Gris'), '#6e6e6e', [[tr('Trop bleu'), .05], [tr('Trop jaune'), -.05]]],
+  [tr('Rouge'), '#ff0000', [[tr('Trop rose'), mix('R', 'G'), mix('R', 'B')], [tr('Trop orange'), mix('R', 'B'), mix('R', 'G')]]],
+  [tr('Vert'), '#00ff00', [[tr('Trop turquoise'), mix('G', 'R'), mix('G', 'B')], [tr('Trop jaune'), mix('G', 'B'), mix('G', 'R')]]],
+  [tr('Bleu'), '#0000ff', [[tr('Trop violet'), mix('B', 'G'), mix('B', 'R')], [tr('Trop turquoise'), mix('B', 'R'), mix('B', 'G')]]]];
 const SIRI = [[tr('Allume les LED'), 'turn_on'], [tr('Éteins les LED'), 'turn_off'], [tr('Suivi écran'), 'turn_on?effect=Ambilight'],
   [tr('LED rouges'), 'turn_on?effect=None&r=255&g=59&b=48'], [tr('LED bleues'), 'turn_on?effect=None&r=10&g=132&b=255'], [tr('LED vertes'), 'turn_on?effect=None&r=52&g=199&b=89'],
   [tr('LED violettes'), 'turn_on?effect=None&r=94&g=92&b=230'], [tr('LED blanches'), 'turn_on?effect=None&r=255&g=255&b=255'],
   [tr('LED mode nuit'), 'turn_on?effect=None&r=255&g=122&b=46&brightness=26'], [tr('LED arc-en-ciel'), 'turn_on?effect=Rainbow']];
 const siriUrl = i => 'http://hdmi-syncbox.local/light/TV%20Backlight/' + SIRI[i][1];
-const PW = 'Ambilight power', NL = 'Night level', NS = 'Night start', NE = 'Night end';
-const SAVED = (version = 3) => [...(version > 2 ? [PW, NL, NS, NE] : []), ...TUNE.map(t => t[0]), BL, 'HDR reference white', 'HDR saturation', 'HDR contrast', 'Auto off delay', 'Standby level', 'Standby hue', ...Object.values(DIMS).map(d => d[0]), 'Layout zones off A', 'Layout zones off B'];
+const PW = 'Ambilight power', NL = 'Night level', NS = 'Night start', NE = 'Night end', SO = 'Schedule on', SF = 'Schedule off', TC = 'Test colour';
+const SWS = ['Ambilight auto power', 'Ambilight steady', 'Schedule'];
+const SAVED = (version = 5) => [...(version > 4 ? [GB, ...MIX, SO, SF] : []), ...(version > 2 ? [PW, NL, NS, NE] : []), ...TUNE.map(t => t[0]), BL, 'HDR reference white', 'HDR saturation', 'HDR contrast', 'Auto off delay', 'Standby level', 'Standby hue', ...Object.values(DIMS).map(d => d[0]), 'Layout zones off A', 'Layout zones off B'];
 // Valeurs acceptees par le boitier : controle des sauvegardes et des ambiances.
-const RANGE = {...LIM, [PW]: [50, 300], [NL]: [0, 100], [NS]: [0, 1439], [NE]: [0, 1439], 'Ambilight brightness': [1, 100], 'HDR reference white': [80, 400], 'HDR saturation': [.5, 2.5], 'HDR contrast': [1, 2], 'Auto off delay': [0, 60],
+const RANGE = {...LIM, [PW]: [50, 300], [NL]: [0, 100], [NS]: [0, 1439], [NE]: [0, 1439], [SO]: [0, 1439], [SF]: [0, 1439], [GB]: [.6, 2.5], ...Object.fromEntries(MIX.map(m => [m, [0, 40]])), 'Ambilight brightness': [1, 100], 'HDR reference white': [80, 400], 'HDR saturation': [.5, 2.5], 'HDR contrast': [1, 2], 'Auto off delay': [0, 60],
   'Standby level': [0, 40], 'Standby hue': [0, 359], ...Object.fromEntries(Object.values(DIMS).map(d => [d[0], d.slice(3)])), 'Layout zones off A': [0, 16383], 'Layout zones off B': [0, 16383]};
 const okNum = (n, v) => typeof v === 'number' && Number.isFinite(v) && !!RANGE[n] && v >= RANGE[n][0] && v <= RANGE[n][1];
 const MAX_MOODS = 12;
@@ -328,16 +352,16 @@ function freeName(wanted, taken) {
   for (let i = 1; ; i++) { const n = i === 1 && cut(wanted) ? base : cut([...base].slice(0, 17).join('')) + ' ' + i; if (!taken.includes(n)) return n; }
 }
 const checksum = t => { let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
-const backupSum = d => checksum(JSON.stringify([d.cable_right, d.hdr, SAVED(d.led_tv).map(n => d.n[n]), d.moods, ...(d.led_tv > 3 ? [d.auto] : [])]));
+const backupSum = d => checksum(JSON.stringify([d.cable_right, d.hdr, SAVED(d.led_tv).map(n => d.n[n]), d.moods, ...(d.led_tv > 3 ? [d.auto] : []), ...(d.led_tv > 4 ? [d.sw, d.profile] : [])]));
 // Tout est controle avant de toucher au moindre reglage. Rend le message d'erreur, ou les donnees.
 function readBackup(text) {
   let d;
   try { d = JSON.parse(text); } catch { return tr('Ce fichier est abîmé. Rien n’a été changé.'); }
   if (d?.led_tv === 1) return tr('Cette sauvegarde vient d’une ancienne version. Rien n’a été changé : refais une sauvegarde.');
-  if (![2, 3, 4].includes(d?.led_tv)) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
-  const ok = typeof d.cable_right === 'boolean' && (d.led_tv < 4 || typeof d.auto === 'boolean') && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED(d.led_tv).every(n => okNum(n, d.n[n]));
+  if (![2, 3, 4, 5].includes(d?.led_tv)) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
+  const ok = typeof d.cable_right === 'boolean' && (d.led_tv < 4 || typeof d.auto === 'boolean') && (d.led_tv < 5 || Array.isArray(d.sw) && d.sw.length === SWS.length && d.sw.every(v => typeof v === 'boolean') && ['Game', 'Film'].includes(d.profile)) && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED(d.led_tv).every(n => okNum(n, d.n[n]));
   if (!ok || d.sum !== backupSum(d)) return tr('Ce fichier est incomplet ou abîmé. Rien n’a été changé.');
-  return {led_tv: d.led_tv, auto: d.auto === true, cable_right: d.cable_right, hdr: d.hdr, n: d.n, moods: d.moods.map(cleanMood).filter(Boolean).slice(0, MAX_MOODS)};
+  return {led_tv: d.led_tv, auto: d.auto === true, sw: d.sw, profile: d.profile, cable_right: d.cable_right, hdr: d.hdr, n: d.n, moods: d.moods.map(cleanMood).filter(Boolean).slice(0, MAX_MOODS)};
 }
 const store = {get: () => { try { const l = JSON.parse(localStorage.moods || '[]'); return Array.isArray(l) ? l.map(cleanMood).filter(Boolean) : []; } catch { return []; } }, keep: v => { try { localStorage.moods = JSON.stringify(v); } catch {} }, set: v => { store.keep(v); sendMoods(); }};
 
@@ -428,6 +452,8 @@ input[type=range]::-moz-range-track{height:.375rem;border-radius:1rem;background
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.75rem;height:1.75rem;margin-top:-.6875rem;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.2)}
 input[type=range]::-moz-range-thumb{width:1.75rem;height:1.75rem;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.2)}
 #dh{--track:linear-gradient(90deg,#ed3b3b,#eded3b,#3bed3b,#3beded,#3b3bed,#ed3bed,#ed3b3b)}
+#patch{height:7rem;border-radius:1rem;margin:1rem 0;border:1px solid var(--ctl)}
+#profrow{margin-top:.625rem}
 #tints{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;justify-items:center;padding:1rem 0}
 #tints button{width:3rem;height:3rem;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 #tints [aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--link)}
@@ -518,14 +544,17 @@ ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur
 <section><h2>${tr('Blocs')}</h2><p class=mut>${tr('Touche un bloc sur le dessin de la TV pour l’éteindre ou le rallumer.')}</p><p class=mut id=zs></p><button id=allon>${tr('Rallumer tous les blocs')}</button></section>
 </div>
 <div class=view id=v-set hidden>
-<section id=autos><h2>${tr('Réglages du suivi')}</h2>${seg('auto1', [['data-a=1', tr('Automatiques')], ['data-a=0', tr('Les miens')]])}<p class=mut id=autoh></p></section>
-<section><h2>${tr('Image')}</h2><div class=list>${go('white', tr('Corriger le blanc'), tr('Si le blanc paraît violet, bleu ou jaune'))}${go('tune', tr('Couleurs et douceur'))}</div></section>
+<section id=autos><h2>${tr('Réglages du suivi')}</h2>${seg('auto1', [['data-a=1', tr('Automatiques')], ['data-a=0', tr('Les miens')]])}<div id=profrow>${seg('prof', [['data-f=Game', tr('Jeu')], ['data-f=Film', tr('Film')]])}</div><p class=mut id=autoh></p></section>
+<section><h2>${tr('Image')}</h2><div class=list>${go('white', tr('Régler les couleurs'), tr('Blanc, gris, rouge, vert et bleu'))}${go('tune', tr('Couleurs et douceur'))}</div></section>
 <section><h2>${tr('Mode HDR')}</h2>${seg('hdrm', [['data-r=Auto', 'Auto'], ['data-r=HDR', 'HDR'], ['data-r=SDR', 'SDR']])}
 <div class=list><div class=li><span>${tr('Utilisé en ce moment')}</span><output id=hdrnow></output></div><label class=sl><span class=row>${tr('Blanc de référence')}<output id=hwo></output></span><input type=range id=hw min=80 max=400 step=1></label><label class=sl><span class=row>${tr('Intensité des couleurs en HDR')}<output id=hso></output></span><input type=range id=hs min=.5 max=2.5 step=.1></label><label class=sl><span class=row>${tr('Contraste en HDR')}<output id=hco></output></span><input type=range id=hc min=1 max=2 step=.05></label></div>
 <p class=mut id=hdrh></p></section>
 <section><h2>${tr('La nuit')}</h2>${seg('night', [['data-n=0', tr('Lumière normale')], ['data-n=1', tr('Plus douce')]])}
 <div class=list id=nightrow><div class=li><label for=ns>${tr('De')}</label><input class=tm type=time id=ns></div><div class=li><label for=ne>${tr('À')}</label><input class=tm type=time id=ne></div><label class=sl><span class=row>${tr('Intensité')}<output id=nlo></output></span><input type=range id=nl min=5 max=100 step=5></label></div>
 <p class=mut id=nighth></p></section>
+<section><h2>${tr('Programmation')}</h2>${seg('sched', [['data-n=0', tr('Non')], ['data-n=1', tr('Oui')]])}
+<div class=list id=schedrow><div class=li><label for=so>${tr('Allumer à')}</label><input class=tm type=time id=so></div><div class=li><label for=sf>${tr('Éteindre à')}</label><input class=tm type=time id=sf></div></div>
+<p class=mut id=schedh></p></section>
 <section><h2>${tr('Quand la console s’éteint')}</h2>${seg('idle', [['data-q=off', tr('S’éteindre')], ['data-q=dim', tr('Veilleuse')], ['data-q=no', tr('Rien')]])}
 <div class=list id=autorow><div class=li><label for=auto>${tr('Sans image depuis')}</label><select id=auto><option value=1>1 min</option><option value=2>2 min</option><option value=5>5 min</option><option value=10>10 min</option><option value=30>30 min</option></select></div></div>
 <div class=list id=dim><label class=sl><span class=row>${tr('Intensité')}<output id=dlo></output></span><input type=range id=dl min=1 max=40></label><label class=sl><span class=row>${tr('Couleur')}<span id=dhk style="width:1.75rem;height:1.75rem;border-radius:50%"></span></span><input type=range id=dh min=0 max=359></label></div>
@@ -539,8 +568,8 @@ ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur
 ${sheet('moods', tr('Mes ambiances'), `<p class=mut>${tr('Garde les réglages actuels pour les retrouver en un appui, sur tous tes appareils.')}</p><input class=txt id=mname maxlength=20 placeholder="${tr('Nom, par exemple Course')}" aria-label="${tr('Nom de l’ambiance')}" autocomplete=off><button id=savemood style="background:var(--ac);color:#fff">${tr('Enregistrer')}</button><p class=mut id=mhint></p><div class=list id=mlist></div>`)}
 ${sheet('guide', tr('Guide de pose'), '<div class=list><ol id=steps></ol></div>')}
 ${sheet('map', tr('Où va chaque bloc'), '<div class=list><table id=map></table></div>')}
-${sheet('white', tr('Corriger le blanc'), `<p class=mut>${tr('Affiche une image toute blanche sur la console, mets « Suivi écran », puis regarde le mur sans passer par la caméra du téléphone. Appuie jusqu’à ce que ce soit blanc.')}</p><div class=chips id=white>${WHITE.map(([t], i) => `<button data-w=${i}>${t}</button>`).join('')}</div><p class=mut id=wnow></p><button id=wreset style="background:var(--card)">${tr('Remettre à zéro')}</button>`)}
-${sheet('tune', tr('Couleurs et douceur'), `<p class=mut>${tr('Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.')}</p><div class=list>${TUNE.map(([n, t], i) => `<label class=sl><span class=row>${t}<output id=t${i}></output></span><input type=range data-t=${i} min=${LIM[n][0]} max=${LIM[n][1]} step=${LIM[n][2]}></label>`).join('')}</div><p class=mut>${tr('Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.')}</p><button id=rst style="background:var(--card)">${tr('Remettre les réglages de départ')}</button>`)}
+${sheet('white', tr('Régler les couleurs'), `<p class=mut>${tr('Les LED montrent la couleur choisie. Éteins la lampe, mets la luminosité du téléphone à fond, puis compare le mur avec le carré. Commence par le blanc.')}</p>${seg('tcol', COLOURS.map(([t], i) => [`data-c=${i}`, t]))}<div id=patch></div><div class=chips id=white></div><p class=mut id=wnow></p><button id=wreset style="background:var(--card)">${tr('Remettre à zéro')}</button>`)}
+${sheet('tune', tr('Couleurs et douceur'), `<p class=mut>${tr('Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.')}</p><div class=list>${TUNE.map(([n, t], i) => `<label class=sl><span class=row>${t}<output id=t${i}></output></span><input type=range data-t=${i} min=${LIM[n][0]} max=${LIM[n][1]} step=${LIM[n][2]}></label>`).join('')}</div><div class=list>${[[SWS[0], tr('Puissance automatique'), tr('Monte un peu les scènes sombres, calme les très claires')], [SWS[1], tr('Anti-scintillement'), tr('Calme les petits tremblements, sans retarder les grands changements')]].map(([n, t, h]) => `<button class=li data-sw="${n}"><span>${t}<small>${h}</small></span><output></output></button>`).join('')}</div><p class=mut>${tr('Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.')}</p><button id=rst style="background:var(--card)">${tr('Remettre les réglages de départ')}</button>`)}
 ${sheet('phone', tr('iPhone et Siri'), `<p class=mut>${tr('Pour l’avoir comme une appli : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».')}</p><h2>${tr('Avec Siri')}</h2><p class=mut>${tr('Choisis une action et copie son adresse.')}</p><div class=row><select id=sirisel aria-label="${tr('Action pour Siri')}" style="flex:1">${SIRI.map(([t], i) => `<option value=${i}>${t}</option>`).join('')}</select><button id=siricopy>${tr('Copier')}</button></div><p class=mut id=sirimsg role=status style="overflow-wrap:anywhere"></p><p class=mut>${tr('Dans l’appli Raccourcis : crée un raccourci, ajoute « Obtenir le contenu de l’URL » et colle l’adresse. Déplie l’action, puis mets la méthode sur POST. Donne-lui un nom, par exemple « {0} », puis dis « Dis Siri » et ce nom. Fais un raccourci par action. Ça marche seulement sur le Wi-Fi de la maison.', '<span id=siriname></span>')}</p>`)}
 ${sheet('diag', tr('Diagnostic'), '<div class=list><table id=dg></table></div><p class=mut id=dgh></p>')}
 ${sheet('backup', tr('Sauvegarde'), `<p class=mut>${tr('Garde la taille, les couleurs et tes ambiances dans un fichier.')}</p><div class=chips><button id=exp>${tr('Enregistrer')}</button><button id=imp>${tr('Restaurer')}</button></div><input type=file id=file accept=".json,application/json"><p class=mut id=bk role=status></p>`)}`;
@@ -607,7 +636,7 @@ function note(id, back) {
 }
 const setNum = (n, v, always) => {
   const old = num(n);
-  if (!isNaN(old) && old !== v && (always || view !== 'ctl') && n !== 'Test block' && n !== 'Sleep timer') note(n, () => setNum(n, old));
+  if (!isNaN(old) && old !== v && (always || view !== 'ctl') && n !== 'Test block' && n !== 'Sleep timer' && n !== TC) note(n, () => setNum(n, old));
   (S[N(n)] ||= {}).value = v; post(N(n), 'set', {value: v});
   draw();
 };
@@ -617,13 +646,17 @@ const HW = 'HDR reference white', HC = 'HDR contrast', hdrMode = () => S['select
 const mode = () => li().effect === 'Ambilight' ? 'hdmi' : !li().effect || li().effect === 'None' ? 'color' : 'fx';
 const hex = c => '#' + ['r', 'g', 'b'].map(k => (c?.[k] ?? 255).toString(16).padStart(2, '0')).join('');
 const rgb = h => ({r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5), 16)});
-const AUTO = 'switch/Ambilight auto settings', isAuto = () => S[AUTO]?.state === 'ON';
-function setAuto(v) {
-  if (!S[AUTO] || v === isAuto()) return;
-  S[AUTO].state = v ? 'ON' : 'OFF';
-  post(AUTO, v ? 'turn_on' : 'turn_off');
+const isSw = n => S['switch/' + n]?.state === 'ON';
+function setSw(n, v) {
+  const o = S['switch/' + n];
+  if (!o || v === isSw(n)) return;
+  o.state = v ? 'ON' : 'OFF';
+  post('switch/' + n, v ? 'turn_on' : 'turn_off');
   draw();
 }
+const AU = 'Ambilight auto settings', AUTO = 'switch/' + AU, isAuto = () => isSw(AU), setAuto = v => setSw(AU, v);
+const PROFILE = 'select/Ambilight profile', profile = () => S[PROFILE]?.state === 'Film' ? 'Film' : 'Game';
+function setProfile(v) { (S[PROFILE] ||= {}).state = v; post(PROFILE, 'set', {option: v}); draw(); }
 const right = () => S['switch/Layout cable right']?.state === 'ON';
 const offMask = () => (num('Layout zones off A') || 0) + (num('Layout zones off B') || 0) * 16384;
 // Meme calcul que build_sequence_() dans le boitier : [cote, debut, fin] en cm.
@@ -710,7 +743,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.6';
+const VERSION = '2.7';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -745,6 +778,7 @@ const testCol = (z, i) => {
   const side = z[i][0], other = q => q && q[0] !== side;
   return other(z[i - 1]) || other(z[i + 1]) ? '#ffffff' : {L: '#2f6bff', T: '#34c759', R: '#ff3b30'}[side];
 };
+const TIMES = [['#ns', NS], ['#ne', NE], ['#so', SO], ['#sf', SF]];
 const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const hue = () => `hsl(${num('Standby hue') || 0} 85% 58%)`;
 const cm = v => Math.round(v) + ' cm';
@@ -790,12 +824,18 @@ function extra(z, off, isOn, m, l) {
   const nl = num(NL) || 0, clock = S['text_sensor/Clock']?.state;
   $('#autos').hidden = !S[AUTO];
   press('#auto1 button', b => (b.dataset.a === '1') === isAuto());
+  $('#profrow').hidden = !isAuto();
+  press('#prof button', b => b.dataset.f === profile());
+  all('[data-sw]').forEach(b => { b.setAttribute('aria-pressed', isSw(b.dataset.sw)); b.lastChild.textContent = isSw(b.dataset.sw) ? tr('Oui') : tr('Non'); });
+  press('#sched button', b => (b.dataset.n === '1') === isSw('Schedule'));
+  $('#schedrow').hidden = $('#schedh').hidden = !isSw('Schedule');
+  $('#schedh').textContent = clock === '--' ? tr('Le boîtier n’a pas encore l’heure : il lui faut Internet.') : num(SO) === num(SF) ? tr('Choisis deux heures différentes.') : tr('Tous les jours, même sans téléphone.');
   $('#autoh').textContent = isAuto() ? tr('Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.') : tr('Le suivi garde tes réglages. Seule la luminosité revient à 100 %.');
   press('#night button', b => (b.dataset.n === '1') === nl > 0);
   $('#nightrow').hidden = !nl;
   if (!drag.has('nl')) $('#nl').value = nl || 30;
   $('#nlo').textContent = pc($('#nl').value);
-  for (const [id, n] of [['#ns', NS], ['#ne', NE]]) if (document.activeElement !== $(id) && !isNaN(num(n))) $(id).value = hhmm(num(n));
+  for (const [id, n] of TIMES) if (document.activeElement !== $(id) && !isNaN(num(n))) $(id).value = hhmm(num(n));
   $('#nighth').hidden = !nl;
   $('#nighth').textContent = clock === '--' ? tr('Le boîtier n’a pas encore l’heure : il lui faut Internet.') : tr('Les LED baissent toutes seules pendant ces heures, dans tous les modes.');
   const a = num('Auto off delay'), lv = num('Standby level') || 0, act = !a ? 'no' : lv ? 'dim' : 'off';
@@ -1032,11 +1072,13 @@ function openSheet(id, from) {
   paint();
   o.y.go(0, {response: .36});
   o.el.focus({preventScroll: true});
+  if (id === 'white') startColours();
 }
 function closeSheet(v) {
   if (!cur) return;
   const id = cur, o = sheets[id];
   cur = null;
+  if (id === 'white') endColours();
   $('main').inert = $('#nav').inert = false;
   document.body.style.overflow = '';
   opener?.isConnected && opener.focus({preventScroll: true});
@@ -1131,6 +1173,9 @@ $('#idle').onclick = e => {
 slider($('#pwi'), 'pwi', v => setNum(PW, +v));
 slider($('#nl'), 'nl', v => setNum(NL, +v));
 let lastNight = 30;
+$('#prof').onclick = e => { if (e.target.dataset.f) setProfile(e.target.dataset.f); };
+$('#sched').onclick = e => { if (e.target.dataset.n) setSw('Schedule', e.target.dataset.n === '1'); };
+all('[data-sw]').forEach(b => { b.onclick = () => setSw(b.dataset.sw, !isSw(b.dataset.sw)); });
 $('#auto1').onclick = e => { if (e.target.dataset.a) setAuto(e.target.dataset.a === '1'); };
 $('#night').onclick = e => {
   const q = e.target.dataset.n;
@@ -1138,7 +1183,7 @@ $('#night').onclick = e => {
   lastNight = num(NL) || lastNight;
   setNum(NL, +q ? lastNight : 0);
 };
-for (const [id, n] of [['#ns', NS], ['#ne', NE]]) $(id).onchange = e => { const [h, m] = e.target.value.split(':').map(Number); if (e.target.value) setNum(n, h * 60 + m); };
+for (const [id, n] of TIMES) $(id).onchange = e => { const [h, m] = e.target.value.split(':').map(Number); if (e.target.value) setNum(n, h * 60 + m); };
 slider($('#hw'), 'hw', v => setNum(HW, +v));
 slider($('#hs'), 'hs', v => setNum(HS, +v));
 slider($('#hc'), 'hc', v => setNum(HC, +v));
@@ -1156,15 +1201,40 @@ function setHdr(v) {
 }
 slider($('#dl'), 'dl', v => setNum('Standby level', +v));
 slider($('#dh'), 'dh', v => setNum('Standby hue', +v));
+let colour = 0, before = null;
+function showColour(i) {
+  colour = i;
+  $('#tcol').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('#patch').style.background = COLOURS[i][1];
+  $('#white').innerHTML = COLOURS[i][2].map(([t], k) => `<button data-w=${k}>${t}</button>`).join('');
+  setNum(TC, i + 1);
+}
+// Les LED passent par le suivi, avec ses corrections ; en fermant, on revient a l'affichage d'avant.
+function startColours() {
+  const l = li();
+  before = l.state === 'ON' && l.effect === 'Ambilight' ? null : {on: l.state === 'ON', effect: l.effect || 'None'};
+  if (before) on({effect: 'Ambilight'}, {effect: 'Ambilight'});
+  showColour(0);
+}
+function endColours() {
+  setNum(TC, 0);
+  if (before?.on) on({effect: before.effect}, {effect: before.effect});
+  else if (before) power();
+  before = null;
+}
+$('#tcol').onclick = e => { if (e.target.dataset.c) showColour(+e.target.dataset.c); };
 $('#white').onclick = e => {
-  const w = WHITE[e.target.dataset.w];
+  const w = COLOURS[colour][2][e.target.dataset.w];
+  if (w) setNum(TC, colour + 1);  // Le boitier arrete l'essai apres 3 minutes sans appui.
+  if (w && colour === 1) { setNum(GB, Math.min(2.5, Math.max(.6, Math.round(((num(GB) || 1) + w[1]) * 100) / 100))); return; }
+  if (w && colour > 1) { const back = num(w[2]) || 0; back > 0 ? setNum(w[2], Math.max(0, back - 2)) : setNum(w[1], Math.min(20, (num(w[1]) || 0) + 2)); return; }
   if (!w || 'RGB'.split('').some(c => isNaN(num(WB + c)))) return;
   const v = 'RGB'.split('').map(c => Math.max(.5, num(WB + c) + (w[1][c] || 0))), top = Math.max(...v);
   // La couleur la plus forte reste a 100 % : sinon les LED baissent un peu a chaque appui.
   'RGB'.split('').forEach((c, i) => setNum(WB + c, Math.max(.5, Math.round(v[i] / top * 100) / 100)));
 };
 $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch {} location.reload(); };
-$('#wreset').onclick = () => TUNE.forEach(([n, , v]) => { if (n.startsWith(WB)) setNum(n, v); });
+$('#wreset').onclick = () => TUNE.forEach(([n, , v]) => { if (n.startsWith(WB)) setNum(n, v); }) || [GB, ...MIX].forEach(n => setNum(n, n === GB ? 1 : 0));
 
 function apply(o) {
   if (li().state !== 'ON') note(L, power);  // Annuler doit aussi eteindre.
@@ -1241,7 +1311,7 @@ $('#siricopy').onclick = () => {
   t.remove();
 };
 $('#exp').onclick = () => {
-  const d = {led_tv: 4, auto: isAuto(), cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
+  const d = {led_tv: 5, auto: isAuto(), sw: SWS.map(isSw), profile: profile(), cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
   if (!SAVED().every(n => okNum(n, d.n[n]))) { $('#bk').textContent = tr('Le boîtier n’a pas encore tout envoyé. Réessaie dans quelques secondes.'); return; }
   d.sum = backupSum(d);
   const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'})), download: 'led-tv-reglages.json'});
@@ -1258,8 +1328,10 @@ $('#file').onchange = async e => {
   if (typeof d === 'string') { say(d); return; }
   say(tr('Restauration…'));
   lostCmd = false;
+  if (d.profile) setProfile(d.profile);
   setAuto(d.auto);  // Avant les nombres : le boitier remet les siens quand on l'active.
   for (const n of SAVED(d.led_tv)) setNum(n, d.n[n]);
+  if (d.led_tv > 4) SWS.forEach((n, i) => setSw(n, d.sw[i]));
   cable(d.cable_right);
   setHdr(d.hdr);
   while (sending) await new Promise(r => setTimeout(r, 100));

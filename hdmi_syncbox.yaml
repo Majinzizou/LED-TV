@@ -47,19 +47,29 @@ esphome:
             };
             set(id(video_brightness), 100);
             if (id(auto_settings).state) {
-              set(id(ambilight_power), 130);
-              set(id(ambilight_smoothing), ${ambilight_smoothing_ms});  // aucun retard ajoute
-              set(id(video_saturation), 1.5);  // hors HDR
+              const bool film = id(follow_profile).active_index().value_or(0) == 1;
+              if (!id(auto_power).state)
+                id(auto_power).turn_on();
+              if (!id(steady).state)
+                id(steady).turn_on();
+              set(id(ambilight_power), film ? 100 : 130);
+              set(id(ambilight_smoothing), film ? 45 : ${ambilight_smoothing_ms});  // aucun retard ajoute
+              set(id(video_saturation), film ? 1.3 : 1.5);  // hors HDR
               set(id(hdr_white), 100);
-              set(id(hdr_saturation), 1.2);
+              set(id(hdr_saturation), film ? 1 : 1.2);
               set(id(hdr_contrast), 1);
               set(id(video_inner_mix), 10);  // peu de lumiere prise au centre
-              set(id(video_inner_dim), 0);  // un centre sombre ne baisse pas les LED
+              set(id(video_inner_dim), film ? 25 : 0);  // un centre sombre ne baisse pas les LED
               set(id(video_depth), 2);
             }
           };
           id(box).set_on_follow(best);
           best();
+          const uint32_t last = id(last_effect);
+          if (!id(strip).remote_values.is_on() && last != 0 && last <= id(strip).get_effects().size()) {
+            id(strip).turn_on().set_effect(last).set_publish(false).set_save(false).perform();
+            id(strip).turn_off().set_transition_length(0).set_publish(false).set_save(false).perform();
+          }
 
 bk72xx:
   board: generic-bk7238-tuya
@@ -96,6 +106,7 @@ api:
 
 ota:
   - platform: esphome
+    encryption:  # Meme cle que l'API : une mise a jour sans elle est refusee.
 
 web_server:
   port: 80
@@ -319,6 +330,11 @@ light:
             it.all() = Color((uint8_t) (r * level), (uint8_t) (g * level), (uint8_t) (b * level));
 
 globals:
+  # Dernier mode affiche. ESPHome l'oublie si le courant est coupe pendant que les LED sont eteintes.
+  - id: last_effect
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
   - id: sleep_publishing
     type: bool
     initial_value: "false"
@@ -366,6 +382,8 @@ interval:
           in.picture = id(box).has_picture();
           in.off_minutes = (int) id(auto_off).state;
           in.standby = id(standby_level).state > 0;
+          if (in.on && (in.mode == Keeper::FOLLOWS || in.mode == Keeper::OTHER))
+            id(last_effect) = in.effect;
           const auto action = keeper.tick(in);
           if (action == Keeper::TURN_OFF)
             id(strip).turn_off().perform();
@@ -383,6 +401,18 @@ interval:
                            led_local::is_night(minute, (int) id(night_start).state, (int) id(night_end).state);
           id(box).set_night(in.mode == Keeper::TESTS ? 1.0f
                             : led_local::night_step(id(box).get_night(), dim ? id(night_level).state / 100.0f : 1.0f));
+          // Programmation. Allumer et eteindre a la meme heure ne veut rien dire : ignore.
+          static int last_minute = -1;
+          const int start = (int) id(schedule_on).state, stop = (int) id(schedule_off).state;
+          if (id(schedule).state && start != stop && in.mode != Keeper::TESTS) {
+            if (led_local::reached(last_minute, minute, start) && !in.on)
+              id(strip).turn_on().perform();
+            if (led_local::reached(last_minute, minute, stop) && in.on)
+              id(strip).turn_off().perform();
+          }
+          last_minute = minute;
+          if (id(test_colour).state > 0 && !id(box).testing_colour())
+            id(test_colour).publish_state(0);
           if (keeper.sleep_minutes() != (int) id(sleep_timer).state) {
             id(sleep_publishing) = true;
             id(sleep_timer).publish_state(keeper.sleep_minutes());
@@ -461,6 +491,18 @@ text_sensor:
 # black level, and gray or colored screens for gamma and saturation.
 # Apply restored settings through on_value so the controls and device agree after reboot.
 select:
+  - platform: template
+    id: follow_profile
+    name: "Ambilight profile"
+    entity_category: config
+    options: ["Game", "Film"]
+    initial_option: "Game"
+    optimistic: true
+    restore_value: true
+    on_value:
+      - lambda: |-
+          if (id(auto_settings).state)
+            id(box).follow_started();
   - platform: template
     name: "HDR mode"
     entity_category: config
@@ -766,7 +808,7 @@ number:
     step: 1
     unit_of_measurement: "%"
     on_value:
-      - lambda: id(box).set_color_mix(1, 0, x / 100.0f);
+      - lambda: id(box).set_color_mix(0, 1, x / 100.0f);
   - platform: template
     name: "Color: mix B into R"
     entity_category: config
@@ -782,7 +824,7 @@ number:
     step: 1
     unit_of_measurement: "%"
     on_value:
-      - lambda: id(box).set_color_mix(2, 0, x / 100.0f);
+      - lambda: id(box).set_color_mix(0, 2, x / 100.0f);
   - platform: template
     name: "Color: mix R into G"
     entity_category: config
@@ -798,7 +840,7 @@ number:
     step: 1
     unit_of_measurement: "%"
     on_value:
-      - lambda: id(box).set_color_mix(0, 1, x / 100.0f);
+      - lambda: id(box).set_color_mix(1, 0, x / 100.0f);
   - platform: template
     name: "Color: mix B into G"
     entity_category: config
@@ -814,7 +856,7 @@ number:
     step: 1
     unit_of_measurement: "%"
     on_value:
-      - lambda: id(box).set_color_mix(2, 1, x / 100.0f);
+      - lambda: id(box).set_color_mix(1, 2, x / 100.0f);
   - platform: template
     name: "Color: mix R into B"
     entity_category: config
@@ -830,7 +872,7 @@ number:
     step: 1
     unit_of_measurement: "%"
     on_value:
-      - lambda: id(box).set_color_mix(0, 2, x / 100.0f);
+      - lambda: id(box).set_color_mix(2, 0, x / 100.0f);
   - platform: template
     name: "Color: mix G into B"
     entity_category: config
@@ -846,7 +888,7 @@ number:
     step: 1
     unit_of_measurement: "%"
     on_value:
-      - lambda: id(box).set_color_mix(1, 2, x / 100.0f);
+      - lambda: id(box).set_color_mix(2, 1, x / 100.0f);
   # This is a multiplier for the shared gamma on the B channel.
   - platform: template
     name: "Color: gamma B"
@@ -1057,6 +1099,40 @@ number:
     max_value: 1439
     step: 1
     unit_of_measurement: "min"
+  # Minutes depuis minuit.
+  - platform: template
+    id: schedule_on
+    name: "Schedule on"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1140
+    min_value: 0
+    max_value: 1439
+    step: 1
+    unit_of_measurement: "min"
+  - platform: template
+    id: schedule_off
+    name: "Schedule off"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1410
+    min_value: 0
+    max_value: 1439
+    step: 1
+    unit_of_measurement: "min"
+  - platform: template
+    id: test_colour
+    name: "Test colour"
+    entity_category: config
+    optimistic: true
+    initial_value: 0
+    min_value: 0
+    max_value: 5
+    step: 1
+    on_value:
+      - lambda: id(box).set_test_colour((uint8_t) x);
   - platform: template
     id: sleep_timer
     name: "Sleep timer"
@@ -1089,6 +1165,33 @@ number:
           id(box).keeper.touch_test();
 
 switch:
+  - platform: template
+    id: auto_power
+    name: "Ambilight auto power"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - lambda: id(box).set_auto_power(true);
+    turn_off_action:
+      - lambda: id(box).set_auto_power(false);
+  - platform: template
+    id: steady
+    name: "Ambilight steady"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - lambda: id(box).set_steady(true);
+    turn_off_action:
+      - lambda: id(box).set_steady(false);
+  # Allumer et eteindre a heure fixe, voir le bloc interval.
+  - platform: template
+    id: schedule
+    name: "Schedule"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
   # Coupe : le suivi garde les reglages choisis a la main (sauf la luminosite, toujours a 100 %).
   - platform: template
     id: auto_settings

@@ -10,7 +10,9 @@ INDEX = ('<!DOCTYPE html><html><head><meta charset=UTF-8><link rel=icon href=dat
          '<script type=module src=/0.js></script><esp-app></esp-app></body></html>')
 EFFETS = ["None", "Ambilight", "Rainbow", "Rainbow fast", "Color wipe", "Scan", "Twinkle", "Random twinkle",
           "Fireworks", "Flicker", "Breathing", "Wave", "Placement test", "Standby"]
-NUM = {"Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (0, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
+NUM = {"Schedule on": (1140, 0, 1439), "Schedule off": (1410, 0, 1439), "Test colour": (0, 0, 5), "Color: gamma B": (1, .6, 2.5),
+       **{f"Color: mix {a} into {b}": (0, 0, 40) for a, b in ("RG", "RB", "GR", "GB", "BR", "BG")},
+       "Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (0, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
        "Color: white balance R": (1, .5, 1.5), "Color: white balance G": (1, .5, 1.5),
        "Color: white balance B": (.85, .5, 1.5), "Layout width": (71, 20, 160), "Layout height": (40, 12, 95),
        "Layout start": (0, -30, 60), "Layout strip length": (260, 200, 320), "Layout zones off A": (0, 0, 16383),
@@ -21,6 +23,8 @@ etat = {"light/TV Backlight": {"state": "ON", "effect": "Ambilight", "color_mode
                                "color": {"r": 255, "g": 255, "b": 255}},
         "select/HDR mode": {"state": "Auto", "value": "Auto"},
         "binary_sensor/HDR picture": {"state": "OFF", "value": False},
+        "select/Ambilight profile": {"state": "Game", "value": "Game"},
+        **{f"switch/{n}": {"state": "ON" if n != "Schedule" else "OFF", "value": n != "Schedule"} for n in ("Ambilight auto power", "Ambilight steady", "Schedule")},
         "switch/Ambilight auto settings": {"state": "ON", "value": True},
         "switch/Layout cable right": {"state": "OFF", "value": False},
         "sensor/WiFi signal": {"state": "-58 dBm", "value": -58}, "sensor/Free memory": {"state": "92 kB", "value": 92},
@@ -82,7 +86,10 @@ def horloge():
 def plein():  # comme le boitier : 100 %, et les meilleurs reglages si « Automatiques » est choisi
     change("number/Ambilight brightness", value="100", state="100")
     if etat["switch/Ambilight auto settings"]["value"]:
-        for n, v in (("Ambilight power", 130), ("Ambilight smoothing", 0), ("Color: saturation", 1.5), ("HDR reference white", 100), ("HDR saturation", 1.2),
+        film = etat["select/Ambilight profile"]["state"] == "Film"
+        for n in ("Ambilight auto power", "Ambilight steady"):
+            change("switch/" + n, state="ON", value=True)
+        for n, v in (("Ambilight power", 100 if film else 130), ("Ambilight smoothing", 45 if film else 0), ("Color: saturation", 1.3 if film else 1.5), ("HDR reference white", 100), ("HDR saturation", 1 if film else 1.2),
                      ("HDR contrast", 1), ("HDMI: inner fill", 10), ("HDMI: dim on dark center", 0), ("HDMI: sampling depth", 2)):
             if "number/" + n in etat:
                 change("number/" + n, value=str(v), state=str(v))
@@ -174,6 +181,10 @@ class H(BaseHTTPRequestHandler):
                             plein()
                 elif mini <= v <= maxi:
                     change(ident, value=f"{v:.10g}", state=f"{v:.10g}")
+            elif ident == "select/Ambilight profile" and action == "set" and a.get("option") in ("Game", "Film"):
+                change(ident, state=a["option"], value=a["option"])
+                if etat["switch/Ambilight auto settings"]["value"]:
+                    plein()
             elif ident == "select/HDR mode" and action == "set" and a.get("option") in ("Auto", "HDR", "SDR"):
                 change(ident, state=a["option"], value=a["option"])
                 if a["option"] != "Auto":

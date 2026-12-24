@@ -19,6 +19,10 @@ Die LEDs hinter dem TV folgen den Farben am Bildrand. Die App läuft in der Box:
 - **Diagnose**: WLAN, Signal, Ausfälle und ein Hinweis, wenn das Bild nicht zum gewählten HDR-Modus passt
 - **4 Sprachen**: Die Sprache des Handys wird automatisch gewählt und lässt sich unter Optionen ändern
 - **Automatische Einstellungen**: Bei jedem Wechsel zur Bildfolge kommen die besten Einstellungen zurück, oder „Meine“ für die eigenen
+- **Profile Spiel und Film**: Das gewählte Profil kommt bei jedem Wechsel zur Bildfolge zurück
+- **Farben einstellen**: Weiß, Grau, Rot, Grün und Blau, durch Vergleich der Wand mit dem Handy
+- **Automatische Stärke** und **gegen Flimmern**, ohne große Wechsel zu verzögern
+- **Zeitplan**: zu festen Zeiten ein- und ausschalten
 - **Stärke der Bildfolge**: verstärkt die LEDs von 50 bis 300 %, ohne die Farbtöne zu ändern
 - **Nacht**: gedimmtes Licht zwischen zwei gewählten Uhrzeiten
 - **Geteilte Stimmungen** auf allen deinen Geräten

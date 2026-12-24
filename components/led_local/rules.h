@@ -39,6 +39,8 @@ inline bool is_night(int now, int start, int end) {
     return false;
   return start < end ? now >= start && now < end : now >= start || now < end;
 }
+// True once, when the clock reaches the chosen minute. Never right after a start.
+inline bool reached(int before, int now, int at) { return before >= 0 && now != before && now == at; }
 // One step per second: a full change takes about a minute.
 inline float night_step(float level, float target) {
   constexpr float STEP = 1.0f / 60;

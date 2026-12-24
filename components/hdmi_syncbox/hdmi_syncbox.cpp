@@ -319,8 +319,9 @@ bool SyncBox::poll_raw_(uint32_t now) {
 }
 
 bool SyncBox::update_source_() {
-  const auto next = select_ambilight_source(this->mode_ == MODE_VIDEO, this->signal_ && this->hdmi_target_ready_,
-                                             this->raw_activity_.active());
+  const bool test = this->testing_colour();  // Works without a console.
+  const auto next = select_ambilight_source(this->mode_ == MODE_VIDEO, test || (this->signal_ && this->hdmi_target_ready_),
+                                             !test && this->raw_activity_.active());
   if (next == this->source_)
     return false;
 
@@ -474,8 +475,6 @@ uint32_t SyncBox::output_smoothing_us() const {
 }
 
 void SyncBox::apply_color_tuning_(float &r, float &g, float &b, float saturation, float keep_hue) const {
-  if (this->cmix_on_)
-    this->apply_cmix_(r, g, b);
   const float gray = (r + g + b) / 3.0f;
   if (keep_hue > 0.0f) {
     // Clipping one channel would shift the hue, skin tones towards red: limit the boost instead.
@@ -489,6 +488,9 @@ void SyncBox::apply_color_tuning_(float &r, float &g, float &b, float saturation
   r = clamp(gray + (r - gray) * saturation, 0.0f, 255.0f);
   g = clamp(gray + (g - gray) * saturation, 0.0f, 255.0f);
   b = clamp(gray + (b - gray) * saturation, 0.0f, 255.0f);
+  // Last: this corrects the LEDs, and more saturation must not undo it.
+  if (this->cmix_on_)
+    this->apply_cmix_(r, g, b);
 }
 
 void SyncBox::prepare_udp_frame_() {
@@ -517,14 +519,36 @@ void SyncBox::publish_video_target_(bool source_changed) {
   const auto &levels = hdmi ? this->hdmi_levels_ : this->udp_levels_;
   this->first_video_frame_ = source_changed;
   this->scene_cut_frame_ = this->scene_cut_.observe(levels, source_changed, this->cut_detection_);
-  for (size_t i = 0; i + 2 < levels.size(); i += 3) {
-    const float gain = this->video_brightness_ * power_gain(this->power_, std::max({levels[i], levels[i + 1], levels[i + 2]}));
+  // Scene cuts are found in the untouched levels above.
+  auto &out = this->steady_levels_;
+  out = levels;
+  this->steady_.apply(out, source_changed || !this->steady_on_ || !hdmi);
+  const float power = this->power_ * (hdmi && this->auto_power_on_ ? this->auto_power_.update(out, millis()) : 1.0f);
+  for (size_t i = 0; i + 2 < out.size(); i += 3) {
+    const float gain = this->video_brightness_ * power_gain(power, std::max({out[i], out[i + 1], out[i + 2]}));
     for (size_t c = i; c < i + 3; ++c)
-      this->aux_levels_[c] = levels[c] * gain;
+      this->aux_levels_[c] = out[c] * gain;
   }
   this->light_->push_video_f(this->aux_levels_.data(), this->total_segments(), source_changed);
   if (this->scene_cut_frame_)
     ESP_LOGI(TAG, "Ambilight cut detected (%s)", hdmi ? "HDMI" : "UDP RAW");
+}
+
+void SyncBox::publish_test_colour_(bool source_changed) {
+  static const uint8_t COLOURS[5][3] = {{255, 255, 255}, {110, 110, 110}, {255, 0, 0}, {0, 255, 0}, {0, 0, 255}};
+  if (this->light_ == nullptr || !this->light_->is_on())
+    return;
+  if (this->lut_dirty_)
+    this->rebuild_lut_();
+  const uint8_t *c = COLOURS[std::min<uint8_t>(this->test_colour_, 5) - 1];
+  float rgb[3] = {this->lutf_[0][c[0]], this->lutf_[1][c[1]], this->lutf_[2][c[2]]};
+  this->apply_color_tuning_(rgb[0], rgb[1], rgb[2], 1.0f);
+  for (size_t i = 0; i < this->aux_levels_.size(); ++i)
+    this->aux_levels_[i] = rgb[i % 3];
+  this->test_colour_sent_ms_ = millis();
+  this->scene_cut_frame_ = false;
+  this->first_video_frame_ = source_changed;
+  this->light_->push_video_f(this->aux_levels_.data(), this->total_segments(), source_changed);
 }
 
 void SyncBox::build_sequence_() {
@@ -1005,7 +1029,9 @@ void SyncBox::loop() {
   } else if (this->light_ != nullptr) {
     this->output_active_ = false;
     const bool udp = this->source_ == AmbilightSource::UDP;
-    if (source_changed || (udp ? received_udp_frame : received_hdmi_frame)) {
+    if (this->testing_colour() && (source_changed || now - this->test_colour_sent_ms_ >= 100U)) {
+      this->publish_test_colour_(source_changed);
+    } else if (!this->testing_colour() && (source_changed || (udp ? received_udp_frame : received_hdmi_frame))) {
       if (udp)
         this->prepare_udp_frame_();
       this->publish_video_target_(source_changed);

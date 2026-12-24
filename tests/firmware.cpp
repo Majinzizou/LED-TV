@@ -7,6 +7,7 @@
 #include "../components/hdmi_syncbox/input_activity.h"
 #include "../components/hdmi_syncbox/frame_timing.h"
 #include "../components/hdmi_syncbox/keeper.h"
+#include "../components/hdmi_syncbox/picture.h"
 #include "../components/hdmi_syncbox/strip_dither.h"
 #include "../components/led_local/rules.h"
 using namespace esphome::hdmi_syncbox;
@@ -95,6 +96,19 @@ int main() {
     fprintf(stderr, "retard ajoute : douceur 120 = %u ms, 45 = %u ms, 0 = %u ms\n", before, middle, direct);
     OK("retard : douceur 0 immediate", direct == 0); OK("retard : ordre", middle > 50 && before > middle);
     OK("fondu 45 ms : une image", fade_us(100000, 45) >= 99000 && fade_us(100000, 200) == 100000 && fade_us(0, 45) == 0); OK("centre", centre_rise(100000, 0) == 1 && centre_rise(0, 0) == 1 && std::abs(centre_rise(100000, 45) - .5f) < .001f && centre_rise(100000, 300) == .5f); }
+  { // Anti-scintillement : tremblement calme, grand changement immediat, valeur exacte atteinte.
+    Steady s; std::vector<float> v(9, 100); s.apply(v, true); float lo = 999, hi = 0;
+    for (int i = 0; i < 200; i++) { v.assign(9, i % 2 ? 102 : 98); s.apply(v, false); if (i > 50) lo = std::min(lo, v[0]), hi = std::max(hi, v[0]); }
+    fprintf(stderr, "tremblement de 4 : reste %.2f\n", hi - lo); OK("scintillement calme", hi - lo < 1.f);
+    v.assign(9, 200); s.apply(v, false); OK("grand changement immediat", v[0] == 200); v.assign(9, 0); s.apply(v, false); OK("noir immediat", v[0] == 0);
+    for (int i = 0; i < 60; i++) v.assign(9, 2), s.apply(v, false); OK("valeur atteinte", std::abs(v[0] - 2) < .01f);
+    for (int k = 0; k < 256; k++) for (int j = 0; j < 256; j += 5) { std::vector<float> a(3, k), b{float(j), float(j) / 2, 0}; Steady t; t.apply(a, true); t.apply(b, false); OK("entre les deux", b[0] >= std::min(k, j) - .001f && b[0] <= std::max(k, j) + .001f); }
+    v.assign(6, 7); s.apply(v, false); OK("taille changee", v[0] == 7); }
+  { // Puissance automatique : lente, bornee, le noir ne change rien.
+    AutoPower a; std::vector<float> dark(9, 20), bright(9, 250), black(9, 0); uint32_t t = 0; float g = a.update(dark, t += 100), p = g;
+    for (int i = 0; i < 300; i++) { g = a.update(i < 150 ? dark : bright, t += 100); OK("puissance auto lente", std::abs(g - p) < .011f && g >= .899f && g <= 1.251f); p = g; if (i == 149) OK("scene sombre", g > 1.2f); }
+    OK("scene claire", g < .92f); OK("noir ignore", a.update(black, t += 100) == g); }
+  { using namespace esphome::led_local; OK("programmation", reached(599, 600, 600) && !reached(600, 600, 600) && !reached(-1, 600, 600) && !reached(599, 600, 601) && reached(1439, 0, 0) && !reached(5, -1, 5)); }
   OK("puissance : 16 blocs blancs inchanges", strip_power_scale(16 * 765) == 256);
   for (uint32_t n = 0; n <= 28 * 765; n += 5) OK("puissance limitee", n * strip_power_scale(n) / 256 * STRIP_CHANNEL_MA / 255 <= STRIP_BUDGET_MA);
 

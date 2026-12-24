@@ -19,6 +19,10 @@ Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dan
 - **Diagnostic** : Wi-Fi, signal, coupures, alerte si l'image ne va pas avec le mode HDR choisi
 - **4 langues** : celle du téléphone est choisie toute seule, et se change dans Réglages
 - **Réglages automatiques** : les meilleurs réglages reviennent à chaque passage en suivi, ou « Les miens » pour garder les tiens
+- **Profils Jeu et Film** : le profil choisi revient à chaque passage en suivi
+- **Régler les couleurs** : blanc, gris, rouge, vert et bleu, en comparant le mur avec le téléphone
+- **Puissance automatique** et **anti-scintillement**, sans retarder les grands changements
+- **Programmation** : allumer et éteindre à heure fixe
 - **Puissance du suivi** : renforce les LED de 50 à 300 %, sans changer les teintes
 - **Nuit** : lumière plus douce entre deux heures choisies
 - **Ambiances partagées** entre tous tes appareils

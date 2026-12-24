@@ -28,10 +28,12 @@ for (const [po, w, h] of [[32, 71, 40], [43, 95, 54], [55, 122, 68], [65, 144, 8
 for (let p = 15; p < 65; p++) { const d = p * 2.54; size(Math.round(d * 16 / Math.hypot(16, 9)), Math.round(d * 9 / Math.hypot(16, 9))); ok('pouces ' + p, A.inch() === p); }
 
 size(71, 40);
-const good = () => { const d = {led_tv: 4, auto: true, cable_right: false, hdr: 'HDR', n: Object.fromEntries(A.SAVED().map(k => [k, A.RANGE[k][0]])), moods: [{name: 'Course', fx: 'Ambilight', n: {'Color: saturation': 1.5}}]}; d.sum = A.backupSum(d); return d; };
+const good = () => { const d = {led_tv: 5, auto: true, sw: [true, false, true], profile: 'Film', cable_right: false, hdr: 'HDR', n: Object.fromEntries(A.SAVED().map(k => [k, A.RANGE[k][0]])), moods: [{name: 'Course', fx: 'Ambilight', n: {'Color: saturation': 1.5}}]}; d.sum = A.backupSum(d); return d; };
 const load = f => { const d = good(); f(d); return A.readBackup(JSON.stringify(d)); }, refused = v => typeof v === 'string';
 ok('sauvegarde bonne', !refused(load(() => {})) && load(() => {}).moods.length === 1);
-for (const v of [2, 3]) { const d = {led_tv: v, cable_right: false, hdr: 'SDR', n: Object.fromEntries(A.SAVED(v).map(k => [k, A.RANGE[k][0]])), moods: []}; d.sum = A.backupSum(d); const r = A.readBackup(JSON.stringify(d)); ok('sauvegarde de la version d’avant', !refused(r) && r.led_tv === v && r.auto === false); }
+for (const v of [2, 3, 4]) { const d = {led_tv: v, auto: false, cable_right: false, hdr: 'SDR', n: Object.fromEntries(A.SAVED(v).map(k => [k, A.RANGE[k][0]])), moods: []}; d.sum = A.backupSum(d); const r = A.readBackup(JSON.stringify(d)); ok('sauvegarde de la version d’avant', !refused(r) && r.led_tv === v && r.auto === false); }
+for (const f of [d => { d.sw = [1, 2, 3]; }, d => { d.sw = [true]; }, d => { delete d.sw; }, d => { d.profile = 'x'; }]) ok('interrupteurs ou profil abimes', refused(load(d => { f(d); d.sum = A.backupSum(d); })));
+ok('profil garde', load(() => {}).profile === 'Film');
 ok('reglage automatique garde', load(() => {}).auto === true);
 ok('reglage automatique absent', refused(load(d => { delete d.auto; d.sum = A.backupSum(d); })));
 ok('reglage automatique modifie', refused(load(d => { d.auto = false; })));

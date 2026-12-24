@@ -14,6 +14,7 @@
 #include "hdr.h"
 #include "hdr_detector.h"
 #include "keeper.h"
+#include "picture.h"
 #include "input_activity.h"
 
 #include "esphome/core/color.h"
@@ -137,6 +138,14 @@ class SyncBox : public Component {
   void set_saturation(float s) { this->saturation_ = clamp(s, 0.0f, 3.0f); }
   // Ambilight gain. Zones already at full level stay there, without changing hue.
   void set_power(float p) { this->power_ = clamp(p, 0.1f, 5.0f); }
+  void set_steady(bool on) { this->steady_on_ = on; }
+  void set_auto_power(bool on) { this->auto_power_on_ = on; }
+  // Colour test: 1 white, 2 grey, 3 red, 4 green, 5 blue, shown through the same corrections as the picture. 0 ends it.
+  void set_test_colour(uint8_t colour) {
+    this->test_colour_ = colour;
+    this->test_colour_ms_ = millis();
+  }
+  bool testing_colour() const { return this->test_colour_ != 0 && millis() - this->test_colour_ms_ < 180000U; }
   // Dims every mode at night, on top of the other settings.
   void set_night(float level) {
     if (level == this->night_)
@@ -277,6 +286,7 @@ class SyncBox : public Component {
  protected:
   void build_sequence_();
   void refresh_light_();
+  void publish_test_colour_(bool source_changed);
   void layout_changed_();
   bool process_frame_();
   void open_raw_socket_(uint32_t now);
@@ -360,6 +370,12 @@ class SyncBox : public Component {
   bool first_video_frame_{false};
   float saturation_{1.3f};
   float video_brightness_{1.0f}, power_{1.0f}, night_{1.0f};
+  bool steady_on_{true}, auto_power_on_{true};
+  uint8_t test_colour_{0};
+  uint32_t test_colour_ms_{0}, test_colour_sent_ms_{0};
+  Steady steady_;
+  AutoPower auto_power_;
+  std::vector<float> steady_levels_;
   std::function<void()> on_follow_;
   uint8_t level_black_{0};
   uint8_t level_white_{255};
