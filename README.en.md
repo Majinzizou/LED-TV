@@ -67,7 +67,7 @@ Sizes, block order, timer, standby, cuts, power, backups and translations are ch
 > [!CAUTION]
 > In this menu, do not choose the reset or reinstall options: they can erase your data.
 
-- **Netflix, Disney+ and others:** they may refuse to start on the PS5 with HDCP 1.4 ([one example](https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/)), and 4K is normally not possible there. Use the TV's own app, or switch back.
+- **Netflix works** on the PS5 with HDCP 1.4 (tested here). Other streaming apps are untested: [one person](<https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/>) reports a refusal. 4K is normally not possible there. If an app refuses to start, use the TV's own app, or switch back.
 - **To switch back:** same menu, choose **Automatic**.
 - **Likely cause, not proven:** the box accepts HDCP 2.2 but this TV does not, so the protection is renegotiated at every launch.
 - **If that is not enough:** try short HDMI cables on both sides of the box.

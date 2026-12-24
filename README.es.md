@@ -67,7 +67,7 @@ Tamaños, orden de los bloques, temporizador, reposo, cortes, potencia, copias y
 > [!CAUTION]
 > En ese menú, no elijas las opciones de restablecer o reinstalar: pueden borrar tus datos.
 
-- **Netflix, Disney+ y otras:** pueden negarse a abrir en la PS5 con HDCP 1.4 ([un ejemplo](https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/)), y el 4K normalmente no es posible. Usa la app de la TV o vuelve atrás.
+- **Netflix funciona** en la PS5 con HDCP 1.4 (probado aquí). Las demás apps de streaming no están probadas: [una persona](<https://www.resetera.com/threads/do-you-enable-hdcp-on-your-ps5.1353832/>) cuenta que no se abren. El 4K normalmente no es posible. Si una app no se abre, usa la de la TV o vuelve atrás.
 - **Volver atrás:** en el mismo menú, elige **Automático**.
 - **Causa probable, sin demostrar:** la caja acepta HDCP 2.2, pero esta TV no, y la protección se renegocia en cada apertura.
 - **Si no basta:** prueba cables HDMI cortos a ambos lados de la caja.
