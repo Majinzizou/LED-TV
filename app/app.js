@@ -1,36 +1,292 @@
 // Appli LED TV : servie par le boitier lui-meme (web_server js_include).
+// Langues : le francais sert de cle. Une ligne par texte : francais|anglais|espagnol|allemand.
+const LANGS = {fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch'};
+const lang = (() => {
+  let l;
+  try { l = localStorage.lang; } catch {}
+  return [l, ...(navigator.languages || [navigator.language]).map(x => String(x).slice(0, 2))].find(x => Object.hasOwn(LANGS, x)) || 'en';
+})();
+const WORDS = `
+Arc-en-ciel|Rainbow|Arcoíris|Regenbogen
+Arc-en-ciel rapide|Fast rainbow|Arcoíris rápido|Schneller Regenbogen
+Balayage|Wipe|Barrido|Wischen
+Va-et-vient|Back and forth|Vaivén|Hin und her
+Scintillement|Twinkle|Centelleo|Funkeln
+Étoiles|Stars|Estrellas|Sterne
+Feux d’artifice|Fireworks|Fuegos artificiales|Feuerwerk
+Bougie|Candle|Vela|Kerze
+Respiration|Breathing|Respiración|Atmen
+Vague|Wave|Ola|Welle
+Intensité des couleurs, hors HDR|Colour strength, non-HDR|Intensidad del color, sin HDR|Farbstärke ohne HDR
+Rouge|Red|Rojo|Rot
+Vert|Green|Verde|Grün
+Bleu|Blue|Azul|Blau
+Douceur des changements|Smoothness|Suavidad de los cambios|Sanftheit der Wechsel
+Bord de l’image utilisé|Picture edge used|Borde de la imagen usado|Genutzter Bildrand
+Largeur du ruban en haut|Strip width at the top|Ancho de la tira arriba|Streifenbreite oben
+Hauteur des côtés|Height of the sides|Altura de los lados|Höhe der Seiten
+Départ au-dessus du coin du bas|Start above the bottom corner|Inicio sobre la esquina inferior|Start über der unteren Ecke
+Longueur totale du ruban|Total strip length|Longitud total de la tira|Gesamtlänge des Streifens
+Jeu|Game|Juego|Spiel
+Film|Movie|Película|Film
+Nuit|Night|Noche|Nacht
+Trop violet|Too purple|Muy violeta|Zu violett
+Trop bleu|Too blue|Muy azul|Zu blau
+Trop jaune|Too yellow|Muy amarillo|Zu gelb
+Trop rouge|Too red|Muy rojo|Zu rot
+Trop vert|Too green|Muy verde|Zu grün
+Allume les LED|Turn on the LEDs|Enciende las LED|LEDs einschalten
+Éteins les LED|Turn off the LEDs|Apaga las LED|LEDs ausschalten
+Suivi écran|Follow screen|Seguir pantalla|Bild folgen
+LED rouges|Red LEDs|LED rojas|Rote LEDs
+LED bleues|Blue LEDs|LED azules|Blaue LEDs
+LED vertes|Green LEDs|LED verdes|Grüne LEDs
+LED violettes|Purple LEDs|LED violetas|Violette LEDs
+LED blanches|White LEDs|LED blancas|Weiße LEDs
+LED mode nuit|LED night mode|LED modo noche|LED Nachtmodus
+LED arc-en-ciel|Rainbow LEDs|LED arcoíris|Regenbogen LEDs
+Perso|Custom|Propio|Eigene
+Ce fichier est abîmé. Rien n’a été changé.|This file is damaged. Nothing was changed.|El archivo está dañado. No se ha cambiado nada.|Die Datei ist beschädigt. Nichts wurde geändert.
+Cette sauvegarde vient d’une ancienne version. Rien n’a été changé : refais une sauvegarde.|This backup comes from an old version. Nothing was changed: make a new backup.|Esta copia es de una versión antigua. No se ha cambiado nada: haz una copia nueva.|Diese Sicherung stammt aus einer alten Version. Nichts wurde geändert: Erstelle eine neue.
+Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.|This file is not an LED TV backup. Nothing was changed.|Este archivo no es una copia de LED TV. No se ha cambiado nada.|Diese Datei ist keine LED TV Sicherung. Nichts wurde geändert.
+Ce fichier est incomplet ou abîmé. Rien n’a été changé.|This file is incomplete or damaged. Nothing was changed.|El archivo está incompleto o dañado. No se ha cambiado nada.|Die Datei ist unvollständig oder beschädigt. Nichts wurde geändert.
+Fermer|Close|Cerrar|Schließen
+{0} : moins|{0}: less|{0}: menos|{0}: weniger
+{0} : plus|{0}: more|{0}: más|{0}: mehr
+Connexion…|Connecting…|Conectando…|Verbinden…
+Allumer ou éteindre les LED|Turn the LEDs on or off|Encender o apagar las LED|LEDs ein- oder ausschalten
+Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison. L’appli réessaie toute seule.|Check that the box is plugged in and that this phone is on your home Wi-Fi. The app keeps retrying by itself.|Comprueba que la caja esté enchufada y que este teléfono use el Wi-Fi de casa. La app lo reintenta sola.|Prüfe, ob die Box Strom hat und dieses Handy im WLAN zu Hause ist. Die App versucht es von selbst weiter.
+Ignorer|Ignore|Ignorar|Ignorieren
+Blocs allumés autour de la TV|Lit blocks around the TV|Bloques encendidos alrededor de la TV|Leuchtende Blöcke um den TV
+Luminosité|Brightness|Brillo|Helligkeit
+Couleur|Colour|Color|Farbe
+Effets|Effects|Efectos|Effekte
+Autre couleur|Other colour|Otro color|Andere Farbe
+Ambiances|Moods|Ambientes|Stimmungen
+Minuterie|Sleep timer|Temporizador|Timer
+Arrêt|Off|No|Aus
+Vue de face|Front view|Vista frontal|Von vorne
+Vue de dos|Back view|Vista trasera|Von hinten
+Un seul bloc|Single block|Un solo bloque|Ein einzelner Block
+Bloc|Block|Bloque|Block
+Pose|Fitting|Montaje|Montage
+Guide de pose|Fitting guide|Guía de montaje|Montageanleitung
+11 étapes, avec tes mesures|11 steps, with your sizes|11 pasos, con tus medidas|11 Schritte mit deinen Maßen
+Où va chaque bloc|Where each block goes|Dónde va cada bloque|Wo jeder Block hinkommt
+Taille du ruban|Strip size|Tamaño de la tira|Größe des Streifens
+Taille de la TV|TV size|Tamaño de la TV|TV-Größe
+Pouces|Inches|Pulgadas|Zoll
+Commence par là, puis ajuste au centimètre. Garde le doigt appuyé pour aller plus vite.|Start here, then adjust by the centimetre. Hold your finger down to go faster.|Empieza aquí y ajusta al centímetro. Mantén pulsado para ir más rápido.|Beginne hier, dann stelle es auf den Zentimeter ein. Halte gedrückt, um schneller zu sein.
+Arrivée du câble, TV vue de face|Where the cable arrives, seen from the front|Llegada del cable, TV vista de frente|Kabelseite, TV von vorne gesehen
+En bas à gauche|Bottom left|Abajo a la izquierda|Unten links
+En bas à droite|Bottom right|Abajo a la derecha|Unten rechts
+Blocs|Blocks|Bloques|Blöcke
+Touche un bloc sur le dessin de la TV pour l’éteindre ou le rallumer.|Tap a block on the TV drawing to turn it off or on.|Toca un bloque en el dibujo de la TV para apagarlo o encenderlo.|Tippe im TV-Bild auf einen Block, um ihn aus- oder einzuschalten.
+Rallumer tous les blocs|Turn all blocks back on|Encender todos los bloques|Alle Blöcke einschalten
+Image|Picture|Imagen|Bild
+Corriger le blanc|Correct the white|Corregir el blanco|Weiß korrigieren
+Si le blanc paraît violet, bleu ou jaune|If white looks purple, blue or yellow|Si el blanco se ve violeta, azul o amarillo|Wenn Weiß violett, blau oder gelb wirkt
+Couleurs et douceur|Colours and smoothness|Colores y suavidad|Farben und Sanftheit
+Mode HDR|HDR mode|Modo HDR|HDR-Modus
+Utilisé en ce moment|In use now|En uso ahora|Gerade aktiv
+Blanc de référence|Reference white|Blanco de referencia|Referenzweiß
+Intensité des couleurs en HDR|Colour strength in HDR|Intensidad del color en HDR|Farbstärke in HDR
+Contraste en HDR|Contrast in HDR|Contraste en HDR|Kontrast in HDR
+Quand la console s’éteint|When the console turns off|Cuando se apaga la consola|Wenn die Konsole ausgeht
+S’éteindre|Turn off|Apagar|Ausschalten
+Veilleuse|Night light|Luz tenue|Nachtlicht
+Rien|Nothing|Nada|Nichts
+Sans image depuis|No picture for|Sin imagen desde hace|Kein Bild seit
+Intensité|Strength|Intensidad|Stärke
+Appareils|Devices|Dispositivos|Geräte
+Langue|Language|Idioma|Sprache
+iPhone et Siri|iPhone and Siri|iPhone y Siri|iPhone und Siri
+Sauvegarde|Backup|Copia de seguridad|Sicherung
+Diagnostic|Diagnostics|Diagnóstico|Diagnose
+Si quelque chose ne va pas|If something is wrong|Si algo no funciona|Wenn etwas nicht stimmt
+Onglets|Tabs|Pestañas|Tabs
+Contrôle|Control|Control|Steuerung
+Placement|Placement|Posición|Position
+Réglages|Settings|Ajustes|Optionen
+Annuler|Undo|Deshacer|Rückgängig
+Mes ambiances|My moods|Mis ambientes|Meine Stimmungen
+Garde les réglages actuels pour les retrouver en un appui.|Keep the current settings and get them back in one tap.|Guarda los ajustes actuales y recupéralos con un toque.|Speichere die aktuellen Einstellungen und hole sie mit einem Tipp zurück.
+Nom, par exemple Course|Name, for example Racing|Nombre, por ejemplo Carreras|Name, zum Beispiel Rennen
+Nom de l’ambiance|Mood name|Nombre del ambiente|Name der Stimmung
+Enregistrer|Save|Guardar|Speichern
+Affiche une image toute blanche sur la console, mets « Suivi écran », puis regarde le mur sans passer par la caméra du téléphone. Appuie jusqu’à ce que ce soit blanc.|Show an all-white picture on the console, choose “Follow screen”, then look at the wall, not through the phone camera. Tap until it looks white.|Muestra una imagen blanca en la consola, elige «Seguir pantalla» y mira la pared, no a través de la cámara. Toca hasta que se vea blanco.|Zeige auf der Konsole ein ganz weißes Bild, wähle „Bild folgen“ und schau auf die Wand, nicht durch die Handykamera. Tippe, bis es weiß ist.
+Remettre à zéro|Reset|Restablecer|Zurücksetzen
+Ces réglages agissent sur le suivi de l’écran.|These settings apply when following the screen.|Estos ajustes afectan al seguimiento de la pantalla.|Diese Einstellungen gelten, wenn die LEDs dem Bild folgen.
+Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.|Thin edge: the LEDs follow details better. Wide edge: colours move less. The size shown is for the left and right sides.|Borde fino: las LED siguen mejor los detalles. Borde ancho: los colores cambian menos. El tamaño indicado es el de los lados izquierdo y derecho.|Schmaler Rand: Die LEDs folgen Details besser. Breiter Rand: Die Farben bewegen sich weniger. Die Größe gilt für die linke und rechte Seite.
+Remettre les réglages de départ|Restore the default settings|Restaurar los ajustes iniciales|Starteinstellungen wiederherstellen
+Pour l’avoir comme une appli : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».|To use it like an app: open this page in Safari, tap Share, then “Add to Home Screen”.|Para usarla como una app: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio».|Als App nutzen: Öffne diese Seite in Safari, tippe auf Teilen, dann auf „Zum Home-Bildschirm“.
+Avec Siri|With Siri|Con Siri|Mit Siri
+Choisis une action et copie son adresse.|Choose an action and copy its address.|Elige una acción y copia su dirección.|Wähle eine Aktion und kopiere ihre Adresse.
+Action pour Siri|Action for Siri|Acción para Siri|Aktion für Siri
+Copier|Copy|Copiar|Kopieren
+Dans l’appli Raccourcis : crée un raccourci, ajoute « Obtenir le contenu de l’URL » et colle l’adresse. Déplie l’action, puis mets la méthode sur POST. Donne-lui un nom, par exemple « {0} », puis dis « Dis Siri » et ce nom. Fais un raccourci par action. Ça marche seulement sur le Wi-Fi de la maison.|In the Shortcuts app: create a shortcut, add “Get Contents of URL” and paste the address. Expand the action, then set the method to POST. Name it, for example “{0}”, then say “Hey Siri” and that name. Make one shortcut per action. It only works on your home Wi-Fi.|En la app Atajos: crea un atajo, añade «Obtener contenido de URL» y pega la dirección. Despliega la acción y pon el método en POST. Ponle un nombre, por ejemplo «{0}», y di «Oye Siri» y ese nombre. Haz un atajo por acción. Solo funciona con el Wi-Fi de casa.|In der App Kurzbefehle: Erstelle einen Kurzbefehl, füge „Inhalte von URL abrufen“ hinzu und setze die Adresse ein. Klappe die Aktion auf und stelle die Methode auf POST. Gib ihm einen Namen, zum Beispiel „{0}“, und sage „Hey Siri“ und diesen Namen. Ein Kurzbefehl pro Aktion. Es geht nur im WLAN zu Hause.
+Garde la taille, les couleurs et tes ambiances dans un fichier.|Keep the size, the colours and your moods in a file.|Guarda el tamaño, los colores y tus ambientes en un archivo.|Speichere Größe, Farben und deine Stimmungen in einer Datei.
+Restaurer|Restore|Restaurar|Wiederherstellen
+Couleur {0}|Colour {0}|Color {0}|Farbe {0}
+Boîtier injoignable|Box unreachable|Caja no disponible|Box nicht erreichbar
+Commande non reçue, réessaie|Command not received, try again|Orden no recibida, inténtalo de nuevo|Befehl nicht angekommen, versuche es erneut
+Éteintes|Off|Apagadas|Aus
+Suivent l’écran|Following the screen|Siguen la pantalla|Folgen dem Bild
+ · HDR détecté| · HDR detected| · HDR detectado| · HDR erkannt
+Pas d’image HDMI|No HDMI picture|Sin imagen HDMI|Kein HDMI-Bild
+Couleur fixe|Fixed colour|Color fijo|Feste Farbe
+Test de placement|Placement test|Prueba de posición|Positionstest
+Les LED reprennent les couleurs du bord de l’image.|The LEDs copy the colours at the edge of the picture.|Las LED copian los colores del borde de la imagen.|Die LEDs übernehmen die Farben vom Bildrand.
+Rendu {0} utilisé.|{0} colours in use.|Se usa el color {0}.|{0}-Farben aktiv.
+Couper l’image|Cut the picture|Cortar la imagen|Bild trennen
+Remettre l’image|Restore the picture|Recuperar la imagen|Bild zurückholen
+environ {0} cm|about {0} cm|unos {0} cm|etwa {0} cm
+Chaque appui corrige un peu. En ce moment : rouge {0}, vert {1}, bleu {2}.|Each tap corrects a little. Right now: red {0}, green {1}, blue {2}.|Cada toque corrige un poco. Ahora: rojo {0}, verde {1}, azul {2}.|Jeder Tipp korrigiert ein wenig. Gerade: Rot {0}, Grün {1}, Blau {2}.
+{0} po|{0} in|{0} pulg.|{0} Zoll
+{0} blocs allumés, {1} éteints.|{0} blocks on, {1} off.|{0} bloques encendidos, {1} apagados.|{0} Blöcke an, {1} aus.
+L’image semble être en {0}, mais l’appli est réglée sur {1}. Les couleurs peuvent être fausses.|The picture seems to be {0}, but the app is set to {1}. Colours may be wrong.|La imagen parece ser {0}, pero la app está en {1}. Los colores pueden ser incorrectos.|Das Bild scheint {0} zu sein, aber die App steht auf {1}. Die Farben können falsch sein.
+Si tu veux du HDR, vérifie le câble HDMI et le réglage de la console.|If you want HDR, check the HDMI cable and the console setting.|Si quieres HDR, revisa el cable HDMI y el ajuste de la consola.|Wenn du HDR willst, prüfe das HDMI-Kabel und die Einstellung der Konsole.
+Passer en {0}|Switch to {0}|Cambiar a {0}|Zu {0} wechseln
+Boîtier|Box|Caja|Box
+Répond|Responding|Responde|Antwortet
+Injoignable|Unreachable|No disponible|Nicht erreichbar
+Très bon|Very good|Muy bueno|Sehr gut
+Bon|Good|Bueno|Gut
+Faible|Weak|Débil|Schwach
+Image HDMI|HDMI picture|Imagen HDMI|HDMI-Bild
+Reçue|Received|Recibida|Vorhanden
+Aucune|None|Ninguna|Keins
+Images par seconde|Frames per second|Imágenes por segundo|Bilder pro Sekunde
+Rendu|Colours|Color|Farben
+Coupures d’image|Picture cuts|Cortes de imagen|Bildausfälle
+Mémoire libre|Free memory|Memoria libre|Freier Speicher
+{0} Ko|{0} KB|{0} KB|{0} KB
+Allumé depuis|On for|Encendida desde hace|Eingeschaltet seit
+{0} jours|{0} days|{0} días|{0} Tagen
+Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.|Check that the box is plugged in and that this phone is on your home Wi-Fi.|Comprueba que la caja esté enchufada y que este teléfono use el Wi-Fi de casa.|Prüfe, ob die Box Strom hat und dieses Handy im WLAN zu Hause ist.
+Le Wi-Fi est faible : rapproche la box, ou le boîtier.|The Wi-Fi is weak: move the router or the box closer.|El Wi-Fi es débil: acerca el router o la caja.|Das WLAN ist schwach: Stelle den Router oder die Box näher.
+Allume la console et vérifie que son câble HDMI passe par le boîtier.|Turn on the console and check that its HDMI cable goes through the box.|Enciende la consola y comprueba que su cable HDMI pase por la caja.|Schalte die Konsole ein und prüfe, ob ihr HDMI-Kabel durch die Box läuft.
+L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».|The picture cuts out often: try another HDMI cable, short and marked “Ultra High Speed”.|La imagen se corta a menudo: prueba otro cable HDMI, corto y con la marca «Ultra High Speed».|Das Bild fällt oft aus: Probiere ein anderes, kurzes HDMI-Kabel mit der Aufschrift „Ultra High Speed“.
+Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
+ (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
+Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
+En haut, de {0} à {1} du coin gauche{2}.|At the top, {0} to {1} from the left corner{2}.|Arriba, de {0} a {1} desde la esquina izquierda{2}.|Oben, {0} bis {1} von der linken Ecke{2}.
+Côté {0}, de {1} à {2} au-dessus du coin du bas{3}.|On the {0} side, {1} to {2} above the bottom corner{3}.|Lado {0}, de {1} a {2} por encima de la esquina inferior{3}.|Auf der {0} Seite, {1} bis {2} über der unteren Ecke{3}.
+gauche|left|izquierdo|linken
+droit|right|derecho|rechten
+Ce que tu vois quand tu colles, derrière la TV. La gauche et la droite sont inversées.|What you see while sticking the strip, behind the TV. Left and right are swapped.|Lo que ves al pegar, detrás de la TV. La izquierda y la derecha están invertidas.|Was du beim Kleben hinter dem TV siehst. Links und rechts sind vertauscht.
+Ce que tu vois depuis le canapé.|What you see from the sofa.|Lo que ves desde el sofá.|Was du vom Sofa aus siehst.
+Ajouter|Add|Añadir|Neu
+Renommer {0}|Rename {0}|Renombrar {0}|{0} umbenennen
+Mettre à jour|Update|Actualizar|Aktualisieren
+Mettre à jour {0}|Update {0}|Actualizar {0}|{0} aktualisieren
+Supprimer|Delete|Eliminar|Löschen
+Supprimer {0}|Delete {0}|Eliminar {0}|{0} löschen
+Allume d’abord les LED comme tu veux les retrouver.|First set the LEDs the way you want them.|Primero pon las LED como las quieras guardar.|Stelle die LEDs zuerst so ein, wie du sie speichern willst.
+{0} ambiances au maximum : supprimes-en une.|{0} moods at most: delete one.|{0} ambientes como máximo: elimina uno.|Höchstens {0} Stimmungen: Lösche eine.
+Touche un nom pour le changer. « Mettre à jour » remplace l’ambiance par les réglages actuels.|Tap a name to change it. “Update” replaces the mood with the current settings.|Toca un nombre para cambiarlo. «Actualizar» sustituye el ambiente por los ajustes actuales.|Tippe auf einen Namen, um ihn zu ändern. „Aktualisieren“ ersetzt die Stimmung durch die aktuellen Einstellungen.
+Encore {0} min|{0} min left|Quedan {0} min|Noch {0} min
+Le boîtier devine d’après l’image et attend quelques secondes avant de changer. S’il se trompe, choisis HDR ou SDR.|The box guesses from the picture and waits a few seconds before switching. If it gets it wrong, choose HDR or SDR.|La caja lo adivina por la imagen y espera unos segundos antes de cambiar. Si se equivoca, elige HDR o SDR.|Die Box schätzt anhand des Bildes und wartet ein paar Sekunden, bevor sie wechselt. Wenn sie falsch liegt, wähle HDR oder SDR.
+Ce choix reste, même après un redémarrage.|This choice stays, even after a restart.|Esta elección se mantiene, incluso tras reiniciar.|Diese Auswahl bleibt, auch nach einem Neustart.
+Baisse le blanc de référence si les LED sont trop sombres en HDR.|Lower the reference white if the LEDs are too dark in HDR.|Baja el blanco de referencia si las LED están muy oscuras en HDR.|Senke das Referenzweiß, wenn die LEDs in HDR zu dunkel sind.
+Les LED restent allumées sur la dernière couleur fixe.|The LEDs stay on with the last fixed colour.|Las LED siguen encendidas con el último color fijo.|Die LEDs bleiben in der letzten festen Farbe an.
+Les LED s’éteignent, puis se rallument quand l’image revient.|The LEDs turn off, then come back on with the picture.|Las LED se apagan y vuelven a encenderse con la imagen.|Die LEDs gehen aus und wieder an, wenn das Bild zurückkommt.
+Une lumière douce reste allumée, puis le suivi reprend quand l’image revient.|A soft light stays on, then the LEDs follow the screen again when the picture returns.|Queda una luz suave y el seguimiento vuelve con la imagen.|Ein sanftes Licht bleibt an. Kommt das Bild zurück, folgen die LEDs ihm wieder.
+Marche pendant le suivi de l’écran. Un écran tout noir compte comme éteint.|Works while following the screen. An all-black screen counts as off.|Funciona al seguir la pantalla. Una pantalla toda negra cuenta como apagada.|Gilt, wenn die LEDs dem Bild folgen. Ein ganz schwarzes Bild zählt als aus.
+Avant le coin du bas, éteints|Before the bottom corner, off|Antes de la esquina inferior, apagados|Vor der unteren Ecke, aus
+Surplus, rangé derrière, éteint|Spare strip, tucked behind, off|Sobrante, guardado detrás, apagado|Rest, hinten verstaut, aus
+En haut, de droite à gauche|Top, right to left|Arriba, de derecha a izquierda|Oben, von rechts nach links
+En haut, de gauche à droite|Top, left to right|Arriba, de izquierda a derecha|Oben, von links nach rechts
+Côté {0}, de bas en haut|{0} side, bottom to top|Lado {0}, de abajo arriba|Auf der {0} Seite, von unten nach oben
+Côté {0}, de haut en bas|{0} side, top to bottom|Lado {0}, de arriba abajo|Auf der {0} Seite, von oben nach unten
+{0} à {1}|{0} to {1}|{0} a {1}|{0} bis {1}
+Gauche et droite : TV vue de face. Le bloc 1 est celui du câble.|Left and right: TV seen from the front. Block 1 is the one at the cable.|Izquierda y derecha: TV vista de frente. El bloque 1 es el del cable.|Links und rechts: TV von vorne gesehen. Block 1 ist der am Kabel.
+Ruban trop court : il manque environ {0}. Le bas du côté {1} restera sans lumière.|Strip too short: about {0} missing. The bottom of the {1} side will stay dark.|Tira demasiado corta: faltan unos {0}. La parte baja del lado {1} quedará sin luz.|Streifen zu kurz: Es fehlen etwa {0}. Unten auf der {1} Seite bleibt es dunkel.
+Prépare la TV|Prepare the TV|Prepara la TV|TV vorbereiten
+Éteins et débranche la TV et le boîtier. Laisse refroidir, puis essuie le dos avec un chiffon sec.|Turn off and unplug the TV and the box. Let them cool, then wipe the back with a dry cloth.|Apaga y desenchufa la TV y la caja. Deja que se enfríen y limpia la parte trasera con un paño seco.|Schalte TV und Box aus und ziehe die Stecker. Lass alles abkühlen und wische die Rückseite trocken ab.
+Mesure le trajet|Measure the path|Mide el recorrido|Weg messen
+Le ruban passe à 2 ou 3 cm du bord, pour qu’on voie la lumière mais pas les LED. Mesure ce trajet : largeur en haut et hauteur d’un côté. Mets ces deux valeurs dans « Taille du ruban ».|The strip runs 2 or 3 cm from the edge, so you see the light but not the LEDs. Measure this path: width at the top and height of one side. Enter both values in “Strip size”.|La tira va a 2 o 3 cm del borde, para ver la luz pero no las LED. Mide ese recorrido: el ancho de arriba y la altura de un lado. Pon los dos valores en «Tamaño de la tira».|Der Streifen läuft 2 bis 3 cm vom Rand entfernt, damit man das Licht sieht, aber nicht die LEDs. Miss diesen Weg: Breite oben und Höhe einer Seite. Trage beide Werte bei „Größe des Streifens“ ein.
+Fais deux marques sur le ruban|Make two marks on the strip|Haz dos marcas en la tira|Zwei Markierungen setzen
+Mesure depuis la première LED, côté câble, et mets un bout de scotch à <b class=n>{0}</b> puis à <b class=n>{1}</b>. Ce sont les deux coins du haut. Le trajet finit à {2}.|Measure from the first LED, at the cable end, and put a bit of tape at <b class=n>{0}</b> and at <b class=n>{1}</b>. These are the two top corners. The path ends at {2}.|Mide desde la primera LED, en el lado del cable, y pon un trozo de cinta a <b class=n>{0}</b> y a <b class=n>{1}</b>. Son las dos esquinas de arriba. El recorrido termina a {2}.|Miss ab der ersten LED am Kabelende und klebe ein Stück Klebeband bei <b class=n>{0}</b> und bei <b class=n>{1}</b> auf. Das sind die beiden oberen Ecken. Der Weg endet bei {2}.
+Place-le sans coller|Place it without sticking|Colócala sin pegar|Anlegen ohne zu kleben
+, {0} au-dessus du coin|, {0} above the corner|, {0} por encima de la esquina|, {0} über der Ecke
+, {0} sous le coin|, {0} below the corner|, {0} por debajo de la esquina|, {0} unter der Ecke
+Commence en bas du côté {0} (TV vue de face){1}. Monte, passe en haut, redescends du côté {2}. Rien en bas. Tiens-le avec un peu de scotch, la première marque dans le premier coin et la deuxième dans l’autre.|Start at the bottom of the {0} side (TV seen from the front){1}. Go up, across the top, then down the {2} side. Nothing along the bottom. Hold it with a little tape, the first mark in the first corner and the second in the other.|Empieza abajo en el lado {0} (TV vista de frente){1}. Sube, pasa por arriba y baja por el lado {2}. Nada en la parte de abajo. Sujétala con un poco de cinta, la primera marca en la primera esquina y la segunda en la otra.|Beginne unten auf der {0} Seite (TV von vorne gesehen){1}. Nach oben, oben entlang und auf der {2} Seite wieder nach unten. Unten bleibt frei. Halte ihn mit etwas Klebeband, die erste Markierung in der ersten Ecke, die zweite in der anderen.
+Tourne doucement dans les coins|Turn gently at the corners|Gira con cuidado en las esquinas|Ecken sanft biegen
+Fais un petit arrondi, sans plier net ni tirer. Ne fais plus de grosse boucle : elle décalerait tous les blocs suivants.|Make a small curve, without a sharp fold and without pulling. Avoid a big loop: it would shift all the following blocks.|Haz una curva pequeña, sin doblar en seco ni tirar. Evita un bucle grande: desplazaría todos los bloques siguientes.|Mache eine kleine Rundung, ohne scharf zu knicken oder zu ziehen. Keine große Schlaufe: Sie würde alle folgenden Blöcke verschieben.
+Range le surplus|Tuck away the spare strip|Guarda el sobrante|Rest verstauen
+Il reste environ {0}. Pose-le à plat au milieu du dos, en grand arrondi, loin des grilles d’aération de la TV et des consoles.|About {0} is left. Lay it flat in the middle of the back, in a wide curve, away from the vents of the TV and consoles.|Quedan unos {0}. Ponlo plano en el centro de la parte trasera, en una curva amplia, lejos de las rejillas de la TV y las consolas.|Es bleiben etwa {0} übrig. Lege ihn flach in einem weiten Bogen in die Mitte der Rückseite, weg von den Lüftungsschlitzen von TV und Konsolen.
+Avec cette taille, il n’y a pas de surplus : le ruban est même trop court ou juste. Vérifie tes mesures.|With this size there is no spare strip: it is just long enough or too short. Check your measurements.|Con este tamaño no sobra nada: la tira es justa o demasiado corta. Revisa tus medidas.|Bei dieser Größe bleibt nichts übrig: Der Streifen reicht gerade so oder ist zu kurz. Prüfe deine Maße.
+Aligne avec les repères|Line it up with the markers|Alinea con las marcas|Mit den Markierungen ausrichten
+Rebranche et appuie sur « Montrer les repères » dans Placement. Mets le vert au centre du haut de la TV, les blancs dans les deux coins, le bleu en bas à gauche et le rouge en bas à droite.|Plug everything back in and tap “Show markers” in Placement. Put green at the top centre of the TV, white in both corners, blue at the bottom left and red at the bottom right.|Vuelve a enchufar y toca «Mostrar marcas» en Posición. Pon el verde en el centro de arriba, los blancos en las dos esquinas, el azul abajo a la izquierda y el rojo abajo a la derecha.|Stecke alles wieder ein und tippe bei Position auf „Marken zeigen“. Grün kommt oben in die Mitte, Weiß in beide Ecken, Blau nach unten links und Rot nach unten rechts.
+Lance le test|Run the test|Haz la prueba|Test starten
+Appuie sur « Lancer le test ». De face, tu dois voir bleu à gauche, vert en haut, rouge à droite, et du blanc dans les deux coins du haut.|Tap “Start test”. From the front you should see blue on the left, green at the top, red on the right, and white in both top corners.|Toca «Iniciar prueba». De frente debes ver azul a la izquierda, verde arriba, rojo a la derecha y blanco en las dos esquinas de arriba.|Tippe auf „Test starten“. Von vorne siehst du Blau links, Grün oben, Rot rechts und Weiß in den beiden oberen Ecken.
+Corrige|Correct it|Corrige|Korrigieren
+Bleu et rouge inversés : change le côté du câble. Blanc avant ou après le coin : fais glisser le ruban, ou change « Départ » de quelques centimètres. Un bloc gêne : touche-le sur le dessin pour l’éteindre.|Blue and red swapped: change the cable side. White before or after the corner: slide the strip, or change “Start” by a few centimetres. A block bothers you: tap it on the drawing to turn it off.|Azul y rojo invertidos: cambia el lado del cable. Blanco antes o después de la esquina: desliza la tira o cambia «Inicio» unos centímetros. Un bloque molesta: tócalo en el dibujo para apagarlo.|Blau und Rot vertauscht: Ändere die Kabelseite. Weiß vor oder nach der Ecke: Verschiebe den Streifen oder ändere „Start“ um ein paar Zentimeter. Ein Block stört: Tippe ihn im Bild an, um ihn auszuschalten.
+Colle|Stick it|Pega|Festkleben
+Quand le test est bon, retire le scotch par petits bouts et colle au fur et à mesure, sans étirer. Appuie bien quelques secondes à chaque endroit.|When the test looks right, remove the tape bit by bit and stick the strip as you go, without stretching it. Press each spot firmly for a few seconds.|Cuando la prueba esté bien, quita la cinta poco a poco y ve pegando, sin estirar. Presiona bien unos segundos en cada punto.|Wenn der Test stimmt, löse das Klebeband Stück für Stück und klebe den Streifen dabei fest, ohne ihn zu dehnen. Drücke jede Stelle ein paar Sekunden fest an.
+Règle la lumière|Set the light|Ajusta la luz|Licht einstellen
+Laisse si possible 10 à 20 cm entre la TV et le mur. Un mur blanc et mat rend le mieux. Corrige le blanc dans « Réglages », puis choisis l’ambiance Jeu ou Film. Couleurs fausses en HDR : choisis le « Mode HDR » dans Réglages.|Leave 10 to 20 cm between the TV and the wall if you can. A matt white wall looks best. Correct the white in “Settings”, then choose the Game or Movie mood. Wrong colours in HDR: choose the “HDR mode” in Settings.|Deja si puedes de 10 a 20 cm entre la TV y la pared. Una pared blanca y mate es lo mejor. Corrige el blanco en «Ajustes» y elige el ambiente Juego o Película. Colores raros en HDR: elige el «Modo HDR» en Ajustes.|Lass möglichst 10 bis 20 cm zwischen TV und Wand. Eine matte weiße Wand wirkt am besten. Korrigiere das Weiß unter „Optionen“ und wähle die Stimmung Spiel oder Film. Falsche Farben in HDR: Wähle den „HDR-Modus“ unter Optionen.
+Éteindre les repères|Hide markers|Ocultar marcas|Marken ausblenden
+Montrer les repères|Show markers|Mostrar marcas|Marken zeigen
+Arrêter le test|Stop test|Parar prueba|Test beenden
+Lancer le test|Start test|Iniciar prueba|Test starten
+entre les blocs {0} et {1}|between blocks {0} and {1}|entre los bloques {0} y {1}|zwischen Block {0} und {1}
+bloc {0}|block {0}|bloque {0}|Block {0}
+Vert : le milieu du haut ({0}), à mettre au centre de la TV. Blanc : les deux coins du haut. Bleu : le bas à gauche. Rouge : le bas à droite{1}. Depuis le début du ruban : {2} cm pour le premier coin, le milieu et le deuxième coin.|Green: the top middle ({0}), to line up with the centre of the TV. White: the two top corners. Blue: bottom left. Red: bottom right{1}. From the start of the strip: {2} cm for the first corner, the middle and the second corner.|Verde: el centro de arriba ({0}), en el centro de la TV. Blanco: las dos esquinas de arriba. Azul: abajo a la izquierda. Rojo: abajo a la derecha{1}. Desde el inicio de la tira: {2} cm para la primera esquina, el centro y la segunda esquina.|Grün: oben in der Mitte ({0}), auf die TV-Mitte ausrichten. Weiß: die beiden oberen Ecken. Blau: unten links. Rot: unten rechts{1}. Ab Streifenanfang: {2} cm für die erste Ecke, die Mitte und die zweite Ecke.
+Seul ce bloc est allumé, en blanc.|Only this block is lit, in white.|Solo este bloque está encendido, en blanco.|Nur dieser Block leuchtet, in Weiß.
+Bleu à gauche, vert en haut, rouge à droite, blanc dans les coins du haut{0}.|Blue on the left, green at the top, red on the right, white in the top corners{0}.|Azul a la izquierda, verde arriba, rojo a la derecha, blanco en las esquinas de arriba{0}.|Blau links, Grün oben, Rot rechts, Weiß in den oberen Ecken{0}.
+Surplus : reste éteint, rangé derrière la TV.|Spare strip: stays off, tucked behind the TV.|Sobrante: queda apagado, guardado detrás de la TV.|Rest: bleibt aus, hinter dem TV verstaut.
+Appuie sur + pour suivre les blocs un par un et voir où chacun doit aller.|Tap + to go through the blocks one by one and see where each one goes.|Toca + para recorrer los bloques uno a uno y ver dónde va cada uno.|Tippe auf +, um die Blöcke einzeln durchzugehen und zu sehen, wohin jeder gehört.
+Bloc {0}, éteint|Block {0}, off|Bloque {0}, apagado|Block {0}, aus
+Bloc {0}, allumé|Block {0}, on|Bloque {0}, encendido|Block {0}, an
+Dos de la TV|Back of the TV|Parte trasera|TV-Rückseite
+Écran|Screen|Pantalla|Bild
+câble|cable|cable|Kabel
+C’est fait|Done|Hecho|Fertig
+Adresse copiée.|Address copied.|Dirección copiada.|Adresse kopiert.
+Le boîtier n’a pas encore tout envoyé. Réessaie dans quelques secondes.|The box has not sent everything yet. Try again in a few seconds.|La caja aún no lo ha enviado todo. Inténtalo en unos segundos.|Die Box hat noch nicht alles gesendet. Versuche es in ein paar Sekunden erneut.
+Fichier enregistré dans tes téléchargements.|File saved in your downloads.|Archivo guardado en tus descargas.|Datei in deinen Downloads gespeichert.
+Restauration…|Restoring…|Restaurando…|Wird wiederhergestellt…
+Coupure pendant la restauration. Recommence avec le même fichier.|Connection lost while restoring. Try again with the same file.|Conexión perdida al restaurar. Repite con el mismo archivo.|Verbindung beim Wiederherstellen verloren. Versuche es mit derselben Datei erneut.
+Réglages restaurés.|Settings restored.|Ajustes restaurados.|Einstellungen wiederhergestellt.
+Démo, sans vraies LED|Demo, no real LEDs|Demo, sin LED reales|Demo ohne echte LEDs
+`;
+const DICT = new Map(lang === 'fr' ? [] : WORDS.trim().split('\n').map(l => l.split('|')).map(c => [c[0], c[Object.keys(LANGS).indexOf(lang)]]));
+const tr = (s, ...a) => (DICT.get(s) || s).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const pc = v => Math.round(v) + (lang === 'en' ? '%' : ' %'), dec = v => lang === 'en' ? String(v) : String(v).replace('.', ',');
 const L = 'light/TV Backlight', N = n => 'number/' + n, ZONES = 28;
 const S = {}, sent = {};
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
-const FX = [['Rainbow', 'Arc-en-ciel'], ['Rainbow fast', 'Arc-en-ciel rapide'], ['Color wipe', 'Balayage'],
-  ['Scan', 'Va-et-vient'], ['Twinkle', 'Scintillement'], ['Random twinkle', 'Étoiles'],
-  ['Fireworks', 'Feux d’artifice'], ['Flicker', 'Bougie'], ['Breathing', 'Respiration'], ['Wave', 'Vague']];
+const FX = [['Rainbow', tr('Arc-en-ciel')], ['Rainbow fast', tr('Arc-en-ciel rapide')], ['Color wipe', tr('Balayage')],
+  ['Scan', tr('Va-et-vient')], ['Twinkle', tr('Scintillement')], ['Random twinkle', tr('Étoiles')],
+  ['Fireworks', tr('Feux d’artifice')], ['Flicker', tr('Bougie')], ['Breathing', tr('Respiration')], ['Wave', tr('Vague')]];
 const TINTS = ['#ffffff', '#ffb46b', '#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#5e5ce6', '#ff2d92'];
-const TUNE = [['Color: saturation', 'Intensité des couleurs, hors HDR', 1.5], ['Color: white balance R', 'Rouge', 1],
-  ['Color: white balance G', 'Vert', 1], ['Color: white balance B', 'Bleu', .85],
-  ['Ambilight smoothing', 'Douceur des changements', 45],
-  ['HDMI: sampling depth', 'Bord de l’image utilisé', 2]];
+const TUNE = [['Color: saturation', tr('Intensité des couleurs, hors HDR'), 1.5], ['Color: white balance R', tr('Rouge'), 1],
+  ['Color: white balance G', tr('Vert'), 1], ['Color: white balance B', tr('Bleu'), .85],
+  ['Ambilight smoothing', tr('Douceur des changements'), 45],
+  ['HDMI: sampling depth', tr('Bord de l’image utilisé'), 2]];
 const LIM = {'Color: saturation': [.5, 2.5, .1], 'Color: white balance R': [.5, 1.5, .02],
   'Color: white balance G': [.5, 1.5, .02], 'Color: white balance B': [.5, 1.5, .02], 'Ambilight smoothing': [0, 500, 5], 'HDMI: sampling depth': [1, 6, 1]};
 // Taille en cm : nom dans le boitier, texte, depart, mini, maxi.
-const DIMS = {width: ['Layout width', 'Largeur du ruban en haut', 71, 20, 160], height: ['Layout height', 'Hauteur des côtés', 40, 12, 95],
-  start: ['Layout start', 'Départ au-dessus du coin du bas', 0, -30, 60], len: ['Layout strip length', 'Longueur totale du ruban', 260, 200, 320]};
+const DIMS = {width: ['Layout width', tr('Largeur du ruban en haut'), 71, 20, 160], height: ['Layout height', tr('Hauteur des côtés'), 40, 12, 95],
+  start: ['Layout start', tr('Départ au-dessus du coin du bas'), 0, -30, 60], len: ['Layout strip length', tr('Longueur totale du ruban'), 260, 200, 320]};
 const dim = k => { const v = num(DIMS[k][0]); return isNaN(v) ? DIMS[k][2] : v; };
 
 const TEST = 'Placement test';
 const BL = 'Ambilight brightness', SM = 'Ambilight smoothing', SA = 'Color: saturation', HS = 'HDR saturation';
 // Ambiances : effet, luminosite, et reglages du suivi ou couleur fixe.
 const MOODS = [
-  {name: 'Jeu', icon: 'game', dot: '#2f7cf6', fx: 'Ambilight', n: {[BL]: 100, [SM]: 15, [SA]: 1.5, [HS]: 1.2}},
-  {name: 'Film', icon: 'film', dot: '#a24bd8', fx: 'Ambilight', n: {[BL]: 60, [SM]: 120, [SA]: 1.3, [HS]: 1}},
-  {name: 'Nuit', icon: 'moon', dot: '#c75b12', fx: 'None', c: '#ff7a2e', b: 26}];
+  {name: tr('Jeu'), icon: 'game', dot: '#2f7cf6', fx: 'Ambilight', n: {[BL]: 100, [SM]: 15, [SA]: 1.5, [HS]: 1.2}},
+  {name: tr('Film'), icon: 'film', dot: '#a24bd8', fx: 'Ambilight', n: {[BL]: 60, [SM]: 120, [SA]: 1.3, [HS]: 1}},
+  {name: tr('Nuit'), icon: 'moon', dot: '#c75b12', fx: 'None', c: '#ff7a2e', b: 26}];
 const WB = 'Color: white balance ';
-const WHITE = [['Trop violet', {R: -.04, B: -.04}], ['Trop bleu', {B: -.06}], ['Trop jaune', {B: .06}],
-  ['Trop rouge', {R: -.06}], ['Trop vert', {G: -.06}]];
-const SIRI = [['Allume les LED', 'turn_on'], ['Éteins les LED', 'turn_off'], ['Suivi écran', 'turn_on?effect=Ambilight'],
-  ['LED rouges', 'turn_on?effect=None&r=255&g=59&b=48'], ['LED bleues', 'turn_on?effect=None&r=10&g=132&b=255'], ['LED vertes', 'turn_on?effect=None&r=52&g=199&b=89'],
-  ['LED violettes', 'turn_on?effect=None&r=94&g=92&b=230'], ['LED blanches', 'turn_on?effect=None&r=255&g=255&b=255'],
-  ['LED mode nuit', 'turn_on?effect=None&r=255&g=122&b=46&brightness=26'], ['LED arc-en-ciel', 'turn_on?effect=Rainbow']];
+const WHITE = [[tr('Trop violet'), {R: -.04, B: -.04}], [tr('Trop bleu'), {B: -.06}], [tr('Trop jaune'), {B: .06}],
+  [tr('Trop rouge'), {R: -.06}], [tr('Trop vert'), {G: -.06}]];
+const SIRI = [[tr('Allume les LED'), 'turn_on'], [tr('Éteins les LED'), 'turn_off'], [tr('Suivi écran'), 'turn_on?effect=Ambilight'],
+  [tr('LED rouges'), 'turn_on?effect=None&r=255&g=59&b=48'], [tr('LED bleues'), 'turn_on?effect=None&r=10&g=132&b=255'], [tr('LED vertes'), 'turn_on?effect=None&r=52&g=199&b=89'],
+  [tr('LED violettes'), 'turn_on?effect=None&r=94&g=92&b=230'], [tr('LED blanches'), 'turn_on?effect=None&r=255&g=255&b=255'],
+  [tr('LED mode nuit'), 'turn_on?effect=None&r=255&g=122&b=46&brightness=26'], [tr('LED arc-en-ciel'), 'turn_on?effect=Rainbow']];
 const siriUrl = i => 'http://hdmi-syncbox.local/light/TV%20Backlight/' + SIRI[i][1];
 const SAVED = () => [...TUNE.map(t => t[0]), BL, 'HDR reference white', 'HDR saturation', 'HDR contrast', 'Auto off delay', 'Standby level', 'Standby hue', ...Object.values(DIMS).map(d => d[0]), 'Layout zones off A', 'Layout zones off B'];
 // Valeurs acceptees par le boitier : controle des sauvegardes et des ambiances.
@@ -52,7 +308,7 @@ function cleanMood(o) {
 }
 // Nom vide ou deja pris : « Perso 2 », « Course 2 »...
 function freeName(wanted, taken) {
-  const base = cut(wanted) || 'Perso';
+  const base = cut(wanted) || tr('Perso');
   for (let i = 1; ; i++) { const n = i === 1 && cut(wanted) ? base : cut([...base].slice(0, 17).join('')) + ' ' + i; if (!taken.includes(n)) return n; }
 }
 const checksum = t => { let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
@@ -60,17 +316,17 @@ const backupSum = d => checksum(JSON.stringify([d.cable_right, d.hdr, SAVED().ma
 // Tout est controle avant de toucher au moindre reglage. Rend le message d'erreur, ou les donnees.
 function readBackup(text) {
   let d;
-  try { d = JSON.parse(text); } catch { return 'Ce fichier est abîmé. Rien n’a été changé.'; }
-  if (d?.led_tv === 1) return 'Cette sauvegarde vient d’une ancienne version. Rien n’a été changé : refais une sauvegarde.';
-  if (d?.led_tv !== 2) return 'Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.';
+  try { d = JSON.parse(text); } catch { return tr('Ce fichier est abîmé. Rien n’a été changé.'); }
+  if (d?.led_tv === 1) return tr('Cette sauvegarde vient d’une ancienne version. Rien n’a été changé : refais une sauvegarde.');
+  if (d?.led_tv !== 2) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
   const ok = typeof d.cable_right === 'boolean' && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED().every(n => okNum(n, d.n[n]));
-  if (!ok || d.sum !== backupSum(d)) return 'Ce fichier est incomplet ou abîmé. Rien n’a été changé.';
+  if (!ok || d.sum !== backupSum(d)) return tr('Ce fichier est incomplet ou abîmé. Rien n’a été changé.');
   return {cable_right: d.cable_right, hdr: d.hdr, n: d.n, moods: d.moods.map(cleanMood).filter(Boolean).slice(0, MAX_MOODS)};
 }
 const store = {get: () => { try { const l = JSON.parse(localStorage.moods || '[]'); return Array.isArray(l) ? l.map(cleanMood).filter(Boolean) : []; } catch { return []; } }, set: v => { try { localStorage.moods = JSON.stringify(v); } catch {} }};
 
 const head = (t, a) => document.head.append(Object.assign(document.createElement(t), a));
-document.documentElement.lang = 'fr';
+document.documentElement.lang = lang;
 document.title = 'LED TV';
 head('meta', {name: 'viewport', content: 'width=device-width,initial-scale=1,viewport-fit=cover'});
 head('meta', {name: 'apple-mobile-web-app-capable', content: 'yes'});
@@ -211,67 +467,67 @@ const I = {
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   next: '<path d="M9 5l7 7-7 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   tv: '<rect x=3 y=5 width=18 height=12 rx=2 /><path d="M8 20.5h8"/>', dial: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx=15 cy=7 r=2 /><circle cx=9 cy=17 r=2 />'};
-const sheet = (id, title, html) => `<div class=sheet id=s-${id} role=dialog aria-modal=true aria-label="${title}" tabindex=-1 hidden><div class=grab><h2>${title}</h2><button class=x aria-label=Fermer style="border-radius:50%;width:2.75rem;padding:0;display:grid;place-items:center">${ic(I.close)}</button></div><div class=body>${html}</div></div>`;
+const sheet = (id, title, html) => `<div class=sheet id=s-${id} role=dialog aria-modal=true aria-label="${title}" tabindex=-1 hidden><div class=grab><h2>${title}</h2><button class=x aria-label="${tr('Fermer')}" style="border-radius:50%;width:2.75rem;padding:0;display:grid;place-items:center">${ic(I.close)}</button></div><div class=body>${html}</div></div>`;
 const go = (id, title, sub) => `<button class=li data-sheet=${id}><span>${title}${sub ? `<small>${sub}</small>` : ''}</span>${ic(I.next)}</button>`;
 const seg = (id, items) => `<div class=seg id=${id}><i class=th></i>${items.map(([a, t]) => `<button ${a}>${t}</button>`).join('')}</div>`;
-const stepper = (a, b, id, t) => `<span class=step><button ${a} aria-label="${t} : moins">−</button><output id=${id}></output><button ${b} aria-label="${t} : plus">+</button></span>`;
+const stepper = (a, b, id, t) => `<span class=step><button ${a} aria-label="${tr('{0} : moins', t)}">−</button><output id=${id}></output><button ${b} aria-label="${tr('{0} : plus', t)}">+</button></span>`;
 
 document.body.innerHTML = `<main>
-<header><div><h1>LED TV</h1><p class=mut id=st role=status>Connexion…</p></div><button id=pw aria-label="Allumer ou éteindre les LED">${ic(I.power)}</button></header>
+<header><div><h1>LED TV</h1><p class=mut id=st role=status>${tr('Connexion…')}</p></div><button id=pw aria-label="${tr('Allumer ou éteindre les LED')}">${ic(I.power)}</button></header>
 <div id=msg hidden></div>
-<p class=mut id=off hidden>Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison. L’appli réessaie toute seule.</p>
-<div id=warn role=status hidden><span></span><div><button id=warnfix></button><button id=warnno>Ignorer</button></div></div>
-<div id=stage><span id=hdrb hidden>HDR</span><svg id=tv viewBox="0 0 320 212" role=group aria-label="Blocs allumés autour de la TV"></svg></div>
+<p class=mut id=off hidden>${tr('Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison. L’appli réessaie toute seule.')}</p>
+<div id=warn role=status hidden><span></span><div><button id=warnfix></button><button id=warnno>${tr('Ignorer')}</button></div></div>
+<div id=stage><span id=hdrb hidden>HDR</span><svg id=tv viewBox="0 0 320 212" role=group aria-label="${tr('Blocs allumés autour de la TV')}"></svg></div>
 <div class=view id=v-ctl>
-<section><div id=bar><div id=fill></div><div class="lab b" aria-hidden=true>${ic(I.sun)}Luminosité<span class=bv></span></div><div class="lab a" aria-hidden=true>${ic(I.sun)}Luminosité<span class=bv></span></div><input type=range id=br min=1 max=100 step=1 aria-label=Luminosité></div>
-${seg('mode', [['data-m=hdmi', 'Suivi écran'], ['data-m=color', 'Couleur'], ['data-m=fx', 'Effets']])}
+<section><div id=bar><div id=fill></div><div class="lab b" aria-hidden=true>${ic(I.sun)}${tr('Luminosité')}<span class=bv></span></div><div class="lab a" aria-hidden=true>${ic(I.sun)}${tr('Luminosité')}<span class=bv></span></div><input type=range id=br min=1 max=100 step=1 aria-label="${tr('Luminosité')}"></div>
+${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur')], ['data-m=fx', tr('Effets')]])}
 <p class=mut id=hint></p>
-<div id=color class=list hidden><div id=tints></div><div class=li><label for=pick>Autre couleur</label><input type=color id=pick></div></div>
+<div id=color class=list hidden><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div></div>
 <div id=fx hidden></div></section>
-<section><h2>Ambiances</h2><div id=moods></div></section>
-<section><div class=row><h2>Minuterie</h2><output id=slp></output></div><div class=chips id=sleep><button data-s=0>Arrêt</button><button data-s=30>30 min</button><button data-s=60>1 h</button><button data-s=120>2 h</button></div></section>
+<section><h2>${tr('Ambiances')}</h2><div id=moods></div></section>
+<section><div class=row><h2>${tr('Minuterie')}</h2><output id=slp></output></div><div class=chips id=sleep><button data-s=0>${tr('Arrêt')}</button><button data-s=30>30 min</button><button data-s=60>1 h</button><button data-s=120>2 h</button></div></section>
 </div>
 <div class=view id=v-place hidden>
-<section>${seg('side', [['data-b=0', 'Vue de face'], ['data-b=1', 'Vue de dos']])}<p class=mut id=sidehint></p>
+<section>${seg('side', [['data-b=0', tr('Vue de face')], ['data-b=1', tr('Vue de dos')]])}<p class=mut id=sidehint></p>
 <div class=chips><button id=test></button><button id=marks></button></div><p class=mut id=testhint></p>
-<div class=list><div class=li><span>Un seul bloc</span>${stepper('id=prev', 'id=nextb', 'blk', 'Bloc')}</div></div><p class=mut id=where></p></section>
-<section><h2>Pose</h2><div class=list>${go('guide', 'Guide de pose', '11 étapes, avec tes mesures')}${go('map', 'Où va chaque bloc')}</div></section>
-<section id=size><h2>Taille du ruban</h2><div class=list><div class=li><span>Taille de la TV</span>${stepper('data-in=-1', 'data-in=1', 'inch', 'Pouces')}</div></div>
-<p class=mut>Commence par là, puis ajuste au centimètre. Garde le doigt appuyé pour aller plus vite.</p>
+<div class=list><div class=li><span>${tr('Un seul bloc')}</span>${stepper('id=prev', 'id=nextb', 'blk', tr('Bloc'))}</div></div><p class=mut id=where></p></section>
+<section><h2>${tr('Pose')}</h2><div class=list>${go('guide', tr('Guide de pose'), tr('11 étapes, avec tes mesures'))}${go('map', tr('Où va chaque bloc'))}</div></section>
+<section id=size><h2>${tr('Taille du ruban')}</h2><div class=list><div class=li><span>${tr('Taille de la TV')}</span>${stepper('data-in=-1', 'data-in=1', 'inch', tr('Pouces'))}</div></div>
+<p class=mut>${tr('Commence par là, puis ajuste au centimètre. Garde le doigt appuyé pour aller plus vite.')}</p>
 <div class=list>${Object.entries(DIMS).map(([k, d]) => `<div class=li><span>${d[1]}</span>${stepper(`data-k=${k} data-d=-1`, `data-k=${k} data-d=1`, 'd-' + k, d[1])}</div>`).join('')}</div>
 <p id=short hidden></p>
-<p class=mut>Arrivée du câble, TV vue de face</p>${seg('cab', [['data-c=0', 'En bas à gauche'], ['data-c=1', 'En bas à droite']])}</section>
-<section><h2>Blocs</h2><p class=mut>Touche un bloc sur le dessin de la TV pour l’éteindre ou le rallumer.</p><p class=mut id=zs></p><button id=allon>Rallumer tous les blocs</button></section>
+<p class=mut>${tr('Arrivée du câble, TV vue de face')}</p>${seg('cab', [['data-c=0', tr('En bas à gauche')], ['data-c=1', tr('En bas à droite')]])}</section>
+<section><h2>${tr('Blocs')}</h2><p class=mut>${tr('Touche un bloc sur le dessin de la TV pour l’éteindre ou le rallumer.')}</p><p class=mut id=zs></p><button id=allon>${tr('Rallumer tous les blocs')}</button></section>
 </div>
 <div class=view id=v-set hidden>
-<section><h2>Image</h2><div class=list>${go('white', 'Corriger le blanc', 'Si le blanc paraît violet, bleu ou jaune')}${go('tune', 'Couleurs et douceur')}</div></section>
-<section><h2>Mode HDR</h2>${seg('hdrm', [['data-r=Auto', 'Auto'], ['data-r=HDR', 'HDR'], ['data-r=SDR', 'SDR']])}
-<div class=list><div class=li><span>Utilisé en ce moment</span><output id=hdrnow></output></div><label class=sl><span class=row>Blanc de référence<output id=hwo></output></span><input type=range id=hw min=80 max=400 step=1></label><label class=sl><span class=row>Intensité des couleurs en HDR<output id=hso></output></span><input type=range id=hs min=.5 max=2.5 step=.1></label><label class=sl><span class=row>Contraste en HDR<output id=hco></output></span><input type=range id=hc min=1 max=2 step=.05></label></div>
+<section><h2>${tr('Image')}</h2><div class=list>${go('white', tr('Corriger le blanc'), tr('Si le blanc paraît violet, bleu ou jaune'))}${go('tune', tr('Couleurs et douceur'))}</div></section>
+<section><h2>${tr('Mode HDR')}</h2>${seg('hdrm', [['data-r=Auto', 'Auto'], ['data-r=HDR', 'HDR'], ['data-r=SDR', 'SDR']])}
+<div class=list><div class=li><span>${tr('Utilisé en ce moment')}</span><output id=hdrnow></output></div><label class=sl><span class=row>${tr('Blanc de référence')}<output id=hwo></output></span><input type=range id=hw min=80 max=400 step=1></label><label class=sl><span class=row>${tr('Intensité des couleurs en HDR')}<output id=hso></output></span><input type=range id=hs min=.5 max=2.5 step=.1></label><label class=sl><span class=row>${tr('Contraste en HDR')}<output id=hco></output></span><input type=range id=hc min=1 max=2 step=.05></label></div>
 <p class=mut id=hdrh></p></section>
-<section><h2>Quand la console s’éteint</h2>${seg('idle', [['data-q=off', 'S’éteindre'], ['data-q=dim', 'Veilleuse'], ['data-q=no', 'Rien']])}
-<div class=list id=autorow><div class=li><label for=auto>Sans image depuis</label><select id=auto><option value=1>1 min</option><option value=2>2 min</option><option value=5>5 min</option><option value=10>10 min</option><option value=30>30 min</option></select></div></div>
-<div class=list id=dim><label class=sl><span class=row>Intensité<output id=dlo></output></span><input type=range id=dl min=1 max=40></label><label class=sl><span class=row>Couleur<span id=dhk style="width:1.75rem;height:1.75rem;border-radius:50%"></span></span><input type=range id=dh min=0 max=359></label></div>
+<section><h2>${tr('Quand la console s’éteint')}</h2>${seg('idle', [['data-q=off', tr('S’éteindre')], ['data-q=dim', tr('Veilleuse')], ['data-q=no', tr('Rien')]])}
+<div class=list id=autorow><div class=li><label for=auto>${tr('Sans image depuis')}</label><select id=auto><option value=1>1 min</option><option value=2>2 min</option><option value=5>5 min</option><option value=10>10 min</option><option value=30>30 min</option></select></div></div>
+<div class=list id=dim><label class=sl><span class=row>${tr('Intensité')}<output id=dlo></output></span><input type=range id=dl min=1 max=40></label><label class=sl><span class=row>${tr('Couleur')}<span id=dhk style="width:1.75rem;height:1.75rem;border-radius:50%"></span></span><input type=range id=dh min=0 max=359></label></div>
 <p class=mut id=idleh></p></section>
-<section><h2>Appareils</h2><div class=list>${go('phone', 'iPhone et Siri')}${go('backup', 'Sauvegarde')}${go('diag', 'Diagnostic', 'Si quelque chose ne va pas')}</div></section>
+<section><h2>${tr('Appareils')}</h2><div class=list><div class=li><label for=lang>${tr('Langue')}${lang === 'en' ? '' : ' / Language'}</label><select id=lang>${Object.entries(LANGS).map(([k, n]) => `<option value=${k}${k === lang ? ' selected' : ''}>${n}</option>`).join('')}</select></div>${go('phone', tr('iPhone et Siri'))}${go('backup', tr('Sauvegarde'))}${go('diag', tr('Diagnostic'), tr('Si quelque chose ne va pas'))}</div></section>
 </div></main>
 <div class=fade></div>
-<nav class=seg id=nav aria-label=Onglets><i class=th></i><button data-v=ctl>${ic(I.sun)}Contrôle</button><button data-v=place>${ic(I.tv)}Placement</button><button data-v=set>${ic(I.dial)}Réglages</button></nav>
+<nav class=seg id=nav aria-label="${tr('Onglets')}"><i class=th></i><button data-v=ctl>${ic(I.sun)}${tr('Contrôle')}</button><button data-v=place>${ic(I.tv)}${tr('Placement')}</button><button data-v=set>${ic(I.dial)}${tr('Réglages')}</button></nav>
 <div id=scrim hidden></div>
-<button id=undo hidden>Annuler</button>
-${sheet('moods', 'Mes ambiances', `<p class=mut>Garde les réglages actuels pour les retrouver en un appui.</p><input class=txt id=mname maxlength=20 placeholder="Nom, par exemple Course" aria-label="Nom de l’ambiance"><button id=savemood style="background:var(--ac);color:#fff">Enregistrer</button><p class=mut id=mhint></p><div class=list id=mlist></div>`)}
-${sheet('guide', 'Guide de pose', '<div class=list><ol id=steps></ol></div>')}
-${sheet('map', 'Où va chaque bloc', '<div class=list><table id=map></table></div>')}
-${sheet('white', 'Corriger le blanc', `<p class=mut>Affiche une image toute blanche sur la console, mets « Suivi écran », puis regarde le mur sans passer par la caméra du téléphone. Appuie jusqu’à ce que ce soit blanc.</p><div class=chips id=white>${WHITE.map(([t], i) => `<button data-w=${i}>${t}</button>`).join('')}</div><p class=mut id=wnow></p><button id=wreset style="background:var(--card)">Remettre à zéro</button>`)}
-${sheet('tune', 'Couleurs et douceur', `<p class=mut>Ces réglages agissent sur le suivi de l’écran.</p><div class=list>${TUNE.map(([n, t], i) => `<label class=sl><span class=row>${t}<output id=t${i}></output></span><input type=range data-t=${i} min=${LIM[n][0]} max=${LIM[n][1]} step=${LIM[n][2]}></label>`).join('')}</div><p class=mut>Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.</p><button id=rst style="background:var(--card)">Remettre les réglages de départ</button>`)}
-${sheet('phone', 'iPhone et Siri', `<p class=mut>Pour l’avoir comme une appli : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</p><h2>Avec Siri</h2><p class=mut>Choisis une action et copie son adresse.</p><div class=row><select id=sirisel aria-label="Action pour Siri" style="flex:1">${SIRI.map(([t], i) => `<option value=${i}>${t}</option>`).join('')}</select><button id=siricopy>Copier</button></div><p class=mut id=sirimsg role=status style="overflow-wrap:anywhere"></p><p class=mut>Dans l’appli Raccourcis : crée un raccourci, ajoute « Obtenir le contenu de l’URL » et colle l’adresse. Déplie l’action, puis mets la méthode sur POST. Donne-lui un nom, par exemple « <span id=siriname></span> », puis dis « Dis Siri » et ce nom. Fais un raccourci par action. Ça marche seulement sur le Wi-Fi de la maison.</p>`)}
-${sheet('diag', 'Diagnostic', '<div class=list><table id=dg></table></div><p class=mut id=dgh></p>')}
-${sheet('backup', 'Sauvegarde', `<p class=mut>Garde la taille, les couleurs et tes ambiances dans un fichier.</p><div class=chips><button id=exp>Enregistrer</button><button id=imp>Restaurer</button></div><input type=file id=file accept=".json,application/json"><p class=mut id=bk role=status></p>`)}`;
-$('#tints').innerHTML = TINTS.map(c => `<button data-h="${c}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join('');
+<button id=undo hidden>${tr('Annuler')}</button>
+${sheet('moods', tr('Mes ambiances'), `<p class=mut>${tr('Garde les réglages actuels pour les retrouver en un appui.')}</p><input class=txt id=mname maxlength=20 placeholder="${tr('Nom, par exemple Course')}" aria-label="${tr('Nom de l’ambiance')}"><button id=savemood style="background:var(--ac);color:#fff">${tr('Enregistrer')}</button><p class=mut id=mhint></p><div class=list id=mlist></div>`)}
+${sheet('guide', tr('Guide de pose'), '<div class=list><ol id=steps></ol></div>')}
+${sheet('map', tr('Où va chaque bloc'), '<div class=list><table id=map></table></div>')}
+${sheet('white', tr('Corriger le blanc'), `<p class=mut>${tr('Affiche une image toute blanche sur la console, mets « Suivi écran », puis regarde le mur sans passer par la caméra du téléphone. Appuie jusqu’à ce que ce soit blanc.')}</p><div class=chips id=white>${WHITE.map(([t], i) => `<button data-w=${i}>${t}</button>`).join('')}</div><p class=mut id=wnow></p><button id=wreset style="background:var(--card)">${tr('Remettre à zéro')}</button>`)}
+${sheet('tune', tr('Couleurs et douceur'), `<p class=mut>${tr('Ces réglages agissent sur le suivi de l’écran.')}</p><div class=list>${TUNE.map(([n, t], i) => `<label class=sl><span class=row>${t}<output id=t${i}></output></span><input type=range data-t=${i} min=${LIM[n][0]} max=${LIM[n][1]} step=${LIM[n][2]}></label>`).join('')}</div><p class=mut>${tr('Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.')}</p><button id=rst style="background:var(--card)">${tr('Remettre les réglages de départ')}</button>`)}
+${sheet('phone', tr('iPhone et Siri'), `<p class=mut>${tr('Pour l’avoir comme une appli : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».')}</p><h2>${tr('Avec Siri')}</h2><p class=mut>${tr('Choisis une action et copie son adresse.')}</p><div class=row><select id=sirisel aria-label="${tr('Action pour Siri')}" style="flex:1">${SIRI.map(([t], i) => `<option value=${i}>${t}</option>`).join('')}</select><button id=siricopy>${tr('Copier')}</button></div><p class=mut id=sirimsg role=status style="overflow-wrap:anywhere"></p><p class=mut>${tr('Dans l’appli Raccourcis : crée un raccourci, ajoute « Obtenir le contenu de l’URL » et colle l’adresse. Déplie l’action, puis mets la méthode sur POST. Donne-lui un nom, par exemple « {0} », puis dis « Dis Siri » et ce nom. Fais un raccourci par action. Ça marche seulement sur le Wi-Fi de la maison.', '<span id=siriname></span>')}</p>`)}
+${sheet('diag', tr('Diagnostic'), '<div class=list><table id=dg></table></div><p class=mut id=dgh></p>')}
+${sheet('backup', tr('Sauvegarde'), `<p class=mut>${tr('Garde la taille, les couleurs et tes ambiances dans un fichier.')}</p><div class=chips><button id=exp>${tr('Enregistrer')}</button><button id=imp>${tr('Restaurer')}</button></div><input type=file id=file accept=".json,application/json"><p class=mut id=bk role=status></p>`)}`;
+$('#tints').innerHTML = TINTS.map(c => `<button data-h="${c}" style="background:${c}" aria-label="${tr('Couleur {0}', c)}"></button>`).join('');
 $('#fx').innerHTML = FX.map(([k, t]) => `<button data-e="${k}">${t}</button>`).join('');
 
 // Une seule requete a la fois : le boitier est petit. Seule la derniere valeur de chaque commande compte.
 const drag = new Set();
-let live = false, failed = false, sending = false, lostCmd = false;
+let live = false, tried = false, failed = false, sending = false, lostCmd = false;
 const waiting = new Map();
 // Une requete sans reponse est abandonnee : sinon elle bloquerait toutes les commandes suivantes.
 const flying = new Set();
@@ -361,9 +617,9 @@ function draw() {
   const sig = S['binary_sensor/HDMI signal']?.state === 'ON';
   const hdr = live && isOn && m === 'hdmi' && sig && S['binary_sensor/HDR picture']?.state === 'ON';
   $('#hdrb').hidden = !hdr || view !== 'ctl';
-  $('#st').textContent = !live ? 'Boîtier injoignable' : failed ? 'Commande non reçue, réessaie' : !isOn ? 'Éteintes' :
-    m === 'hdmi' ? (sig ? 'Suivent l’écran' + (hdr && hdrMode() === 'Auto' ? ' · HDR détecté' : '') : 'Pas d’image HDMI') : m === 'color' ? 'Couleur fixe' : l.effect === TEST ? 'Test de placement' : l.effect === 'Standby' ? 'Veilleuse' : (FX.find(f => f[0] === l.effect) || [, l.effect])[1];
-  all('button,input,select').forEach(e => e.disabled = !ready && !e.closest('#nav,#side,.grab') && !e.dataset.sheet);
+  $('#st').textContent = !live ? tr(tried ? 'Boîtier injoignable' : 'Connexion…') : failed ? tr('Commande non reçue, réessaie') : !isOn ? tr('Éteintes') :
+    m === 'hdmi' ? (sig ? tr('Suivent l’écran') + (hdr && hdrMode() === 'Auto' ? tr(' · HDR détecté') : '') : tr('Pas d’image HDMI')) : m === 'color' ? tr('Couleur fixe') : l.effect === TEST ? tr('Test de placement') : l.effect === 'Standby' ? tr('Veilleuse') : (FX.find(f => f[0] === l.effect) || [, l.effect])[1];
+  all('button,input,select').forEach(e => e.disabled = !ready && !e.closest('#nav,#side,.grab,#lang') && !e.dataset.sheet);
   $('#pw').setAttribute('aria-pressed', isOn);
   const press = (sel, f) => all(sel).forEach(b => b.setAttribute('aria-pressed', !!f(b)));
   press('#mode button', b => isOn && b.dataset.m === m);
@@ -372,32 +628,32 @@ function draw() {
   $('#color').hidden = !isOn || m !== 'color';
   $('#fx').hidden = !isOn || m !== 'fx';
   $('#hint').hidden = !isOn || m !== 'hdmi';
-  $('#hint').textContent = `Les LED reprennent les couleurs du bord de l’image.${sig && S['binary_sensor/HDR picture'] ? ` Rendu ${S['binary_sensor/HDR picture'].state === 'ON' ? 'HDR' : 'SDR'} utilisé.` : ''}`;
+  $('#hint').textContent = tr('Les LED reprennent les couleurs du bord de l’image.') + (sig && S['binary_sensor/HDR picture'] ? ' ' + tr('Rendu {0} utilisé.', S['binary_sensor/HDR picture'].state === 'ON' ? 'HDR' : 'SDR') : '');
   if (document.activeElement !== $('#pick')) $('#pick').value = hex(l.color);
   const b = m === 'hdmi' ? num('Ambilight brightness') : Math.round((l.brightness ?? 255) / 2.55);
   if (!drag.has('br')) $('#br').value = b;
   $('#bar').classList.toggle('off', !ready || !isOn);
   $('#br').disabled = !ready || !isOn;
-  $('#off').hidden = live;
+  $('#off').hidden = live || !tried;
   $('#stage').style.opacity = live ? '' : .4;
-  if ($('#msg button')) $('#msg button').textContent = sig ? 'Couper l’image' : 'Remettre l’image';
+  if ($('#msg button')) $('#msg button').textContent = sig ? tr('Couper l’image') : tr('Remettre l’image');
   if (!drag.has('br')) fill(b || 0);
   TUNE.forEach(([n], i) => {
     const e = $(`[data-t="${i}"]`), v = num(n);
     if (!drag.has('t' + i)) e.value = v;
-    $('#t' + i).textContent = isNaN(v) ? '' : i === 4 ? v + ' ms' : i === 5 ? 'environ ' + Math.round(dim('width') * v / 16) + ' cm' : Math.round(v * 100) + ' %';
+    $('#t' + i).textContent = isNaN(v) ? '' : i === 4 ? v + ' ms' : i === 5 ? tr('environ {0} cm', Math.round(dim('width') * v / 16)) : pc(v * 100);
   });
   odd(isOn, m, sig);
   diag();
-  $('#wnow').textContent = `Chaque appui corrige un peu. En ce moment : rouge ${Math.round(num(WB + 'R') * 100)} %, vert ${Math.round(num(WB + 'G') * 100)} %, bleu ${Math.round(num(WB + 'B') * 100)} %.`.replaceAll('NaN', '–');
+  $('#wnow').textContent = tr('Chaque appui corrige un peu. En ce moment : rouge {0}, vert {1}, bleu {2}.', ...'RGB'.split('').map(c => pc(num(WB + c) * 100))).replaceAll('NaN', '–');
   const z = zones(), off = offMask(), lit = z.filter((s, i) => s && !(off >> i & 1)).length;
   for (const [k, [, , , min, max]] of Object.entries(DIMS)) {
     $('#d-' + k).textContent = dim(k) + ' cm';
     $(`[data-k=${k}][data-d="-1"]`).disabled = !ready || dim(k) <= min;
     $(`[data-k=${k}][data-d="1"]`).disabled = !ready || dim(k) >= max;
   }
-  $('#inch').textContent = inch() + ' po';
-  $('#zs').textContent = `${lit} blocs allumés, ${ZONES - lit} éteints.`;
+  $('#inch').textContent = tr('{0} po', inch());
+  $('#zs').textContent = tr('{0} blocs allumés, {1} éteints.', lit, ZONES - lit);
   all('#sleep button').forEach(b => { b.disabled = !ready || !isOn; });
   $('#allon').disabled = !ready || !off;
   press('#cab button', c => (c.dataset.c === '1') === right());
@@ -415,21 +671,21 @@ function odd(isOn, m, sig) {
   const show = bad && Date.now() - oddAt >= 30000 && oddNo !== looks;
   $('#warn').hidden = !show || view !== 'ctl';
   if (!show) return;
-  $('#warn span').textContent = `L’image semble être en ${looks}, mais l’appli est réglée sur ${want}. Les couleurs peuvent être fausses.` + (want === 'HDR' ? ' Si tu veux du HDR, vérifie le câble HDMI et le réglage de la console.' : '');
-  $('#warnfix').textContent = 'Passer en ' + looks;
+  $('#warn span').textContent = tr('L’image semble être en {0}, mais l’appli est réglée sur {1}. Les couleurs peuvent être fausses.', looks, want) + (want === 'HDR' ? ' ' + tr('Si tu veux du HDR, vérifie le câble HDMI et le réglage de la console.') : '');
+  $('#warnfix').textContent = tr('Passer en {0}', looks);
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.1.1';
+const VERSION = '2.2';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
   const up = boot ? (Date.now() - boot) / 60000 : NaN, has = x => typeof x === 'number' && isFinite(x);
-  const rows = [['Boîtier', live ? 'Répond' : 'Injoignable'], ['Wi-Fi', !has(wifi) ? '–' : (wifi > -60 ? 'Très bon' : wifi > -72 ? 'Bon' : 'Faible') + ` (${wifi} dBm)`],
-    ['Image HDMI', sig ? 'Reçue' : 'Aucune'], ['Images par seconde', sig && has(fps) ? String(fps).replace('.', ',') : '–'], ['Rendu', $('#hdrnow').textContent],
-    ['Coupures d’image', has(cuts) ? String(cuts) : '–'], ['Mémoire libre', has(mem) ? Math.round(mem) + ' Ko' : '–'], ['Allumé depuis', !has(up) ? '–' : up < 60 ? Math.floor(up) + ' min' : up < 2880 ? Math.floor(up / 60) + ' h' : Math.floor(up / 1440) + ' jours'], ['Version', VERSION]];
+  const rows = [[tr('Boîtier'), live ? tr('Répond') : tr('Injoignable')], ['Wi-Fi', !has(wifi) ? '–' : (wifi > -60 ? tr('Très bon') : wifi > -72 ? tr('Bon') : tr('Faible')) + ` (${wifi} dBm)`],
+    [tr('Image HDMI'), sig ? tr('Reçue') : tr('Aucune')], [tr('Images par seconde'), sig && has(fps) ? dec(fps) : '–'], [tr('Rendu'), $('#hdrnow').textContent],
+    [tr('Coupures d’image'), has(cuts) ? String(cuts) : '–'], [tr('Mémoire libre'), has(mem) ? tr('{0} Ko', Math.round(mem)) : '–'], [tr('Allumé depuis'), !has(up) ? '–' : up < 60 ? Math.floor(up) + ' min' : up < 2880 ? Math.floor(up / 60) + ' h' : tr('{0} jours', Math.floor(up / 1440))], ['Version', VERSION]];
   setHTML('#dg', rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join(''));
-  $('#dgh').textContent = !live ? 'Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.' : has(wifi) && wifi <= -72 ? 'Le Wi-Fi est faible : rapproche la box, ou le boîtier.' : !sig ? 'Allume la console et vérifie que son câble HDMI passe par le boîtier.' : cuts >= 5 && cuts / Math.max(up / 60, 1) >= 3 ? 'L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».' : 'Tout va bien.';
+  $('#dgh').textContent = !live ? tr('Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.') : has(wifi) && wifi <= -72 ? tr('Le Wi-Fi est faible : rapproche la box, ou le boîtier.') : !sig ? tr('Allume la console et vérifie que son câble HDMI passe par le boîtier.') : cuts >= 5 && cuts / Math.max(up / 60, 1) >= 3 ? tr('L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».') : tr('Tout va bien.');
 }
 const inch = () => Math.round(Math.hypot(dim('width'), dim('height')) / 2.54);
 
@@ -458,12 +714,12 @@ const testCol = (z, i) => {
 const hue = () => `hsl(${num('Standby hue') || 0} 85% 58%)`;
 const cm = v => Math.round(v) + ' cm';
 // En vue de dos, le dessin est inverse mais les textes parlent toujours de la face.
-const FRONT = () => back ? ' (TV vue de face)' : '';
+const FRONT = () => back ? tr(' (TV vue de face)') : '';
 function place(seg) {
-  if (!seg) return 'Avant le coin du bas : reste éteint.';
+  if (!seg) return tr('Avant le coin du bas : reste éteint.');
   const [s, lo, hi] = seg;
-  return s === 'T' ? `En haut, de ${Math.round(lo)} à ${cm(hi)} du coin gauche${FRONT()}.`
-    : `Côté ${s === 'L' ? 'gauche' : 'droit'}, de ${Math.round(dim('height') - hi)} à ${cm(dim('height') - lo)} au-dessus du coin du bas${FRONT()}.`;
+  return s === 'T' ? tr('En haut, de {0} à {1} du coin gauche{2}.', Math.round(lo), cm(hi), FRONT())
+    : tr('Côté {0}, de {1} à {2} au-dessus du coin du bas{3}.', tr(s === 'L' ? 'gauche' : 'droit'), Math.round(dim('height') - hi), cm(dim('height') - lo), FRONT());
 }
 function setHTML(sel, h) { const e = $(sel); if (e.src_ !== h) e.innerHTML = e.src_ = h; }
 const esc = t => t.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -471,40 +727,40 @@ function extra(z, off, isOn, m, l) {
   const press = (sel, f) => all(sel).forEach(b => b.setAttribute('aria-pressed', !!f(b)));
   press('#nav button', b => b.dataset.v === view);
   press('#side button', b => (b.dataset.b === '1') === back);
-  $('#sidehint').textContent = back ? 'Ce que tu vois quand tu colles, derrière la TV. La gauche et la droite sont inversées.' : 'Ce que tu vois depuis le canapé.';
+  $('#sidehint').textContent = back ? tr('Ce que tu vois quand tu colles, derrière la TV. La gauche et la droite sont inversées.') : tr('Ce que tu vois depuis le canapé.');
   for (const v of ['ctl', 'place', 'set']) $('#v-' + v).hidden = v !== view;
   $('#stage').style.display = view === 'set' ? 'none' : '';
   $('#tv').classList.toggle('ed', view === 'place');
   const mine = store.get();
   setHTML('#moods', [...MOODS, ...mine].map((o, i) => `<button data-o=${i}><span class=dot style="--c:${esc(o.dot || (/^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#7d7aff'))}">${ic(I[o.icon] || I.star)}</span>${esc(o.name)}</button>`).join('') +
-    `<button data-sheet=moods><span class=dot>${ic(I.plus)}</span>Ajouter</button>`);
-  setHTML('#mlist', mine.map((o, i) => `<div class=mood><input class=txt data-n=${i} maxlength=20 value="${esc(o.name)}" aria-label="Renommer ${esc(o.name)}"><div class=row><button class=link data-u=${i} aria-label="Mettre à jour ${esc(o.name)}">Mettre à jour</button><button class=del data-x=${i} aria-label="Supprimer ${esc(o.name)}">Supprimer</button></div></div>`).join(''));
+    `<button data-sheet=moods><span class=dot>${ic(I.plus)}</span>${tr('Ajouter')}</button>`);
+  setHTML('#mlist', mine.map((o, i) => `<div class=mood><input class=txt data-n=${i} maxlength=20 value="${esc(o.name)}" aria-label="${tr('Renommer {0}', esc(o.name))}"><div class=row><button class=link data-u=${i} aria-label="${tr('Mettre à jour {0}', esc(o.name))}">${tr('Mettre à jour')}</button><button class=del data-x=${i} aria-label="${tr('Supprimer {0}', esc(o.name))}">${tr('Supprimer')}</button></div></div>`).join(''));
   $('#mlist').hidden = !mine.length;
   const can = isOn && live && l.effect !== TEST;
   $('#savemood').disabled = !can || mine.length >= MAX_MOODS;
   all('[data-u]').forEach(b => { b.disabled = !can; });
-  $('#mhint').textContent = !isOn ? 'Allume d’abord les LED comme tu veux les retrouver.' : mine.length >= MAX_MOODS ? `${MAX_MOODS} ambiances au maximum : supprimes-en une.` : 'Touche un nom pour le changer. « Mettre à jour » remplace l’ambiance par les réglages actuels.';
+  $('#mhint').textContent = !isOn ? tr('Allume d’abord les LED comme tu veux les retrouver.') : mine.length >= MAX_MOODS ? tr('{0} ambiances au maximum : supprimes-en une.', MAX_MOODS) : tr('Touche un nom pour le changer. « Mettre à jour » remplace l’ambiance par les réglages actuels.');
   const t = num('Sleep timer') || 0;
-  $('#slp').textContent = t ? `Encore ${t} min` : '';
+  $('#slp').textContent = t ? tr('Encore {0} min', t) : '';
   press('#sleep button', b => +b.dataset.s === t);
   press('#hdrm button', b => b.dataset.r === hdrMode());
   $('#hdrnow').textContent = {ON: 'HDR', OFF: 'SDR'}[S['binary_sensor/HDR picture']?.state] || '–';
-  $('#hdrh').textContent = (hdrMode() === 'Auto' ? 'Le boîtier devine d’après l’image et attend quelques secondes avant de changer. S’il se trompe, choisis HDR ou SDR.' : 'Ce choix reste, même après un redémarrage.') + ' Baisse le blanc de référence si les LED sont trop sombres en HDR.';
+  $('#hdrh').textContent = (hdrMode() === 'Auto' ? tr('Le boîtier devine d’après l’image et attend quelques secondes avant de changer. S’il se trompe, choisis HDR ou SDR.') : tr('Ce choix reste, même après un redémarrage.')) + ' ' + tr('Baisse le blanc de référence si les LED sont trop sombres en HDR.');
   if (!drag.has('hw')) $('#hw').value = num(HW) || 203;
   if (!drag.has('hs')) $('#hs').value = num(HS) || 1.1;
-  $('#hso').textContent = Math.round($('#hs').value * 100) + ' %';
+  $('#hso').textContent = pc($('#hs').value * 100);
   if (!drag.has('hc')) $('#hc').value = num(HC) || 1.2;
-  $('#hco').textContent = Math.round($('#hc').value * 100) + ' %';
+  $('#hco').textContent = pc($('#hc').value * 100);
   $('#hwo').textContent = $('#hw').value + ' nits';
   const a = num('Auto off delay'), lv = num('Standby level') || 0, act = !a ? 'no' : lv ? 'dim' : 'off';
   press('#idle button', b => b.dataset.q === act);
   $('#autorow').style.display = act === 'no' ? 'none' : '';
   $('#dim').style.display = act === 'dim' ? 'grid' : 'none';
-  $('#idleh').textContent = {no: 'Les LED restent allumées sur la dernière couleur fixe.', off: 'Les LED s’éteignent, puis se rallument quand l’image revient.',
-    dim: 'Une lumière douce reste allumée, puis le suivi reprend quand l’image revient.'}[act] + ' Marche pendant le suivi de l’écran. Un écran tout noir compte comme éteint.';
+  $('#idleh').textContent = {no: tr('Les LED restent allumées sur la dernière couleur fixe.'), off: tr('Les LED s’éteignent, puis se rallument quand l’image revient.'),
+    dim: tr('Une lumière douce reste allumée, puis le suivi reprend quand l’image revient.')}[act] + ' ' + tr('Marche pendant le suivi de l’écran. Un écran tout noir compte comme éteint.');
   if (!drag.has('dl')) $('#dl').value = lv || 8;
   if (!drag.has('dh')) $('#dh').value = num('Standby hue');
-  $('#dlo').textContent = $('#dl').value + ' %';
+  $('#dlo').textContent = pc($('#dl').value);
   $('#dhk').style.background = hue();
   if (a && document.activeElement !== $('#auto')) {
     if (![...$('#auto').options].some(q => +q.value === a)) $('#auto').add(new Option(a + ' min', a));
@@ -517,38 +773,38 @@ function extra(z, off, isOn, m, l) {
     p && p.k === k ? p.b = i + 1 : parts.push({k, a: i + 1, b: i + 1});
   }
   const up = right() ? 'R' : 'L';
-  const txt = {'-': 'Avant le coin du bas, éteints', X: 'Surplus, rangé derrière, éteint', T: right() ? 'En haut, de droite à gauche' : 'En haut, de gauche à droite',
-    L: `Côté gauche, ${up === 'L' ? 'de bas en haut' : 'de haut en bas'}`, R: `Côté droit, ${up === 'R' ? 'de bas en haut' : 'de haut en bas'}`};
+  const txt = {'-': tr('Avant le coin du bas, éteints'), X: tr('Surplus, rangé derrière, éteint'), T: right() ? tr('En haut, de droite à gauche') : tr('En haut, de gauche à droite'),
+    L: tr(up === 'L' ? 'Côté {0}, de bas en haut' : 'Côté {0}, de haut en bas', tr('gauche')), R: tr(up === 'R' ? 'Côté {0}, de bas en haut' : 'Côté {0}, de haut en bas', tr('droit'))};
   const kc = {L: '#2f6bff', T: '#34c759', R: '#ff3b30'}, step = dim('len') / ZONES;
-  setHTML('#map', parts.map(p => `<tr><th><span class=key style="background:${kc[p.k] || '#3a3e47'}"></span>${p.a === p.b ? p.a : p.a + ' à ' + p.b}</th><td>${txt[p.k]}</td><td>${cm((p.b - p.a + 1) * step)}</td></tr>`).join('') +
-    '<caption class=mut style="caption-side:bottom;text-align:left;padding-top:8px">Gauche et droite : TV vue de face. Le bloc 1 est celui du câble.</caption>');
+  setHTML('#map', parts.map(p => `<tr><th><span class=key style="background:${kc[p.k] || '#3a3e47'}"></span>${p.a === p.b ? p.a : tr('{0} à {1}', p.a, p.b)}</th><td>${txt[p.k]}</td><td>${cm((p.b - p.a + 1) * step)}</td></tr>`).join('') +
+    `<caption class=mut style="caption-side:bottom;text-align:left;padding-top:8px">${tr('Gauche et droite : TV vue de face. Le bloc 1 est celui du câble.')}</caption>`);
   const w = dim('width'), h = dim('height'), st = dim('start'), c1 = h - st, c2 = c1 + w, end = c2 + h, rest = dim('len') - end;
   $('#short').hidden = rest >= -step / 2;
-  $('#short').textContent = `Ruban trop court : il manque environ ${cm(-rest)}. Le bas du côté ${right() ? 'gauche' : 'droit'} restera sans lumière.`;
-  const first = right() ? 'droit' : 'gauche', second = right() ? 'gauche' : 'droit';
+  $('#short').textContent = tr('Ruban trop court : il manque environ {0}. Le bas du côté {1} restera sans lumière.', cm(-rest), tr(right() ? 'gauche' : 'droit'));
+  const first = tr(right() ? 'droit' : 'gauche'), second = tr(right() ? 'gauche' : 'droit');
   setHTML('#steps', [
-    ['Prépare la TV', 'Éteins et débranche la TV et le boîtier. Laisse refroidir, puis essuie le dos avec un chiffon sec.'],
-    ['Mesure le trajet', 'Le ruban passe à 2 ou 3 cm du bord, pour qu’on voie la lumière mais pas les LED. Mesure ce trajet : largeur en haut et hauteur d’un côté. Mets ces deux valeurs dans « Taille du ruban ».'],
-    ['Fais deux marques sur le ruban', `Mesure depuis la première LED, côté câble, et mets un bout de scotch à <b class=n>${cm(c1)}</b> puis à <b class=n>${cm(c2)}</b>. Ce sont les deux coins du haut. Le trajet finit à ${cm(end)}.`],
-    ['Place-le sans coller', `Commence en bas du côté ${first} (TV vue de face)${st > 0 ? `, ${cm(st)} au-dessus du coin` : st < 0 ? `, ${cm(-st)} sous le coin` : ''}. Monte, passe en haut, redescends du côté ${second}. Rien en bas. Tiens-le avec un peu de scotch, la première marque dans le premier coin et la deuxième dans l’autre.`],
-    ['Tourne doucement dans les coins', 'Fais un petit arrondi, sans plier net ni tirer. Ne fais plus de grosse boucle : elle décalerait tous les blocs suivants.'],
-    ['Range le surplus', rest > 0 ? `Il reste environ ${cm(rest)}. Pose-le à plat au milieu du dos, en grand arrondi, loin des grilles d’aération de la TV et des consoles.` : 'Avec cette taille, il n’y a pas de surplus : le ruban est même trop court ou juste. Vérifie tes mesures.'],
-    ['Aligne avec les repères', 'Rebranche et appuie sur « Montrer les repères » dans Placement. Mets le vert au centre du haut de la TV, les blancs dans les deux coins, le bleu en bas à gauche et le rouge en bas à droite.'],
-    ['Lance le test', 'Appuie sur « Lancer le test ». De face, tu dois voir bleu à gauche, vert en haut, rouge à droite, et du blanc dans les deux coins du haut.'],
-    ['Corrige', 'Bleu et rouge inversés : change le côté du câble. Blanc avant ou après le coin : fais glisser le ruban, ou change « Départ » de quelques centimètres. Un bloc gêne : touche-le sur le dessin pour l’éteindre.'],
-    ['Colle', 'Quand le test est bon, retire le scotch par petits bouts et colle au fur et à mesure, sans étirer. Appuie bien quelques secondes à chaque endroit.'],
-    ['Règle la lumière', 'Laisse si possible 10 à 20 cm entre la TV et le mur. Un mur blanc et mat rend le mieux. Corrige le blanc dans « Réglages », puis choisis l’ambiance Jeu ou Film. Couleurs fausses en HDR : choisis le « Mode HDR » dans Réglages.'],
+    [tr('Prépare la TV'), tr('Éteins et débranche la TV et le boîtier. Laisse refroidir, puis essuie le dos avec un chiffon sec.')],
+    [tr('Mesure le trajet'), tr('Le ruban passe à 2 ou 3 cm du bord, pour qu’on voie la lumière mais pas les LED. Mesure ce trajet : largeur en haut et hauteur d’un côté. Mets ces deux valeurs dans « Taille du ruban ».')],
+    [tr('Fais deux marques sur le ruban'), tr('Mesure depuis la première LED, côté câble, et mets un bout de scotch à <b class=n>{0}</b> puis à <b class=n>{1}</b>. Ce sont les deux coins du haut. Le trajet finit à {2}.', cm(c1), cm(c2), cm(end))],
+    [tr('Place-le sans coller'), tr('Commence en bas du côté {0} (TV vue de face){1}. Monte, passe en haut, redescends du côté {2}. Rien en bas. Tiens-le avec un peu de scotch, la première marque dans le premier coin et la deuxième dans l’autre.', first, st > 0 ? tr(', {0} au-dessus du coin', cm(st)) : st < 0 ? tr(', {0} sous le coin', cm(-st)) : '', second)],
+    [tr('Tourne doucement dans les coins'), tr('Fais un petit arrondi, sans plier net ni tirer. Ne fais plus de grosse boucle : elle décalerait tous les blocs suivants.')],
+    [tr('Range le surplus'), rest > 0 ? tr('Il reste environ {0}. Pose-le à plat au milieu du dos, en grand arrondi, loin des grilles d’aération de la TV et des consoles.', cm(rest)) : tr('Avec cette taille, il n’y a pas de surplus : le ruban est même trop court ou juste. Vérifie tes mesures.')],
+    [tr('Aligne avec les repères'), tr('Rebranche et appuie sur « Montrer les repères » dans Placement. Mets le vert au centre du haut de la TV, les blancs dans les deux coins, le bleu en bas à gauche et le rouge en bas à droite.')],
+    [tr('Lance le test'), tr('Appuie sur « Lancer le test ». De face, tu dois voir bleu à gauche, vert en haut, rouge à droite, et du blanc dans les deux coins du haut.')],
+    [tr('Corrige'), tr('Bleu et rouge inversés : change le côté du câble. Blanc avant ou après le coin : fais glisser le ruban, ou change « Départ » de quelques centimètres. Un bloc gêne : touche-le sur le dessin pour l’éteindre.')],
+    [tr('Colle'), tr('Quand le test est bon, retire le scotch par petits bouts et colle au fur et à mesure, sans étirer. Appuie bien quelques secondes à chaque endroit.')],
+    [tr('Règle la lumière'), tr('Laisse si possible 10 à 20 cm entre la TV et le mur. Un mur blanc et mat rend le mieux. Corrige le blanc dans « Réglages », puis choisis l’ambiance Jeu ou Film. Couleurs fausses en HDR : choisis le « Mode HDR » dans Réglages.')],
   ].map(([a, b]) => `<li><b>${a}</b><span class=mut>${b.replaceAll(' class=n', ' style="color:var(--tx)"')}</span></li>`).join('').replaceAll(/<b style="color:var\(--tx\)">(.*?)<\/b>/g, '<strong style="color:var(--tx)">$1</strong>'));
   const run = isOn && l.effect === TEST, marks = run && num('Test block') === MARKS, testing = run && !marks, one = marks ? 0 : num('Test block') || 0;
   $('#marks').classList.toggle('on', marks);
-  $('#marks').textContent = marks ? 'Éteindre les repères' : 'Montrer les repères';
+  $('#marks').textContent = marks ? tr('Éteindre les repères') : tr('Montrer les repères');
   if (testing && one) block = one;
   $('#test').classList.toggle('on', testing);
-  $('#test').textContent = testing ? 'Arrêter le test' : 'Lancer le test';
+  $('#test').textContent = testing ? tr('Arrêter le test') : tr('Lancer le test');
   const mid = middle().map(i => i + 1);
-  $('#testhint').textContent = marks ? `Vert : le milieu du haut (${mid.length > 1 ? `entre les blocs ${mid[0]} et ${mid[1]}` : 'bloc ' + mid[0]}), à mettre au centre de la TV. Blanc : les deux coins du haut. Bleu : le bas à gauche. Rouge : le bas à droite${FRONT()}. Depuis le début du ruban : ${[c1, c1 + w / 2, c2].map(v => String(Math.round(v * 2) / 2).replace('.', ',')).join(', ')} cm pour le premier coin, le milieu et le deuxième coin.` : testing && one ? 'Seul ce bloc est allumé, en blanc.' : `Bleu à gauche, vert en haut, rouge à droite, blanc dans les coins du haut${FRONT()}.`;
+  $('#testhint').textContent = marks ? tr('Vert : le milieu du haut ({0}), à mettre au centre de la TV. Blanc : les deux coins du haut. Bleu : le bas à gauche. Rouge : le bas à droite{1}. Depuis le début du ruban : {2} cm pour le premier coin, le milieu et le deuxième coin.', mid.length > 1 ? tr('entre les blocs {0} et {1}', ...mid) : tr('bloc {0}', mid[0]), FRONT(), [c1, c1 + w / 2, c2].map(v => dec(Math.round(v * 2) / 2)).join(lang === 'fr' ? ', ' : ' / ')) : testing && one ? tr('Seul ce bloc est allumé, en blanc.') : tr('Bleu à gauche, vert en haut, rouge à droite, blanc dans les coins du haut{0}.', FRONT());
   $('#blk').textContent = testing && one ? one : '–';
-  $('#where').textContent = testing && one ? (one > z.length ? 'Surplus : reste éteint, rangé derrière la TV.' : place(z[one - 1])) : 'Appuie sur + pour suivre les blocs un par un et voir où chacun doit aller.';
+  $('#where').textContent = testing && one ? (one > z.length ? tr('Surplus : reste éteint, rangé derrière la TV.') : place(z[one - 1])) : tr('Appuie sur + pour suivre les blocs un par un et voir où chacun doit aller.');
 }
 function tv(z, off, isOn, m, l) {
   const w = dim('width'), h = dim('height'), k = Math.min(230 / w, 130 / h), W = w * k, H = h * k, X = (320 - W) / 2, Y = 42 + (130 - H) / 2;
@@ -577,7 +833,7 @@ function tv(z, off, isOn, m, l) {
     for (let d = a + gap; d < b - gap; d += 2) pts.push(d);
     const d = 'M' + [...pts, b - gap].map(q => at(q).map(n => n.toFixed(1)).join(' ')).join('L');
     lines.push(`<path d="${d}" stroke="${col(i)}"${o ? ' stroke-dasharray="1 7"' : ''}/>`);
-    hits.push(`<path data-i="${i}" role="button" aria-label="Bloc ${i + 1}, ${o ? 'éteint' : 'allumé'}" d="${d}" stroke="#fff" stroke-opacity="0" stroke-width="34"/>`);
+    hits.push(`<path data-i="${i}" role="button" aria-label="${tr(o ? 'Bloc {0}, éteint' : 'Bloc {0}, allumé', i + 1)}" d="${d}" stroke="#fff" stroke-opacity="0" stroke-width="34"/>`);
     const m = (a + b) / 2, [mx, my] = at(m), top = m > H && m < H + W;
     if (view === 'place') nums.push(`<text x="${top ? mx : mx + (mx < 160 ? -14 : 14)}" y="${top ? Y - 10 : my + 4}" fill="#fff" font-size="11" text-anchor="middle">${i + 1}</text>`);
   });
@@ -589,8 +845,8 @@ function tv(z, off, isOn, m, l) {
 <g stroke-width="5" stroke-linecap="round" opacity="${isOn ? 1 : .7}">${lines.join('')}</g>
 <rect x="${X + 11}" y="${Y + 11}" width="${Math.max(0, W - 22)}" height="${Math.max(0, H - 11)}" rx="7" fill="#050506" stroke="#3a3a3f"/>
 <rect x="${X + 14}" y="${Y + 14}" width="${Math.max(0, W - 28)}" height="${Math.max(0, H - 17)}" rx="4.5" fill="url(#pic)" opacity="${pic ? .55 : 0}"/>
-<text x="160" y="${Y + H / 2 + 6}" fill="#fff" fill-opacity=".75" font-size="12" text-anchor="middle">${view === 'place' ? (back ? 'Dos de la TV' : 'Écran') : ''}</text>
-<text x="${flip ? X + W : X}" y="${Y + H + 19}" fill="#fff" fill-opacity=".7" font-size="11" text-anchor="middle">${view === 'place' ? 'câble' : ''}</text>${nums.join('')}${hits.join('')}`;
+<text x="160" y="${Y + H / 2 + 6}" fill="#fff" fill-opacity=".75" font-size="12" text-anchor="middle">${view === 'place' ? (back ? tr('Dos de la TV') : tr('Écran')) : ''}</text>
+<text x="${flip ? X + W : X}" y="${Y + H + 19}" fill="#fff" fill-opacity=".7" font-size="11" text-anchor="middle">${view === 'place' ? tr('câble') : ''}</text>${nums.join('')}${hits.join('')}`;
   if (html !== drawn) morph($('#tv'), drawn = html);
 }
 // Garde les memes elements quand la forme ne change pas : les couleurs peuvent fondre.
@@ -649,7 +905,7 @@ document.addEventListener('touchstart', () => {}, {passive: true}); // active :a
 
 function fill(p) {
   $('#bar').style.setProperty('--p', p);
-  all('.bv').forEach(e => { e.textContent = Math.round(p) + ' %'; });
+  all('.bv').forEach(e => { e.textContent = pc(p); });
 }
 // Barre de luminosite : suit le doigt depuis l'endroit touche, resiste aux extremites.
 {
@@ -849,6 +1105,7 @@ $('#white').onclick = e => {
   // La couleur la plus forte reste a 100 % : sinon les LED baissent un peu a chaque appui.
   'RGB'.split('').forEach((c, i) => setNum(WB + c, Math.max(.5, Math.round(v[i] / top * 100) / 100)));
 };
+$('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch {} location.reload(); };
 $('#wreset').onclick = () => TUNE.forEach(([n, , v]) => { if (n.startsWith(WB)) setNum(n, v); });
 
 function apply(o) {
@@ -881,7 +1138,7 @@ $('#savemood').onclick = () => {
 $('#mlist').onclick = e => {
   const {x, u} = e.target.dataset, l = store.get();
   if (x) { note('ambiances', () => store.set(l)); store.set(l.filter((_, k) => k !== +x)); }
-  if (u) { l[u] = snapshot(l[u].name); store.set(l); e.target.textContent = 'C’est fait'; setTimeout(() => { e.target.textContent = 'Mettre à jour'; }, 1500); }
+  if (u) { l[u] = snapshot(l[u].name); store.set(l); e.target.textContent = tr('C’est fait'); setTimeout(() => { e.target.textContent = tr('Mettre à jour'); }, 1500); }
   if (x || u) draw();
 };
 $('#mlist').onchange = e => {
@@ -921,17 +1178,17 @@ $('#siricopy').onclick = () => {
   t.select();
   t.setSelectionRange(0, 999);
   const ok = document.execCommand('copy');
-  $('#sirimsg').textContent = ok ? 'Adresse copiée.' : t.value;
+  $('#sirimsg').textContent = ok ? tr('Adresse copiée.') : t.value;
   t.remove();
 };
 $('#exp').onclick = () => {
   const d = {led_tv: 2, cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
-  if (!SAVED().every(n => okNum(n, d.n[n]))) { $('#bk').textContent = 'Le boîtier n’a pas encore tout envoyé. Réessaie dans quelques secondes.'; return; }
+  if (!SAVED().every(n => okNum(n, d.n[n]))) { $('#bk').textContent = tr('Le boîtier n’a pas encore tout envoyé. Réessaie dans quelques secondes.'); return; }
   d.sum = backupSum(d);
   const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'})), download: 'led-tv-reglages.json'});
   a.click();
   setTimeout(URL.revokeObjectURL, 5000, a.href);
-  $('#bk').textContent = 'Fichier enregistré dans tes téléchargements.';
+  $('#bk').textContent = tr('Fichier enregistré dans tes téléchargements.');
 };
 $('#imp').onclick = () => $('#file').click();
 $('#file').onchange = async e => {
@@ -940,14 +1197,14 @@ $('#file').onchange = async e => {
   const d = f.size > 100000 ? readBackup('') : readBackup(await f.text().catch(() => ''));
   e.target.value = '';
   if (typeof d === 'string') { say(d); return; }
-  say('Restauration…');
+  say(tr('Restauration…'));
   lostCmd = false;
   for (const n of SAVED()) setNum(n, d.n[n]);
   cable(d.cable_right);
   setHdr(d.hdr);
   while (sending) await new Promise(r => setTimeout(r, 100));
-  if (lostCmd) say('Coupure pendant la restauration. Recommence avec le même fichier.');
-  else { store.set(d.moods); say('Réglages restaurés.'); }
+  if (lostCmd) say(tr('Coupure pendant la restauration. Recommence avec le même fichier.'));
+  else { store.set(d.moods); say(tr('Réglages restaurés.')); }
   draw();
 };
 
@@ -960,9 +1217,9 @@ function connect() {
   seen = Date.now();
   retry = setTimeout(connect, 8000);
   // Une courte coupure ne doit pas griser l'appli.
-  lost ||= setTimeout(() => { live = false; draw(); }, 5000);
-  es.onopen = () => { clearTimeout(retry); clearTimeout(lost); lost = 0; seen = Date.now(); live = true; draw(); };
-  es.onerror = () => { clearTimeout(retry); lost ||= setTimeout(() => { live = false; draw(); }, 5000); retry = setTimeout(connect, 1000); };
+  lost ||= setTimeout(() => { live = false; tried = true; draw(); }, 5000);
+  es.onopen = () => { clearTimeout(retry); clearTimeout(lost); lost = 0; seen = Date.now(); live = tried = true; draw(); };
+  es.onerror = () => { clearTimeout(retry); lost ||= setTimeout(() => { live = false; tried = true; draw(); }, 5000); retry = setTimeout(connect, 1000); };
   es.addEventListener('ping', onPing);
   es.addEventListener('state', onState);
 }
@@ -987,7 +1244,7 @@ function onPing(e) {
     if (d.uptime < (Date.now() - BORN) / 1000 - 5) { location.reload(); return; }
     $('#msg').hidden = !demo;
     if (demo && !$('#msg button')) {
-      $('#msg').innerHTML = '<span>Démo, sans vraies LED</span><button>Couper l’image</button>';
+      $('#msg').innerHTML = `<span>${tr('Démo, sans vraies LED')}</span><button>${tr('Couper l’image')}</button>`;
       $('#msg button').onclick = () => send('/demo/signal');
     }
   } catch {}

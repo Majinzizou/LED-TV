@@ -5,7 +5,8 @@ const part = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i 
 const code = part('const L = ', 'const TINTS') + part('const TUNE', 'const MOODS = [') + part('const WB', 'const SIRI') + part('const SAVED', 'const store') +
   part('const num = n', 'const setNum') + part('const right = ', 'function on(') + part('const inch =', 'let drawn') + part('function middle()', 'const testCol') + `
 return {S, DIMS, zones, dim, inch, middle, SAVED, readBackup, backupSum, cleanMood, freeName, cut, okNum, RANGE, TUNE};`;
-const A = new Function('const MARKS = 29, KC = {L: 1, T: 2, R: 3};' + code.replace('const MARKS', 'const MARKS_'))();
+const dico = src.slice(src.indexOf('const WORDS = `') + 15, src.indexOf('`;\nconst DICT')).trim().split('\n').map(l => l.split('|'));
+const A = new Function('const tr = (s, ...a) => s.replace(/\\{(\\d)\\}/g, (_, i) => a[i]);' + 'const MARKS = 29, KC = {L: 1, T: 2, R: 3};' + code.replace('const MARKS', 'const MARKS_'))();
 let n = 0, bad = 0;
 const ok = (t, c) => { n++; if (!c) { bad++; if (bad < 20) console.log('RATE', t); } };
 const size = (w, h, st = 0, len = 260, r = false) => { [['width', w], ['height', h], ['start', st], ['len', len]].forEach(([k, v]) => { A.S['number/' + A.DIMS[k][0]] = {value: v}; }); A.S['switch/Layout cable right'] = {state: r ? 'ON' : 'OFF'}; };
@@ -43,5 +44,11 @@ ok('nom vide', A.freeName('  ', []) === 'Perso 1' && A.freeName('', ['Perso 1'])
 ok('nom en double', A.freeName('Jeu', ['Jeu', 'Jeu 2']) === 'Jeu 3');
 ok('nom long et emoji', [...A.cut('🎮'.repeat(50))].length === 20 && !/[\ud800-\udbff]$/.test(A.cut('🎮'.repeat(50))) && [...A.freeName('🎮'.repeat(30), ['🎮'.repeat(20)])].length <= 20);
 ok('pas de Wi-Fi dans la sauvegarde', !/wi-?fi|ssid|pass/i.test(JSON.stringify(good())));
+// Langues : quatre textes par ligne, memes valeurs dedans, et chaque texte de l'appli est traduit.
+const marks = x => (x.match(/\{\d\}|<[^>]*>/g) || []).sort().join();
+for (const l of dico) ok('traduction ' + l[0].slice(0, 30), l.length === 4 && l.every(x => x && marks(x) === marks(l[0])));
+const keys = new Set(dico.map(l => l[0]));
+ok('cles uniques', keys.size === dico.length);
+for (const [, k] of src.matchAll(/\btr\('([^']+)'/g)) ok('texte sans traduction : ' + k.slice(0, 40), keys.has(k));
 console.log(n + ' controles, ' + bad + ' rates');
 process.exit(bad ? 1 : 0);

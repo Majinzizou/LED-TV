@@ -1,8 +1,10 @@
 # LED TV
 
+Français · [English](README.en.md) · [Español](README.es.md) · [Deutsch](README.de.md)
+
 [![Tests](https://github.com/Majinzizou/LED-TV/actions/workflows/ci.yml/badge.svg)](https://github.com/Majinzizou/LED-TV/actions/workflows/ci.yml)
 
-Une appli web simple, en français, pour le boîtier **HDMI Sync Box Action / LSC (3225765, puce BK7238)**.
+Une appli web simple, en français, anglais, espagnol et allemand, pour le boîtier **HDMI Sync Box Action / LSC (3225765, puce BK7238)**.
 Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dans le boîtier : pas de compte, pas de cloud.
 
 ![L'appli : contrôle, placement et réglages](docs/appli.png)
@@ -15,6 +17,7 @@ Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dan
 - **Coupures HDMI** : les LED gardent la dernière image au lieu de clignoter
 - **Veille** quand la console s'éteint, puis reprise toute seule
 - **Diagnostic** : Wi-Fi, signal, coupures, alerte si l'image ne va pas avec le mode HDR choisi
+- **4 langues** : celle du téléphone est choisie toute seule, et se change dans Réglages
 - **Annuler**, sauvegarde et restauration des réglages, commandes pour Siri (Raccourcis)
 
 ## Essayer sans boîtier
