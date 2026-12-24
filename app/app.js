@@ -115,7 +115,7 @@ Nom de l’ambiance|Mood name|Nombre del ambiente|Name der Stimmung
 Enregistrer|Save|Guardar|Speichern
 Affiche une image toute blanche sur la console, mets « Suivi écran », puis regarde le mur sans passer par la caméra du téléphone. Appuie jusqu’à ce que ce soit blanc.|Show an all-white picture on the console, choose “Follow screen”, then look at the wall, not through the phone camera. Tap until it looks white.|Muestra una imagen blanca en la consola, elige «Seguir pantalla» y mira la pared, no a través de la cámara. Toca hasta que se vea blanco.|Zeige auf der Konsole ein ganz weißes Bild, wähle „Bild folgen“ und schau auf die Wand, nicht durch die Handykamera. Tippe, bis es weiß ist.
 Remettre à zéro|Reset|Restablecer|Zurücksetzen
-Ces réglages agissent sur le suivi de l’écran.|These settings apply when following the screen.|Estos ajustes afectan al seguimiento de la pantalla.|Diese Einstellungen gelten, wenn die LEDs dem Bild folgen.
+Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.|These settings affect screen following. Smoothness at 0: the least possible delay. Raise it a little if the light jumps.|Estos ajustes afectan al seguimiento de la pantalla. Suavidad a 0: el menor retraso posible. Súbela un poco si la luz da saltos.|Diese Einstellungen wirken auf die Bildfolge. Sanftheit auf 0: die geringste mögliche Verzögerung. Erhöhe sie etwas, wenn das Licht springt.
 Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.|Thin edge: the LEDs follow details better. Wide edge: colours move less. The size shown is for the left and right sides.|Borde fino: las LED siguen mejor los detalles. Borde ancho: los colores cambian menos. El tamaño indicado es el de los lados izquierdo y derecho.|Schmaler Rand: Die LEDs folgen Details besser. Breiter Rand: Die Farben bewegen sich weniger. Die Größe gilt für die linke und rechte Seite.
 Remettre les réglages de départ|Restore the default settings|Restaurar los ajustes iniciales|Starteinstellungen wiederherstellen
 Pour l’avoir comme une appli : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».|To use it like an app: open this page in Safari, tap Share, then “Add to Home Screen”.|Para usarla como una app: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio».|Als App nutzen: Öffne diese Seite in Safari, tippe auf Teilen, dann auf „Zum Home-Bildschirm“.
@@ -274,7 +274,7 @@ const FX = [['Rainbow', tr('Arc-en-ciel')], ['Rainbow fast', tr('Arc-en-ciel rap
 const TINTS = ['#ffffff', '#ffb46b', '#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#5e5ce6', '#ff2d92'];
 const TUNE = [['Color: saturation', tr('Intensité des couleurs, hors HDR'), 1.5], ['Color: white balance R', tr('Rouge'), 1],
   ['Color: white balance G', tr('Vert'), 1], ['Color: white balance B', tr('Bleu'), .85],
-  ['Ambilight smoothing', tr('Douceur des changements'), 45],
+  ['Ambilight smoothing', tr('Douceur des changements'), 0],
   ['HDMI: sampling depth', tr('Bord de l’image utilisé'), 2]];
 const LIM = {'Color: saturation': [.5, 2.5, .1], 'Color: white balance R': [.5, 1.5, .02],
   'Color: white balance G': [.5, 1.5, .02], 'Color: white balance B': [.5, 1.5, .02], 'Ambilight smoothing': [0, 500, 5], 'HDMI: sampling depth': [1, 6, 1]};
@@ -287,8 +287,8 @@ const TEST = 'Placement test';
 const BL = 'Ambilight brightness', SM = 'Ambilight smoothing', SA = 'Color: saturation', HS = 'HDR saturation';
 // Ambiances : effet, luminosite, et reglages du suivi ou couleur fixe.
 const MOODS = [
-  {name: tr('Jeu'), icon: 'game', dot: '#2f7cf6', fx: 'Ambilight', n: {[BL]: 100, [SM]: 15, [SA]: 1.5, [HS]: 1.2}},
-  {name: tr('Film'), icon: 'film', dot: '#a24bd8', fx: 'Ambilight', n: {[BL]: 60, [SM]: 120, [SA]: 1.3, [HS]: 1}},
+  {name: tr('Jeu'), icon: 'game', dot: '#2f7cf6', fx: 'Ambilight', n: {[BL]: 100, [SM]: 0, [SA]: 1.5, [HS]: 1.2}},
+  {name: tr('Film'), icon: 'film', dot: '#a24bd8', fx: 'Ambilight', n: {[BL]: 60, [SM]: 45, [SA]: 1.3, [HS]: 1}},
   {name: tr('Nuit'), icon: 'moon', dot: '#c75b12', fx: 'None', c: '#ff7a2e', b: 26}];
 const WB = 'Color: white balance ';
 const WHITE = [[tr('Trop violet'), {R: -.04, B: -.04}], [tr('Trop bleu'), {B: -.06}], [tr('Trop jaune'), {B: .06}],
@@ -534,7 +534,7 @@ ${sheet('moods', tr('Mes ambiances'), `<p class=mut>${tr('Garde les réglages ac
 ${sheet('guide', tr('Guide de pose'), '<div class=list><ol id=steps></ol></div>')}
 ${sheet('map', tr('Où va chaque bloc'), '<div class=list><table id=map></table></div>')}
 ${sheet('white', tr('Corriger le blanc'), `<p class=mut>${tr('Affiche une image toute blanche sur la console, mets « Suivi écran », puis regarde le mur sans passer par la caméra du téléphone. Appuie jusqu’à ce que ce soit blanc.')}</p><div class=chips id=white>${WHITE.map(([t], i) => `<button data-w=${i}>${t}</button>`).join('')}</div><p class=mut id=wnow></p><button id=wreset style="background:var(--card)">${tr('Remettre à zéro')}</button>`)}
-${sheet('tune', tr('Couleurs et douceur'), `<p class=mut>${tr('Ces réglages agissent sur le suivi de l’écran.')}</p><div class=list>${TUNE.map(([n, t], i) => `<label class=sl><span class=row>${t}<output id=t${i}></output></span><input type=range data-t=${i} min=${LIM[n][0]} max=${LIM[n][1]} step=${LIM[n][2]}></label>`).join('')}</div><p class=mut>${tr('Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.')}</p><button id=rst style="background:var(--card)">${tr('Remettre les réglages de départ')}</button>`)}
+${sheet('tune', tr('Couleurs et douceur'), `<p class=mut>${tr('Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.')}</p><div class=list>${TUNE.map(([n, t], i) => `<label class=sl><span class=row>${t}<output id=t${i}></output></span><input type=range data-t=${i} min=${LIM[n][0]} max=${LIM[n][1]} step=${LIM[n][2]}></label>`).join('')}</div><p class=mut>${tr('Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.')}</p><button id=rst style="background:var(--card)">${tr('Remettre les réglages de départ')}</button>`)}
 ${sheet('phone', tr('iPhone et Siri'), `<p class=mut>${tr('Pour l’avoir comme une appli : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».')}</p><h2>${tr('Avec Siri')}</h2><p class=mut>${tr('Choisis une action et copie son adresse.')}</p><div class=row><select id=sirisel aria-label="${tr('Action pour Siri')}" style="flex:1">${SIRI.map(([t], i) => `<option value=${i}>${t}</option>`).join('')}</select><button id=siricopy>${tr('Copier')}</button></div><p class=mut id=sirimsg role=status style="overflow-wrap:anywhere"></p><p class=mut>${tr('Dans l’appli Raccourcis : crée un raccourci, ajoute « Obtenir le contenu de l’URL » et colle l’adresse. Déplie l’action, puis mets la méthode sur POST. Donne-lui un nom, par exemple « {0} », puis dis « Dis Siri » et ce nom. Fais un raccourci par action. Ça marche seulement sur le Wi-Fi de la maison.', '<span id=siriname></span>')}</p>`)}
 ${sheet('diag', tr('Diagnostic'), '<div class=list><table id=dg></table></div><p class=mut id=dgh></p>')}
 ${sheet('backup', tr('Sauvegarde'), `<p class=mut>${tr('Garde la taille, les couleurs et tes ambiances dans un fichier.')}</p><div class=chips><button id=exp>${tr('Enregistrer')}</button><button id=imp>${tr('Restaurer')}</button></div><input type=file id=file accept=".json,application/json"><p class=mut id=bk role=status></p>`)}`;
@@ -697,7 +697,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.4';
+const VERSION = '2.5';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <vector>
 #include "../components/hdmi_syncbox/input_activity.h"
+#include "../components/hdmi_syncbox/frame_timing.h"
 #include "../components/hdmi_syncbox/keeper.h"
 #include "../components/hdmi_syncbox/strip_dither.h"
 #include "../components/led_local/rules.h"
@@ -87,6 +88,13 @@ int main() {
     OK("nuit 22h-7h", is_night(1320, 1320, 420) && is_night(0, 1320, 420) && is_night(419, 1320, 420) && !is_night(420, 1320, 420) && !is_night(1319, 1320, 420)); OK("nuit 1h-6h", is_night(60, 60, 360) && !is_night(360, 60, 360)); OK("nuit : jamais", !is_night(-1, 1320, 420) && !is_night(5, 5, 5));
     float v = 1; int s = 0; while (v > .3f && s < 100) v = night_step(v, .3f), s++; OK("nuit : baisse en douceur", v == .3f && s >= 40 && s <= 44); while (v < 1 && s < 200) v = night_step(v, 1), s++; OK("matin : remonte", v == 1); }
   for (float p : {.5f, 1.f, 1.5f, 3.f}) for (int k = 0; k <= 255; k++) { const float g = power_gain(p, k); OK("puissance du suivi", k * g <= 255.01f && (p < 1 || g >= 1) && (p != 1 || g == 1)); }
+  { // Temps pour atteindre 90 % d'un passage du noir au blanc, a 10 images par seconde, apres l'arrivee de l'image.
+    auto delay = [](float smooth, uint32_t fade) { StripTransition t; std::vector<uint16_t> v(84, 0); t.retarget(v, 0, 0, smooth * 1000); v.assign(84, 65280); t.retarget(v, 100000, fade, smooth * 1000);
+      uint32_t now = 100000; while (t.level(0) < 58752 && now < 2000000) t.advance(now += 1250); return (now - 100000) / 1000; };
+    const uint32_t before = delay(120, 100000), middle = delay(45, fade_us(100000, 45)), direct = delay(0, fade_us(100000, 0));
+    fprintf(stderr, "retard ajoute : douceur 120 = %u ms, 45 = %u ms, 0 = %u ms\n", before, middle, direct);
+    OK("retard : douceur 0 immediate", direct == 0); OK("retard : ordre", middle > 50 && before > middle);
+    OK("fondu 45 ms : une image", fade_us(100000, 45) >= 99000 && fade_us(100000, 200) == 100000 && fade_us(0, 45) == 0); OK("centre", centre_rise(100000, 0) == 1 && centre_rise(0, 0) == 1 && std::abs(centre_rise(100000, 45) - .5f) < .001f && centre_rise(100000, 300) == .5f); }
   OK("puissance : 16 blocs blancs inchanges", strip_power_scale(16 * 765) == 256);
   for (uint32_t n = 0; n <= 28 * 765; n += 5) OK("puissance limitee", n * strip_power_scale(n) / 256 * STRIP_CHANNEL_MA / 255 <= STRIP_BUDGET_MA);
 

@@ -9,6 +9,17 @@
 
 namespace esphome::hdmi_syncbox {
 
+// One setting decides every delay added after the capture: 0 shows each picture at once.
+// At 45 ms or more: a full fade from one picture to the next, and a 200 ms rise of the light taken from the centre.
+inline uint32_t fade_us(uint32_t period, float smoothing_ms) {
+  return std::min(period, static_cast<uint32_t>(smoothing_ms * 2222.0f));
+}
+inline float centre_rise(uint32_t period, float smoothing_ms) {
+  const float tau = std::min(200000.0f, smoothing_ms * 4444.0f);
+  const float step = period == 0 ? 100000.0f : period;
+  return step >= tau ? 1.0f : step / tau;
+}
+
 class FrameCadence {
  public:
   void observe(uint32_t now) {

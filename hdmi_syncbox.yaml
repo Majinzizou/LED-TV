@@ -7,7 +7,7 @@ substitutions:
   timezone: Europe/Paris  # A changer si tu habites ailleurs.
 
   # Ambilight processing
-  ambilight_smoothing_ms: "45"  # Initial value of the HA slider (0 disables smoothing).
+  ambilight_smoothing_ms: "0"  # Initial value of the slider. 0 = no added delay.
   ambilight_gamma: "1.3"
 
   # TV 32 pouces : 4 + 8 + 4 = 16 zones de 9,3 cm autour de la TV,

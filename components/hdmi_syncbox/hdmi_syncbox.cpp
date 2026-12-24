@@ -123,7 +123,6 @@ static const uint8_t CROP_GROW_FRAMES = 3;  // Restore visible content quickly.
 static const uint8_t CROP_SHRINK_FRAMES = 90;  // Require persistent bars before cropping.
 static const float HDR_FADE_MS = 1000.0f;
 static const float MIX_KNEE = 16.0f;  // Minimum center brightness for inner fill.
-static const float MIX_TAU_US = 200000.0f;
 static const int MIX_MIN_CELLS = 4;
 static const uint8_t SPI_THREAD_PRIORITY = 1;
 
@@ -458,7 +457,7 @@ void SyncBox::set_interpolation(bool enabled) {
 }
 
 uint32_t SyncBox::interpolation_period() const {
-  const uint32_t period = this->interpolation_ ? this->input_frame_period_() : 0U;
+  const uint32_t period = this->interpolation_ ? fade_us(this->input_frame_period_(), this->smoothing_ms_) : 0U;
   constexpr uint32_t FAST_CUT_PERIOD_US = 8000U;
   if (this->scene_cut_frame_ && period > FAST_CUT_PERIOD_US)
     return period - static_cast<uint32_t>((period - FAST_CUT_PERIOD_US) * this->cut_boost_ + 0.5f);
@@ -1413,7 +1412,7 @@ bool SyncBox::process_frame_() {
   const float mix = this->inner_mix_, dim = this->inner_dim_ * (1.0f - 0.5f * hdr);
   const bool mix_on = (mix > 0.0f || dim > 0.0f) && this->mix_v_.size() >= n && this->mix_d_.size() >= n;
   const auto period = this->hdmi_cadence_.period();
-  const float mix_att = std::min(1.0f, (period == 0 ? 100000U : period) / MIX_TAU_US);
+  const float mix_att = centre_rise(period, this->smoothing_ms_);
   for (size_t s = 0; s < n; s++) {
     uint8_t xa, xb, ya, yb;
     const Segment &zone = this->seq_[s];

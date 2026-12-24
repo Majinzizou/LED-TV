@@ -10,7 +10,7 @@ INDEX = ('<!DOCTYPE html><html><head><meta charset=UTF-8><link rel=icon href=dat
          '<script type=module src=/0.js></script><esp-app></esp-app></body></html>')
 EFFETS = ["None", "Ambilight", "Rainbow", "Rainbow fast", "Color wipe", "Scan", "Twinkle", "Random twinkle",
           "Fireworks", "Flicker", "Breathing", "Wave", "Placement test", "Standby"]
-NUM = {"Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (45, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
+NUM = {"Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (0, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
        "Color: white balance R": (1, .5, 1.5), "Color: white balance G": (1, .5, 1.5),
        "Color: white balance B": (.85, .5, 1.5), "Layout width": (71, 20, 160), "Layout height": (40, 12, 95),
        "Layout start": (0, -30, 60), "Layout strip length": (260, 200, 320), "Layout zones off A": (0, 0, 16383),
