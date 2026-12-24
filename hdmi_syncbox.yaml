@@ -4,6 +4,7 @@
 substitutions:
   name: hdmi-syncbox
   friendly_name: HDMI Sync Box
+  timezone: Europe/Paris  # A changer si tu habites ailleurs.
 
   # Ambilight processing
   ambilight_smoothing_ms: "45"  # Initial value of the HA slider (0 disables smoothing).
@@ -112,6 +113,15 @@ web_server:
     - id: grp_status
       name: "Diagnostics"
       sorting_weight: 80
+
+# La page ne repond qu'aux appareils du reseau de la maison ; garde aussi les ambiances partagees.
+led_local:
+
+# Heure pour la lumiere douce de la nuit.
+time:
+  - platform: sntp
+    id: clock_time
+    timezone: ${timezone}
 
 hdmi_syncbox:
   id: box
@@ -350,6 +360,13 @@ interval:
           else if (action == Keeper::END_TEST)
             id(end_test).execute();
           id(auto_off_done) = keeper.waiting();
+          // Nuit : lumiere plus douce, sans toucher aux reglages. Le test de placement reste en pleine lumiere.
+          const auto now = id(clock_time).now();
+          const int minute = now.is_valid() ? now.hour * 60 + now.minute : -1;
+          const bool dim = id(night_level).state > 0 && in.mode != Keeper::TESTS &&
+                           led_local::is_night(minute, (int) id(night_start).state, (int) id(night_end).state);
+          id(box).set_night(in.mode == Keeper::TESTS ? 1.0f
+                            : led_local::night_step(id(box).get_night(), dim ? id(night_level).state / 100.0f : 1.0f));
           if (keeper.sleep_minutes() != (int) id(sleep_timer).state) {
             id(sleep_publishing) = true;
             id(sleep_timer).publish_state(keeper.sleep_minutes());
@@ -376,6 +393,13 @@ sensor:
     update_interval: 10s
 
 text_sensor:
+  - platform: template
+    name: "Clock"
+    entity_category: diagnostic
+    lambda: |-
+      auto now = id(clock_time).now();
+      return now.is_valid() ? now.strftime("%H:%M") : std::string("--");
+    update_interval: 20s
   - platform: template
     name: "SPI messages"
     entity_category: diagnostic
@@ -618,6 +642,19 @@ number:
     unit_of_measurement: "%"
     on_value:
       - lambda: id(box).set_video_brightness(x / 100.0f);
+  - platform: template
+    id: ambilight_power
+    name: "Ambilight power"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 100
+    min_value: 50
+    max_value: 300
+    step: 10
+    unit_of_measurement: "%"
+    on_value:
+      - lambda: id(box).set_power(x / 100.0f);
   - platform: template
     name: "Ambilight smoothing"
     entity_category: config
@@ -967,6 +1004,40 @@ number:
     max_value: 359
     step: 1
     unit_of_measurement: "°"
+  # 0 = pas de lumiere douce la nuit. Debut et fin en minutes depuis minuit.
+  - platform: template
+    id: night_level
+    name: "Night level"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+  - platform: template
+    id: night_start
+    name: "Night start"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1320
+    min_value: 0
+    max_value: 1439
+    step: 1
+    unit_of_measurement: "min"
+  - platform: template
+    id: night_end
+    name: "Night end"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 420
+    min_value: 0
+    max_value: 1439
+    step: 1
+    unit_of_measurement: "min"
   - platform: template
     id: sleep_timer
     name: "Sleep timer"

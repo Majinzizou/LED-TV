@@ -135,6 +135,17 @@ class SyncBox : public Component {
   void set_cut_detection(uint8_t sensitivity) { this->cut_detection_ = std::min<uint8_t>(sensitivity, 10); }
   void set_cut_boost(float fraction) { this->cut_boost_ = clamp(fraction, 0.0f, 1.0f); }
   void set_saturation(float s) { this->saturation_ = clamp(s, 0.0f, 3.0f); }
+  // Ambilight gain. Zones already at full level stay there, without changing hue.
+  void set_power(float p) { this->power_ = clamp(p, 0.1f, 5.0f); }
+  // Dims every mode at night, on top of the other settings.
+  void set_night(float level) {
+    if (level == this->night_)
+      return;
+    this->night_ = clamp(level, 0.0f, 1.0f);
+    if (this->light_ != nullptr)
+      this->refresh_light_();
+  }
+  float get_night() const { return this->night_; }
   void set_video_brightness(float b) { this->video_brightness_ = clamp(b, 0.0f, 1.0f); }
   // Apply input levels, white balance and gamma before saturation and brightness.
   void set_video_levels(uint8_t black, uint8_t white) {
@@ -265,6 +276,7 @@ class SyncBox : public Component {
 
  protected:
   void build_sequence_();
+  void refresh_light_();
   void layout_changed_();
   bool process_frame_();
   void open_raw_socket_(uint32_t now);
@@ -347,7 +359,7 @@ class SyncBox : public Component {
   bool scene_cut_frame_{false};
   bool first_video_frame_{false};
   float saturation_{1.3f};
-  float video_brightness_{1.0f};
+  float video_brightness_{1.0f}, power_{1.0f}, night_{1.0f};
   std::function<void()> on_follow_;
   uint8_t level_black_{0};
   uint8_t level_white_{255};

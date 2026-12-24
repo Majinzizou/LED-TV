@@ -18,6 +18,10 @@ The LEDs behind the TV follow the colours at the edge of the picture. The app ru
 - **Standby** when the console turns off, then back on by itself
 - **Diagnostics**: Wi-Fi, signal, cuts, and a warning when the picture does not match the chosen HDR mode
 - **4 languages**: the phone's language is picked automatically and can be changed in Settings
+- **Follow power**: boosts the LEDs from 50 to 300% without changing the hues
+- **Night**: dimmer light between two times you choose
+- **Moods shared** between all your devices
+- **Home network only**: the box refuses visitors from the Internet or another network
 - **Undo**, backup and restore, commands for Siri (Shortcuts)
 
 ## Try it without the box
@@ -42,7 +46,9 @@ Then open <http://127.0.0.1:8088>.
 
 The app is then at <http://hdmi-syncbox.local>. On iPhone: Share > Add to Home Screen.
 
-**Security:** the page has no password. Keep the box on your own network and do not expose it to the Internet.
+**Security:** the page has no password. It only answers devices on the same network (Wi-Fi or cable), so anyone connected to that network can control the LEDs.
+
+Night uses Paris time: change `timezone` at the top of `hdmi_syncbox.yaml` if you live elsewhere.
 
 ## Tests
 

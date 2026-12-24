@@ -518,8 +518,11 @@ void SyncBox::publish_video_target_(bool source_changed) {
   const auto &levels = hdmi ? this->hdmi_levels_ : this->udp_levels_;
   this->first_video_frame_ = source_changed;
   this->scene_cut_frame_ = this->scene_cut_.observe(levels, source_changed, this->cut_detection_);
-  for (size_t i = 0; i < levels.size(); ++i)
-    this->aux_levels_[i] = levels[i] * this->video_brightness_;
+  for (size_t i = 0; i + 2 < levels.size(); i += 3) {
+    const float gain = this->video_brightness_ * power_gain(this->power_, std::max({levels[i], levels[i + 1], levels[i + 2]}));
+    for (size_t c = i; c < i + 3; ++c)
+      this->aux_levels_[c] = levels[c] * gain;
+  }
   this->light_->push_video_f(this->aux_levels_.data(), this->total_segments(), source_changed);
   if (this->scene_cut_frame_)
     ESP_LOGI(TAG, "Ambilight cut detected (%s)", hdmi ? "HDMI" : "UDP RAW");
@@ -573,6 +576,11 @@ void SyncBox::build_sequence_() {
   const size_t used = this->seq_.size() * 3;
   if (used < this->hdmi_levels_.size())
     std::fill(this->hdmi_levels_.begin() + used, this->hdmi_levels_.end(), 0.0f);
+}
+
+void SyncBox::refresh_light_() {
+  if (this->light_->is_on())
+    this->light_->refresh();
 }
 
 void SyncBox::layout_changed_() {
@@ -1730,7 +1738,7 @@ void SyncBoxLight::write_precision_(bool force) {
   // Ambilight targets already include the configured brightness.
   const float manual_gain =
       this->parent_->uses_video_brightness() || this->full_brightness_ ? 1.0f : state.get_brightness();
-  const float power_level = state.get_state();
+  const float power_level = state.get_state() * this->parent_->get_night();
   const bool animation = this->parent_->uses_animation();
   const bool dither = this->parent_->uses_output_dithering();
   const bool use_worker = this->parent_->uses_strip_worker();

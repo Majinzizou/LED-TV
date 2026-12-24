@@ -18,6 +18,10 @@ Die LEDs hinter dem TV folgen den Farben am Bildrand. Die App läuft in der Box:
 - **Standby**, wenn die Konsole ausgeht, danach geht es von selbst weiter
 - **Diagnose**: WLAN, Signal, Ausfälle und ein Hinweis, wenn das Bild nicht zum gewählten HDR-Modus passt
 - **4 Sprachen**: Die Sprache des Handys wird automatisch gewählt und lässt sich unter Optionen ändern
+- **Stärke der Bildfolge**: verstärkt die LEDs von 50 bis 300 %, ohne die Farbtöne zu ändern
+- **Nacht**: gedimmtes Licht zwischen zwei gewählten Uhrzeiten
+- **Geteilte Stimmungen** auf allen deinen Geräten
+- **Nur das Heimnetz**: Die Box weist Besucher aus dem Internet oder einem anderen Netz ab
 - **Rückgängig**, Sicherung und Wiederherstellung, Befehle für Siri (Kurzbefehle)
 
 ## Ohne Box ausprobieren
@@ -42,7 +46,9 @@ python3 app/simulateur.py 8088
 
 Die App ist dann unter <http://hdmi-syncbox.local> erreichbar. Auf dem iPhone: Teilen > Zum Home-Bildschirm.
 
-**Sicherheit:** Die Seite hat kein Passwort. Lass die Box in deinem Netzwerk und mache sie nicht aus dem Internet erreichbar.
+**Sicherheit:** Die Seite hat kein Passwort. Sie antwortet nur Geräten im selben Netz (WLAN oder Kabel), also kann jeder in diesem Netz die LEDs steuern.
+
+Die Nacht nutzt die Pariser Zeit: Ändere `timezone` am Anfang von `hdmi_syncbox.yaml`, wenn du woanders wohnst.
 
 ## Tests
 

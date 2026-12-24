@@ -10,7 +10,7 @@ INDEX = ('<!DOCTYPE html><html><head><meta charset=UTF-8><link rel=icon href=dat
          '<script type=module src=/0.js></script><esp-app></esp-app></body></html>')
 EFFETS = ["None", "Ambilight", "Rainbow", "Rainbow fast", "Color wipe", "Scan", "Twinkle", "Random twinkle",
           "Fireworks", "Flicker", "Breathing", "Wave", "Placement test", "Standby"]
-NUM = {"Ambilight brightness": (100, 1, 100), "Ambilight smoothing": (45, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
+NUM = {"Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (45, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
        "Color: white balance R": (1, .5, 1.5), "Color: white balance G": (1, .5, 1.5),
        "Color: white balance B": (.85, .5, 1.5), "Layout width": (71, 20, 160), "Layout height": (40, 12, 95),
        "Layout start": (0, -30, 60), "Layout strip length": (260, 200, 320), "Layout zones off A": (0, 0, 16383),
@@ -25,10 +25,12 @@ etat = {"light/TV Backlight": {"state": "ON", "effect": "Ambilight", "color_mode
         "sensor/WiFi signal": {"state": "-58 dBm", "value": -58}, "sensor/Free memory": {"state": "92 kB", "value": 92},
         "sensor/Picture cuts": {"state": "0", "value": 0},
         "text_sensor/Picture stats": {"state": "peak 240,235,230 vivid 200,40,30 looks SDR, auto SDR"},
+        "text_sensor/Clock": {"state": time.strftime("%H:%M")},
         "sensor/Input FPS": {"state": "10.0 fps", "value": 10},
         "binary_sensor/HDMI signal": {"state": "ON", "value": True},
         **{f"number/{k}": {"value": str(v[0]), "state": str(v[0])} for k, v in NUM.items()}}
 avant = {"state": "ON", "effect": "Ambilight"}  # affichage avant le test de placement
+ambiances = [b""]  # partagees par tous les appareils, comme led_local dans le boitier
 verrou, clients, vu = threading.Lock(), set(), time.time()
 
 
@@ -102,6 +104,8 @@ class H(BaseHTTPRequestHandler):
         if p == "/0.js":
             with open(os.path.join(ICI, "app.js"), "rb") as f:
                 return self.rep(200, f.read(), "text/javascript")
+        if p == "/moods":
+            return self.rep(200, ambiances[0], "application/json")
         if p[1:] in etat:
             return self.rep(200, json.dumps({"id": p[1:], **etat[p[1:]]}).encode(), "application/json")
         if p != "/events":
@@ -131,6 +135,14 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urlsplit(self.path)
+        corps = self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 4000))
+        if u.path == "/moods":
+            if not self.headers.get("X-Led"):
+                return self.rep(403)
+            if len(corps) > 3000 or not corps.startswith(b"["):
+                return self.rep(400)
+            ambiances[0] = corps
+            return self.rep(200)
         ident, _, action = unquote(u.path)[1:].rpartition("/")
         a = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path == "/demo/signal":

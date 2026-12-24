@@ -18,6 +18,10 @@ Las LED detrás de la TV siguen los colores del borde de la imagen. La app está
 - **Reposo** cuando se apaga la consola, y vuelta automática
 - **Diagnóstico**: Wi-Fi, señal, cortes y aviso si la imagen no coincide con el modo HDR elegido
 - **4 idiomas**: se usa el del teléfono y se puede cambiar en Ajustes
+- **Potencia del seguimiento**: refuerza los LED del 50 al 300 % sin cambiar los tonos
+- **Noche**: luz más suave entre dos horas elegidas
+- **Ambientes compartidos** entre todos tus dispositivos
+- **Solo la red de casa**: la caja rechaza las visitas desde Internet u otra red
 - **Deshacer**, copia de seguridad y restauración, órdenes para Siri (Atajos)
 
 ## Probar sin la caja
@@ -42,7 +46,9 @@ Después abre <http://127.0.0.1:8088>.
 
 La app estará en <http://hdmi-syncbox.local>. En iPhone: Compartir > Añadir a pantalla de inicio.
 
-**Seguridad:** la página no tiene contraseña. Mantén la caja en tu red, sin abrirla a Internet.
+**Seguridad:** la página no tiene contraseña. Solo responde a los dispositivos de la misma red (Wi-Fi o cable), así que cualquiera conectado a esa red puede controlar los LED.
+
+La noche usa la hora de París: cambia `timezone` al principio de `hdmi_syncbox.yaml` si vives en otro lugar.
 
 ## Pruebas
 

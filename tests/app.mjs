@@ -2,7 +2,7 @@
 import fs from 'fs';
 const src = fs.readFileSync('../app/app.js', 'utf8');
 const part = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw Error('introuvable : ' + a); return src.slice(i, j); };
-const code = part('const L = ', 'const TINTS') + part('const TUNE', 'const MOODS = [') + part('const WB', 'const SIRI') + part('const SAVED', 'const store') +
+const code = part('const L = ', 'const TINTS') + part('const TUNE', 'const MOODS = [') + part('const WB', 'const SIRI') + part('const PW = ', 'const store') +
   part('const num = n', 'const setNum') + part('const right = ', 'function on(') + part('const inch =', 'let drawn') + part('function middle()', 'const testCol') + `
 return {S, DIMS, zones, dim, inch, middle, SAVED, readBackup, backupSum, cleanMood, freeName, cut, okNum, RANGE, TUNE};`;
 const dico = src.slice(src.indexOf('const WORDS = `') + 15, src.indexOf('`;\nconst DICT')).trim().split('\n').map(l => l.split('|'));
@@ -28,9 +28,10 @@ for (const [po, w, h] of [[32, 71, 40], [43, 95, 54], [55, 122, 68], [65, 144, 8
 for (let p = 15; p < 65; p++) { const d = p * 2.54; size(Math.round(d * 16 / Math.hypot(16, 9)), Math.round(d * 9 / Math.hypot(16, 9))); ok('pouces ' + p, A.inch() === p); }
 
 size(71, 40);
-const good = () => { const d = {led_tv: 2, cable_right: false, hdr: 'HDR', n: Object.fromEntries(A.SAVED().map(k => [k, A.RANGE[k][0]])), moods: [{name: 'Course', fx: 'Ambilight', n: {'Color: saturation': 1.5}}]}; d.sum = A.backupSum(d); return d; };
+const good = () => { const d = {led_tv: 3, cable_right: false, hdr: 'HDR', n: Object.fromEntries(A.SAVED().map(k => [k, A.RANGE[k][0]])), moods: [{name: 'Course', fx: 'Ambilight', n: {'Color: saturation': 1.5}}]}; d.sum = A.backupSum(d); return d; };
 const load = f => { const d = good(); f(d); return A.readBackup(JSON.stringify(d)); }, refused = v => typeof v === 'string';
 ok('sauvegarde bonne', !refused(load(() => {})) && load(() => {}).moods.length === 1);
+{ const d = {led_tv: 2, cable_right: false, hdr: 'SDR', n: Object.fromEntries(A.SAVED(2).map(k => [k, A.RANGE[k][0]])), moods: []}; d.sum = A.backupSum(d); const r = A.readBackup(JSON.stringify(d)); ok('sauvegarde de la version d’avant', !refused(r) && r.led_tv === 2); }
 ok('texte coupe', refused(A.readBackup(JSON.stringify(good()).slice(0, 200))));
 for (const t of ['', 'null', '[]', '5', '{}', '{"led_tv":2}']) ok('contenu ' + t, refused(A.readBackup(t)));
 ok('ancienne version', refused(load(d => { d.led_tv = 1; })));

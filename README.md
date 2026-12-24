@@ -18,6 +18,10 @@ Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dan
 - **Veille** quand la console s'éteint, puis reprise toute seule
 - **Diagnostic** : Wi-Fi, signal, coupures, alerte si l'image ne va pas avec le mode HDR choisi
 - **4 langues** : celle du téléphone est choisie toute seule, et se change dans Réglages
+- **Puissance du suivi** : renforce les LED de 50 à 300 %, sans changer les teintes
+- **Nuit** : lumière plus douce entre deux heures choisies
+- **Ambiances partagées** entre tous tes appareils
+- **Réseau de la maison seulement** : le boîtier refuse les visiteurs venus d'Internet ou d'un autre réseau
 - **Annuler**, sauvegarde et restauration des réglages, commandes pour Siri (Raccourcis)
 
 ## Essayer sans boîtier
@@ -42,7 +46,9 @@ Ouvre ensuite <http://127.0.0.1:8088>.
 
 L'appli est alors sur <http://hdmi-syncbox.local>. Sur iPhone : Partager > Sur l'écran d'accueil.
 
-**Sécurité :** la page n'a pas de mot de passe. Garde le boîtier sur ton réseau, sans l'ouvrir à Internet.
+**Sécurité :** la page n'a pas de mot de passe. Elle ne répond qu'aux appareils du même réseau (Wi-Fi ou câble), donc toute personne connectée à ce réseau peut commander les LED.
+
+La nuit utilise l'heure de Paris : change `timezone` au début de `hdmi_syncbox.yaml` si tu habites ailleurs.
 
 ## Tests
 

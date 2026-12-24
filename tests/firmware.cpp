@@ -7,6 +7,7 @@
 #include "../components/hdmi_syncbox/input_activity.h"
 #include "../components/hdmi_syncbox/keeper.h"
 #include "../components/hdmi_syncbox/strip_dither.h"
+#include "../components/led_local/rules.h"
 using namespace esphome::hdmi_syncbox;
 static int bad = 0, done = 0;
 #define OK(name, cond) do { done++; if (!(cond)) { bad++; printf("RATE %s (ligne %d)\n", name, __LINE__); } } while (0)
@@ -79,6 +80,13 @@ int main() {
     for (int i = 0; i < 60; i++) c.frames(t += 1000, 1); OK("image isolee sans console : pas une coupure", c.count() <= 2);
     CutCounter d; for (int i = 0; i < 60; i++) d.frames(t += 1000, 1); OK("demarrage sans console : zero", d.count() == 0); }
 
+  { using namespace esphome::led_local; auto ip = [](int a, int b, int c, int d) { return uint32_t(a) << 24 | b << 16 | c << 8 | d; }; const auto box = ip(192,168,1,50), mask = ip(255,255,255,0);
+    OK("meme Wi-Fi", same_network(ip(192,168,1,7), box, mask)); OK("Internet refuse", !same_network(ip(8,8,8,8), box, mask) && !same_network(ip(192,168,2,7), box, mask)); OK("adresse inconnue refusee", !same_network(0, box, mask) && !same_network(ip(192,168,1,7), 0, mask) && !same_network(ip(8,8,8,8), box, 0));
+    for (const char *h : {"hdmi-syncbox.local", "192.168.0.50", "192.168.0.50:80", "hdmi-syncbox", "led.lan", "LED.LOCAL:80", "x.fritz.box"}) OK(h, home_name(h));
+    for (const char *h : {"", "exemple.com", "192.168.0.50.exemple.com", "local.exemple.com", ".local", "xlocal.fr"}) OK(h, !home_name(h));
+    OK("nuit 22h-7h", is_night(1320, 1320, 420) && is_night(0, 1320, 420) && is_night(419, 1320, 420) && !is_night(420, 1320, 420) && !is_night(1319, 1320, 420)); OK("nuit 1h-6h", is_night(60, 60, 360) && !is_night(360, 60, 360)); OK("nuit : jamais", !is_night(-1, 1320, 420) && !is_night(5, 5, 5));
+    float v = 1; int s = 0; while (v > .3f && s < 100) v = night_step(v, .3f), s++; OK("nuit : baisse en douceur", v == .3f && s >= 40 && s <= 44); while (v < 1 && s < 200) v = night_step(v, 1), s++; OK("matin : remonte", v == 1); }
+  for (float p : {.5f, 1.f, 1.5f, 3.f}) for (int k = 0; k <= 255; k++) { const float g = power_gain(p, k); OK("puissance du suivi", k * g <= 255.01f && (p < 1 || g >= 1) && (p != 1 || g == 1)); }
   OK("puissance : 16 blocs blancs inchanges", strip_power_scale(16 * 765) == 256);
   for (uint32_t n = 0; n <= 28 * 765; n += 5) OK("puissance limitee", n * strip_power_scale(n) / 256 * STRIP_CHANNEL_MA / 255 <= STRIP_BUDGET_MA);
 

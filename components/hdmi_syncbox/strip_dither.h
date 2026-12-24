@@ -29,4 +29,7 @@ constexpr uint32_t strip_power_scale(uint32_t load) {
   return load <= limit ? 256U : limit * 256U / load;
 }
 
+// Gain for one zone: the brightest channel never goes past full, so the hue does not change.
+inline float power_gain(float power, float peak) { return power * peak > 255.0f ? (peak < 255.0f ? 255.0f / peak : 1.0f) : power; }
+
 }  // namespace esphome::hdmi_syncbox
