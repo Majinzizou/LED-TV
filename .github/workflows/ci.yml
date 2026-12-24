@@ -1,0 +1,11 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check --input-type=module < app/app.js
+      - run: tests/lancer.sh

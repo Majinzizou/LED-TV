@@ -1,0 +1,100 @@
+#pragma once
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+
+namespace esphome::hdmi_syncbox {
+
+// The factory capture firmware sends 16x16 bare pixels and no HDR state, so the picture itself has to tell.
+// Ordinary video regularly holds near-white or pure colours. HDR10 read as plain RGB almost never does: white sits
+// near 148 and BT.2020 dulls every colour. Entering HDR needs stricter evidence than staying in it, and anything
+// in between, black or nearly uniform keeps the current mode.
+class HdrDetector {
+ public:
+  static constexpr uint32_t SAMPLE_MS = 95, GAP_MS = 700;
+  static constexpr uint32_t ENTER_MS = 10000, LEAVE_MS = 5000;
+  static constexpr uint32_t REENTER_MS = 60000;  // This source has already shown ordinary video.
+  static constexpr int BRIGHT = 90, UNIFORM = 20;
+  static constexpr int ENTER_PEAK = 175, ENTER_PURITY = 5;
+  static constexpr int LEAVE_PEAK = 215, LEAVE_PURITY = 7;
+  enum Verdict : uint8_t { IGNORED, DOUBT, LIKE_SDR, LIKE_HDR };
+
+  bool hdr() const { return this->hdr_; }
+  // Last sample, for diagnostics.
+  uint8_t peak[3]{}, vivid[3]{};
+  Verdict verdict{IGNORED};
+
+  // Returns true when the mode changes.
+  bool observe(const uint8_t *p, size_t cells, uint8_t ir, uint8_t ig, uint8_t ib, uint32_t now) {
+    if (now - this->last_frame_ > GAP_MS) {  // Consoles renegotiate the link when HDR is toggled: collect afresh.
+      this->seen_sdr_ = false;
+      this->enter_ = this->leave_ = 0;
+    }
+    this->last_frame_ = now;
+    const uint32_t elapsed = now - this->last_sample_;
+    if (elapsed < SAMPLE_MS)
+      return false;
+    this->last_sample_ = now;
+    const uint32_t dt = std::min<uint32_t>(elapsed, 250);
+    this->verdict = this->judge_(p, cells, ir, ig, ib);
+    if (this->verdict == LIKE_SDR) {
+      this->enter_ = 0;
+      if (!this->hdr_) {
+        this->seen_sdr_ = true;
+      } else if ((this->leave_ += dt) >= LEAVE_MS) {
+        this->hdr_ = false;
+        this->seen_sdr_ = true;
+        this->leave_ = 0;
+        return true;
+      }
+    } else if (this->verdict == LIKE_HDR) {
+      this->leave_ -= std::min(this->leave_, dt / 4);
+      if (!this->hdr_ && (this->enter_ += dt) >= (this->seen_sdr_ ? REENTER_MS : ENTER_MS)) {
+        this->hdr_ = true;
+        this->enter_ = 0;
+        return true;
+      }
+    }
+    return false;
+  }
+
+ protected:
+  Verdict judge_(const uint8_t *p, size_t cells, uint8_t ir, uint8_t ig, uint8_t ib) {
+    size_t bright = 0, near_sdr = 0, sure_sdr = 0;
+    int top = -1, best = -1, low[3] = {255, 255, 255}, high[3] = {0, 0, 0};
+    for (size_t i = 0; i < cells; i++, p += 3) {
+      const int c[3] = {p[ir], p[ig], p[ib]};
+      for (int k = 0; k < 3; k++) {
+        low[k] = std::min(low[k], c[k]);
+        high[k] = std::max(high[k], c[k]);
+      }
+      const int hi = std::max(c[0], std::max(c[1], c[2])), lo = std::min(c[0], std::min(c[1], c[2]));
+      const int mid = c[0] + c[1] + c[2] - hi - lo;
+      if (hi > top) {
+        top = hi;
+        std::copy(c, c + 3, this->peak);
+      }
+      if (hi < BRIGHT)
+        continue;
+      bright++;
+      if (hi - lo > best) {
+        best = hi - lo;
+        std::copy(c, c + 3, this->vivid);
+      }
+      // A wide-gamut HDR red also loses its blue entirely, but keeps about half as much green.
+      const bool wide_red = hi == c[0] && mid * 20 >= hi * 8 && mid * 20 <= hi * 13;
+      near_sdr += hi > ENTER_PEAK || (lo * ENTER_PURITY < hi && !wide_red);
+      sure_sdr += hi >= LEAVE_PEAK || (lo * LEAVE_PURITY < hi && !wide_red);
+    }
+    const int spread = std::max(high[0] - low[0], std::max(high[1] - low[1], high[2] - low[2]));
+    if (bright * 8 < cells || spread < UNIFORM)
+      return IGNORED;
+    return sure_sdr >= 2 ? LIKE_SDR : near_sdr == 0 ? LIKE_HDR : DOUBT;
+  }
+  uint32_t last_frame_{0}, last_sample_{0};
+  uint32_t enter_{0}, leave_{0};
+  bool hdr_{false}, seen_sdr_{false};
+};
+
+}  // namespace esphome::hdmi_syncbox

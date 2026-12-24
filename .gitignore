@@ -1,0 +1,11 @@
+# Mots de passe : ne jamais les publier
+secrets.yaml
+.env
+# Fichiers fabriqués
+.esphome/
+.cache-esphome/
+tests/build/
+__pycache__/
+*.log
+*.bin
+*.uf2

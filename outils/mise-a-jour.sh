@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Compile puis met le boitier a jour par le Wi-Fi.
+projet="$(cd "$(dirname "$0")/.." && pwd)"; cd "$projet" || exit 1
+ip="$(getent hosts hdmi-syncbox.local | awk '{print $1; exit}')"
+[ -n "$ip" ] || { echo "❌ Boîtier introuvable sur le Wi-Fi."; exit 1; }
+p() { podman run --rm --security-opt label=disable -v "$projet":/config -v "$projet/.cache-esphome":/cache ghcr.io/esphome/esphome:latest "$@"; }
+p compile hdmi_syncbox.yaml > outils/compilation.log 2>&1 || { echo "❌ Compilation ratée, voir outils/compilation.log"; exit 1; }
+[ "${1:-}" = --verifier ] && { echo "✅ Compilé, rien envoyé."; exit 0; }
+p upload hdmi_syncbox.yaml --device "$ip" > outils/envoi.log 2>&1 || { tail -5 outils/envoi.log; echo "❌ Envoi raté : le boîtier garde l’ancienne version."; exit 1; }
+echo "✅ Boîtier mis à jour."

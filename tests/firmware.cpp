@@ -1,0 +1,95 @@
+// Tests sur PC du code du boitier : veille, minuterie, coupures HDMI, puissance, blocs.
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdint>
+#include <vector>
+#include "../components/hdmi_syncbox/input_activity.h"
+#include "../components/hdmi_syncbox/keeper.h"
+#include "../components/hdmi_syncbox/strip_dither.h"
+using namespace esphome::hdmi_syncbox;
+static int bad = 0, done = 0;
+#define OK(name, cond) do { done++; if (!(cond)) { bad++; printf("RATE %s (ligne %d)\n", name, __LINE__); } } while (0)
+
+enum Side : uint8_t { SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM };
+struct Segment { uint8_t side; float t0, t1; };
+struct SyncBox {
+  float strip_cm_ = 260, width_cm_ = 71, height_cm_ = 40, start_cm_ = 0;
+  uint8_t strip_zones_ = 28;
+  bool clockwise_ = true;
+  uint32_t lit_zones_ = 0, zones_off_ = 0;
+  std::vector<Segment> seq_;
+  std::vector<float> hdmi_levels_ = std::vector<float>(84, 50.0f);
+  void build_sequence_();
+};
+#include "build/sequence.inc"
+
+using K = Keeper;
+struct Box {  // Ce que fait le YAML avec les actions.
+  Keeper k;
+  K::Input in{true, K::FOLLOWS, 1, true, true, 5, false};
+  K::Action last = K::NOTHING;
+  void tick(int n = 1) {
+    while (n--) {
+      const auto a = k.tick(in);
+      if (a != K::NOTHING) last = a;
+      if (a == K::TURN_OFF) in.on = false;
+      if (a == K::STANDBY) in.mode = K::STANDS_BY;
+      if (a == K::FOLLOW) { in.on = true; in.mode = K::FOLLOWS; in.effect = 1; }
+      if (a == K::END_TEST) { in.effect = k.before_effect(1); in.mode = in.effect == 1 ? K::FOLLOWS : K::OTHER; in.on = k.before_on(); }
+    }
+  }
+  void test() { k.touch_test(); in.on = true; in.mode = K::TESTS; in.effect = 12; }
+};
+
+int main() {
+  { Box b; b.tick(); b.k.set_sleep(30); b.tick(1799); OK("minuterie : encore allume", b.in.on && b.k.sleep_minutes() == 1); b.tick(); OK("minuterie : eteint", !b.in.on);
+    b.tick(60); OK("minuterie : ne se rallume pas avec l'image", !b.in.on && !b.k.waiting()); }
+  { Box b; b.tick(); b.k.set_sleep(30); b.tick(10); b.k.set_sleep(30); b.tick(1795); OK("minuterie relancee", b.in.on); b.k.set_sleep(0); b.tick(100); OK("minuterie annulee", b.in.on && b.k.sleep_minutes() == 0); }
+  { Box b; b.tick(); b.k.set_sleep(1); b.in.mode = K::OTHER; b.in.effect = 0; b.tick(60); OK("minuterie en couleur fixe", !b.in.on); }
+  { Box b; b.in.on = false; b.k.set_sleep(30); b.tick(); OK("minuterie sans lumiere", b.k.sleep_minutes() == 0); }
+  { Box b; b.tick(); b.in.signal = b.in.picture = false; b.tick(299); OK("veille : attend 5 min", b.in.on); b.tick(); OK("veille : eteint", !b.in.on && b.k.waiting());
+    b.in.signal = b.in.picture = true; b.tick(); OK("veille : reprend avec l'image", b.in.on && b.in.mode == K::FOLLOWS); }
+  { Box b; b.tick(); b.in.picture = false; b.tick(599); OK("image noire : 10 min avec signal", b.in.on); b.tick(); OK("image noire : eteint apres 10 min", !b.in.on); }
+  { Box b; b.k.set_waiting(true); b.in.on = false; b.in.picture = false; b.tick(5); OK("coupure de courant : attend", !b.in.on); b.in.picture = true; b.tick(); OK("coupure de courant : se rallume avec la console", b.in.on); }
+  { Box b; b.tick(); b.in.on = false; b.tick(100); OK("eteint a la main : reste eteint", !b.in.on); }
+  { Box b; b.in.standby = true; b.tick(); b.in.signal = b.in.picture = false; b.tick(300); OK("veilleuse", b.in.on && b.in.mode == K::STANDS_BY); b.in.picture = true; b.tick(); OK("veilleuse : reprend", b.in.mode == K::FOLLOWS); }
+  { Box b; b.in.off_minutes = 0; b.in.signal = b.in.picture = false; b.tick(20000); OK("jamais", b.in.on); }
+  { Box b; b.in.mode = K::OTHER; b.in.effect = 0; b.in.signal = b.in.picture = false; b.tick(20000); OK("couleur fixe : pas d'extinction", b.in.on); }
+  { Box b; b.in.mode = K::OTHER; b.in.effect = 5; b.tick(); b.test(); b.tick(899); OK("test : dure", b.in.mode == K::TESTS); b.tick(); OK("test : revient a l'effet d'avant", b.in.on && b.in.effect == 5); }
+  { Box b; b.tick(); b.test(); b.tick(800); b.k.touch_test(); b.tick(800); OK("test : l'appli ouverte le prolonge", b.in.mode == K::TESTS); }
+  { Box b; b.in.on = false; b.tick(); b.k.touch_test(); b.tick(); b.in.on = true; b.in.mode = K::TESTS; b.in.effect = 12; b.tick(3); OK("test lance eteint : tient", b.in.mode == K::TESTS); b.tick(900); OK("test lance eteint : se reteint", !b.in.on); }
+  { Box b; b.tick(); b.test(); b.tick(5); b.in.on = false; b.tick(5); b.in.on = true; b.tick(); OK("test coupe puis rallume : pas repris", b.in.mode != K::TESTS); }
+  { Box b; b.k.touch_test(); b.in.mode = K::TESTS; b.in.effect = 12; b.tick(); OK("demarrage en plein test", b.in.mode == K::FOLLOWS); }
+
+  { HdmiActivity h; bool lost = false; uint32_t t = 1000;
+    for (int i = 0; i < 20; i++, t += 100) h.update(t, true, true, 15000);
+    for (int i = 0; i < 400; i++, t += 10) lost |= !h.update(t, false, true, 15000);
+    OK("coupure de 4 s : signal garde", !lost); for (int i = 0; i < 1200; i++, t += 10) lost |= !h.update(t, false, true, 15000); OK("console eteinte : signal perdu", lost); }
+  { BlackHold b; uint32_t t = 1000; int shown = 0; for (int i = 0; i < 10; i++, t += 100) b.skip(t, false);
+    for (int i = 0; i < 3; i++, t += 100) shown += !b.skip(t, true); t += 3300; for (int i = 0; i < 15; i++, t += 100) shown += !b.skip(t, true);
+    OK("noir autour d'une coupure ignore", shown == 0); OK("l'image revient tout de suite", !b.skip(t, false)); t += 100;
+    int wait = 0; while (b.skip(t, true)) { t += 100; wait += 100; } OK("vrai noir affiche apres 0,5 s", wait == 500); }
+
+  { CutCounter c; uint32_t t = 1000; for (int i = 0; i < 50; i++, t += 100) c.frames(t, 1); OK("aucune coupure", c.count() == 0);
+    t += 3000; c.frames(t, 1); t += 100; c.frames(t, 1); OK("coupure comptee une fois", c.count() == 1);
+    t += 60000; c.frames(t, 1); OK("console eteinte : pas une coupure", c.count() == 1); t += 1000; c.frames(t, 9); OK("boitier occupe : pas une coupure", c.count() == 1); }
+
+  OK("puissance : 16 blocs blancs inchanges", strip_power_scale(16 * 765) == 256);
+  for (uint32_t n = 0; n <= 28 * 765; n += 5) OK("puissance limitee", n * strip_power_scale(n) / 256 * STRIP_CHANNEL_MA / 255 <= STRIP_BUDGET_MA);
+
+  { SyncBox s; s.width_cm_ = 144; s.height_cm_ = 81; s.build_sequence_(); std::fill(s.hdmi_levels_.begin(), s.hdmi_levels_.end(), 90.0f); s.width_cm_ = 71; s.height_cm_ = 40; s.build_sequence_();
+    OK("blocs retires : oublies", s.seq_.size() == 16 && std::all_of(s.hdmi_levels_.begin() + 48, s.hdmi_levels_.end(), [](float v) { return v == 0; }));
+    s.zones_off_ = 5; s.build_sequence_(); OK("blocs eteints a la main", !(s.lit_zones_ & 5) && (s.lit_zones_ & 2)); }
+  fprintf(stderr, "%d controles, %d rates\n", done, bad);
+  // Blocs de toutes les tailles, compares a l'appli par app.mjs.
+  FILE *f = fopen("build/blocs.txt", "w");
+  for (int w = 20; w <= 160; w += 7) for (int h = 12; h <= 95; h += 6) for (int st = -30; st <= 60; st += 15) for (int len : {200, 260, 320}) for (int r = 0; r < 2; r++) {
+    SyncBox s; s.width_cm_ = w; s.height_cm_ = h; s.start_cm_ = st; s.strip_cm_ = len; s.clockwise_ = !r; s.build_sequence_();
+    fprintf(f, "%d %d %d %d %d", w, h, st, len, r);
+    for (auto &q : s.seq_) fprintf(f, " %c %.4f %.4f", q.t1 > q.t0 ? "LTR"[q.side] : '-', q.t0, q.t1);
+    fputc('\n', f);
+  }
+  fclose(f);
+  return bad != 0;
+}
