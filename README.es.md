@@ -18,6 +18,7 @@ Las LED detrás de la TV siguen los colores del borde de la imagen. La app está
 - **Reposo** cuando se apaga la consola, y vuelta automática
 - **Diagnóstico**: Wi-Fi, señal, cortes y aviso si la imagen no coincide con el modo HDR elegido
 - **4 idiomas**: se usa el del teléfono y se puede cambiar en Ajustes
+- **Ajustes automáticos**: los mejores ajustes vuelven cada vez que pasas al seguimiento, o «Los míos» para conservar los tuyos
 - **Potencia del seguimiento**: refuerza los LED del 50 al 300 % sin cambiar los tonos
 - **Noche**: luz más suave entre dos horas elegidas
 - **Ambientes compartidos** entre todos tus dispositivos

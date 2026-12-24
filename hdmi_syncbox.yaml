@@ -38,12 +38,28 @@ esphome:
     priority: -100
     then:
       - lambda: |-
-          auto full = []() {
-            if (id(video_brightness).state != 100.0f)
-              id(video_brightness).make_call().set_value(100).perform();
+          // Meilleurs reglages, remis a chaque depart du suivi (appli, bouton, Siri).
+          // Le blanc, le mode HDR et la pose dependent de la piece et de la TV : jamais changes ici.
+          auto best = []() {
+            const auto set = [](number::Number *n, float v) {
+              if (std::abs(n->state - v) > 0.001f)
+                n->make_call().set_value(v).perform();
+            };
+            set(id(video_brightness), 100);
+            if (id(auto_settings).state) {
+              set(id(ambilight_power), 130);
+              set(id(ambilight_smoothing), ${ambilight_smoothing_ms});  // aucun retard ajoute
+              set(id(video_saturation), 1.5);  // hors HDR
+              set(id(hdr_white), 100);
+              set(id(hdr_saturation), 1.2);
+              set(id(hdr_contrast), 1);
+              set(id(video_inner_mix), 10);  // peu de lumiere prise au centre
+              set(id(video_inner_dim), 0);  // un centre sombre ne baisse pas les LED
+              set(id(video_depth), 2);
+            }
           };
-          id(box).set_on_follow(full);
-          full();
+          id(box).set_on_follow(best);
+          best();
 
 bk72xx:
   board: generic-bk7238-tuya
@@ -460,6 +476,7 @@ select:
 
 number:
   - platform: template
+    id: hdr_white
     name: "HDR reference white"
     entity_category: config
     web_server:
@@ -475,6 +492,7 @@ number:
     on_value:
       - lambda: id(box).set_hdr_white(x);
   - platform: template
+    id: hdr_saturation
     name: "HDR saturation"
     entity_category: config
     web_server:
@@ -489,6 +507,7 @@ number:
     on_value:
       - lambda: id(box).set_hdr_saturation(x);
   - platform: template
+    id: hdr_contrast
     name: "HDR contrast"
     entity_category: config
     web_server:
@@ -1070,6 +1089,15 @@ number:
           id(box).keeper.touch_test();
 
 switch:
+  # Coupe : le suivi garde les reglages choisis a la main (sauf la luminosite, toujours a 100 %).
+  - platform: template
+    id: auto_settings
+    name: "Ambilight auto settings"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - lambda: id(box).follow_started();
   - platform: template
     name: "Layout cable right"
     entity_category: config

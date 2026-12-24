@@ -21,6 +21,7 @@ etat = {"light/TV Backlight": {"state": "ON", "effect": "Ambilight", "color_mode
                                "color": {"r": 255, "g": 255, "b": 255}},
         "select/HDR mode": {"state": "Auto", "value": "Auto"},
         "binary_sensor/HDR picture": {"state": "OFF", "value": False},
+        "switch/Ambilight auto settings": {"state": "ON", "value": True},
         "switch/Layout cable right": {"state": "OFF", "value": False},
         "sensor/WiFi signal": {"state": "-58 dBm", "value": -58}, "sensor/Free memory": {"state": "92 kB", "value": 92},
         "sensor/Picture cuts": {"state": "0", "value": 0},
@@ -78,8 +79,13 @@ def horloge():
                 plein()
 
 
-def plein():  # comme le boitier : le suivi repart toujours a 100 %
+def plein():  # comme le boitier : 100 %, et les meilleurs reglages si « Automatiques » est choisi
     change("number/Ambilight brightness", value="100", state="100")
+    if etat["switch/Ambilight auto settings"]["value"]:
+        for n, v in (("Ambilight power", 130), ("Ambilight smoothing", 0), ("Color: saturation", 1.5), ("HDR reference white", 100), ("HDR saturation", 1.2),
+                     ("HDR contrast", 1), ("HDMI: inner fill", 10), ("HDMI: dim on dark center", 0), ("HDMI: sampling depth", 2)):
+            if "number/" + n in etat:
+                change("number/" + n, value=str(v), state=str(v))
 
 
 class H(BaseHTTPRequestHandler):
@@ -174,6 +180,8 @@ class H(BaseHTTPRequestHandler):
                     change("binary_sensor/HDR picture", state="ON" if a["option"] == "HDR" else "OFF", value=a["option"] == "HDR")
             elif ident.startswith("switch/") and action in ("turn_on", "turn_off"):
                 change(ident, state="ON" if action == "turn_on" else "OFF", value=action == "turn_on")
+                if ident == "switch/Ambilight auto settings" and action == "turn_on":
+                    plein()
             elif ident.startswith("light/") and action == "turn_off":
                 change(ident, state="OFF")
             elif ident.startswith("light/") and action == "turn_on":

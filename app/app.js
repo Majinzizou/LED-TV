@@ -177,6 +177,11 @@ Les LED baissent toutes seules pendant ces heures, dans tous les modes.|The LEDs
 Le boîtier n’a pas encore l’heure : il lui faut Internet.|The box does not have the time yet: it needs the Internet.|La caja todavía no tiene la hora: necesita Internet.|Die Box hat noch keine Uhrzeit: Sie braucht Internet.
 Heure du boîtier|Box time|Hora de la caja|Uhrzeit der Box
 Garde les réglages actuels pour les retrouver en un appui, sur tous tes appareils.|Save the current settings to get them back in one tap, on all your devices.|Guarda los ajustes actuales para recuperarlos con un toque, en todos tus dispositivos.|Speichere die aktuellen Einstellungen und rufe sie mit einem Tippen ab, auf allen Geräten.
+Réglages du suivi|Follow settings|Ajustes del seguimiento|Einstellungen der Bildfolge
+Automatiques|Automatic|Automáticos|Automatisch
+Les miens|Mine|Los míos|Meine
+Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.|The best settings come back each time you switch to screen following. A manual change lasts until then.|Los mejores ajustes vuelven cada vez que pasas al seguimiento. Un cambio manual dura hasta entonces.|Bei jedem Wechsel zur Bildfolge kommen die besten Einstellungen zurück. Eigene Änderungen gelten bis dahin.
+Le suivi garde tes réglages. Seule la luminosité revient à 100 %.|Following keeps your settings. Only the brightness goes back to 100%.|El seguimiento conserva tus ajustes. Solo el brillo vuelve al 100 %.|Die Bildfolge behält deine Einstellungen. Nur die Helligkeit geht auf 100 % zurück.
 Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
  (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
 Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
@@ -323,16 +328,16 @@ function freeName(wanted, taken) {
   for (let i = 1; ; i++) { const n = i === 1 && cut(wanted) ? base : cut([...base].slice(0, 17).join('')) + ' ' + i; if (!taken.includes(n)) return n; }
 }
 const checksum = t => { let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
-const backupSum = d => checksum(JSON.stringify([d.cable_right, d.hdr, SAVED(d.led_tv).map(n => d.n[n]), d.moods]));
+const backupSum = d => checksum(JSON.stringify([d.cable_right, d.hdr, SAVED(d.led_tv).map(n => d.n[n]), d.moods, ...(d.led_tv > 3 ? [d.auto] : [])]));
 // Tout est controle avant de toucher au moindre reglage. Rend le message d'erreur, ou les donnees.
 function readBackup(text) {
   let d;
   try { d = JSON.parse(text); } catch { return tr('Ce fichier est abîmé. Rien n’a été changé.'); }
   if (d?.led_tv === 1) return tr('Cette sauvegarde vient d’une ancienne version. Rien n’a été changé : refais une sauvegarde.');
-  if (d?.led_tv !== 2 && d?.led_tv !== 3) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
-  const ok = typeof d.cable_right === 'boolean' && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED(d.led_tv).every(n => okNum(n, d.n[n]));
+  if (![2, 3, 4].includes(d?.led_tv)) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
+  const ok = typeof d.cable_right === 'boolean' && (d.led_tv < 4 || typeof d.auto === 'boolean') && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED(d.led_tv).every(n => okNum(n, d.n[n]));
   if (!ok || d.sum !== backupSum(d)) return tr('Ce fichier est incomplet ou abîmé. Rien n’a été changé.');
-  return {led_tv: d.led_tv, cable_right: d.cable_right, hdr: d.hdr, n: d.n, moods: d.moods.map(cleanMood).filter(Boolean).slice(0, MAX_MOODS)};
+  return {led_tv: d.led_tv, auto: d.auto === true, cable_right: d.cable_right, hdr: d.hdr, n: d.n, moods: d.moods.map(cleanMood).filter(Boolean).slice(0, MAX_MOODS)};
 }
 const store = {get: () => { try { const l = JSON.parse(localStorage.moods || '[]'); return Array.isArray(l) ? l.map(cleanMood).filter(Boolean) : []; } catch { return []; } }, keep: v => { try { localStorage.moods = JSON.stringify(v); } catch {} }, set: v => { store.keep(v); sendMoods(); }};
 
@@ -513,6 +518,7 @@ ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur
 <section><h2>${tr('Blocs')}</h2><p class=mut>${tr('Touche un bloc sur le dessin de la TV pour l’éteindre ou le rallumer.')}</p><p class=mut id=zs></p><button id=allon>${tr('Rallumer tous les blocs')}</button></section>
 </div>
 <div class=view id=v-set hidden>
+<section id=autos><h2>${tr('Réglages du suivi')}</h2>${seg('auto1', [['data-a=1', tr('Automatiques')], ['data-a=0', tr('Les miens')]])}<p class=mut id=autoh></p></section>
 <section><h2>${tr('Image')}</h2><div class=list>${go('white', tr('Corriger le blanc'), tr('Si le blanc paraît violet, bleu ou jaune'))}${go('tune', tr('Couleurs et douceur'))}</div></section>
 <section><h2>${tr('Mode HDR')}</h2>${seg('hdrm', [['data-r=Auto', 'Auto'], ['data-r=HDR', 'HDR'], ['data-r=SDR', 'SDR']])}
 <div class=list><div class=li><span>${tr('Utilisé en ce moment')}</span><output id=hdrnow></output></div><label class=sl><span class=row>${tr('Blanc de référence')}<output id=hwo></output></span><input type=range id=hw min=80 max=400 step=1></label><label class=sl><span class=row>${tr('Intensité des couleurs en HDR')}<output id=hso></output></span><input type=range id=hs min=.5 max=2.5 step=.1></label><label class=sl><span class=row>${tr('Contraste en HDR')}<output id=hco></output></span><input type=range id=hc min=1 max=2 step=.05></label></div>
@@ -611,6 +617,13 @@ const HW = 'HDR reference white', HC = 'HDR contrast', hdrMode = () => S['select
 const mode = () => li().effect === 'Ambilight' ? 'hdmi' : !li().effect || li().effect === 'None' ? 'color' : 'fx';
 const hex = c => '#' + ['r', 'g', 'b'].map(k => (c?.[k] ?? 255).toString(16).padStart(2, '0')).join('');
 const rgb = h => ({r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5), 16)});
+const AUTO = 'switch/Ambilight auto settings', isAuto = () => S[AUTO]?.state === 'ON';
+function setAuto(v) {
+  if (!S[AUTO] || v === isAuto()) return;
+  S[AUTO].state = v ? 'ON' : 'OFF';
+  post(AUTO, v ? 'turn_on' : 'turn_off');
+  draw();
+}
 const right = () => S['switch/Layout cable right']?.state === 'ON';
 const offMask = () => (num('Layout zones off A') || 0) + (num('Layout zones off B') || 0) * 16384;
 // Meme calcul que build_sequence_() dans le boitier : [cote, debut, fin] en cm.
@@ -697,7 +710,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '2.5';
+const VERSION = '2.6';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -775,6 +788,9 @@ function extra(z, off, isOn, m, l) {
   $('#hco').textContent = pc($('#hc').value * 100);
   $('#hwo').textContent = $('#hw').value + ' nits';
   const nl = num(NL) || 0, clock = S['text_sensor/Clock']?.state;
+  $('#autos').hidden = !S[AUTO];
+  press('#auto1 button', b => (b.dataset.a === '1') === isAuto());
+  $('#autoh').textContent = isAuto() ? tr('Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.') : tr('Le suivi garde tes réglages. Seule la luminosité revient à 100 %.');
   press('#night button', b => (b.dataset.n === '1') === nl > 0);
   $('#nightrow').hidden = !nl;
   if (!drag.has('nl')) $('#nl').value = nl || 30;
@@ -1115,6 +1131,7 @@ $('#idle').onclick = e => {
 slider($('#pwi'), 'pwi', v => setNum(PW, +v));
 slider($('#nl'), 'nl', v => setNum(NL, +v));
 let lastNight = 30;
+$('#auto1').onclick = e => { if (e.target.dataset.a) setAuto(e.target.dataset.a === '1'); };
 $('#night').onclick = e => {
   const q = e.target.dataset.n;
   if (!q) return;
@@ -1224,7 +1241,7 @@ $('#siricopy').onclick = () => {
   t.remove();
 };
 $('#exp').onclick = () => {
-  const d = {led_tv: 3, cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
+  const d = {led_tv: 4, auto: isAuto(), cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
   if (!SAVED().every(n => okNum(n, d.n[n]))) { $('#bk').textContent = tr('Le boîtier n’a pas encore tout envoyé. Réessaie dans quelques secondes.'); return; }
   d.sum = backupSum(d);
   const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'})), download: 'led-tv-reglages.json'});
@@ -1241,6 +1258,7 @@ $('#file').onchange = async e => {
   if (typeof d === 'string') { say(d); return; }
   say(tr('Restauration…'));
   lostCmd = false;
+  setAuto(d.auto);  // Avant les nombres : le boitier remet les siens quand on l'active.
   for (const n of SAVED(d.led_tv)) setNum(n, d.n[n]);
   cable(d.cable_right);
   setHdr(d.hdr);
