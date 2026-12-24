@@ -66,22 +66,27 @@ class BlackHold {
   bool seen_{false}, holding_{false}, returning_{false};
 };
 
-// Counts short holes in the picture. A longer one is a console that was switched off.
+// Counts short holes in a steady picture. A longer one is a console that was switched off.
+// Without a source the capture chip still sends a stray frame now and then: not a cut.
 class CutCounter {
  public:
   void frames(uint32_t now, uint32_t arrived) {
     // Several frames at once: the loop was busy, the picture did not stop.
-    if (this->seen_ && arrived == 1 && now - this->last_ > MIN_MS && now - this->last_ < MAX_MS)
-      this->count_++;
+    const uint32_t gap = now - this->last_;
+    if (gap > MIN_MS) {
+      if (this->steady_ >= STEADY_FRAMES && arrived == 1 && gap < MAX_MS)
+        this->count_++;
+      this->steady_ = 0;
+    }
+    if (this->steady_ < STEADY_FRAMES)
+      this->steady_ += arrived;
     this->last_ = now;
-    this->seen_ = true;
   }
   uint32_t count() const { return this->count_; }
 
  private:
-  static constexpr uint32_t MIN_MS = 700, MAX_MS = 15000;
-  uint32_t last_{0}, count_{0};
-  bool seen_{false};
+  static constexpr uint32_t MIN_MS = 700, MAX_MS = 15000, STEADY_FRAMES = 20;
+  uint32_t last_{0}, count_{0}, steady_{0};
 };
 
 // A short burst acquires the signal. Once acquired, isolated corrupt or

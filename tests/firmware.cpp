@@ -73,7 +73,10 @@ int main() {
 
   { CutCounter c; uint32_t t = 1000; for (int i = 0; i < 50; i++, t += 100) c.frames(t, 1); OK("aucune coupure", c.count() == 0);
     t += 3000; c.frames(t, 1); t += 100; c.frames(t, 1); OK("coupure comptee une fois", c.count() == 1);
-    t += 60000; c.frames(t, 1); OK("console eteinte : pas une coupure", c.count() == 1); t += 1000; c.frames(t, 9); OK("boitier occupe : pas une coupure", c.count() == 1); }
+    for (int i = 0; i < 50; i++, t += 100) c.frames(t, 1);
+    t += 60000; c.frames(t, 1); OK("console eteinte : pas une coupure", c.count() == 1); for (int i = 0; i < 50; i++) c.frames(t += 100, 1); t += 1000; c.frames(t, 9); OK("boitier occupe : pas une coupure", c.count() == 1);
+    for (int i = 0; i < 60; i++) c.frames(t += 1000, 1); OK("image isolee sans console : pas une coupure", c.count() <= 2);
+    CutCounter d; for (int i = 0; i < 60; i++) d.frames(t += 1000, 1); OK("demarrage sans console : zero", d.count() == 0); }
 
   OK("puissance : 16 blocs blancs inchanges", strip_power_scale(16 * 765) == 256);
   for (uint32_t n = 0; n <= 28 * 765; n += 5) OK("puissance limitee", n * strip_power_scale(n) / 256 * STRIP_CHANNEL_MA / 255 <= STRIP_BUDGET_MA);
