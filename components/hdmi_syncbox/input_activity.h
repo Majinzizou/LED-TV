@@ -43,8 +43,9 @@ class UdpActivity {
 // Keep the previous colours over that instead of switching the strip off and on.
 class BlackHold {
  public:
-  // True when this frame should be ignored.
-  bool skip(uint32_t now, bool black) {
+  // True when this frame should be ignored. quick: only a single black picture is ignored, so that a dark screen
+  // darkens the strip at once; the strip then also goes dark while the console changes its mode.
+  bool skip(uint32_t now, bool black, bool quick = false) {
     const bool gap = this->seen_ && now - this->last_frame_ > GAP_MS;
     this->last_frame_ = now;
     this->seen_ = true;
@@ -57,11 +58,11 @@ class BlackHold {
       this->returning_ = gap;
       this->holding_ = true;
     }
-    return now - this->since_ < (this->returning_ ? RETURN_MS : CUT_MS);
+    return now - this->since_ < (this->returning_ ? RETURN_MS : quick ? QUICK_MS : CUT_MS);
   }
 
  private:
-  static constexpr uint32_t GAP_MS = 700, CUT_MS = 500, RETURN_MS = 2000;
+  static constexpr uint32_t GAP_MS = 700, CUT_MS = 500, QUICK_MS = 50, RETURN_MS = 2000;
   uint32_t last_frame_{0}, since_{0};
   bool seen_{false}, holding_{false}, returning_{false};
 };

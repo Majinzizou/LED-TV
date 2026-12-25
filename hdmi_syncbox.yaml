@@ -550,6 +550,11 @@ text_sensor:
     lambda: return id(box).spi_probe();
     update_interval: 60s
   - platform: template
+    name: "Follow delay"
+    entity_category: diagnostic
+    lambda: return id(box).follow_delay();
+    update_interval: 30s
+  - platform: template
     name: "Picture stats"
     entity_category: diagnostic
     lambda: |-

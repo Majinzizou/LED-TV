@@ -1,0 +1,121 @@
+// Tests sur PC de la lecture de l'image : du transfert recu de la puce HDMI jusqu'a la couleur de chaque bloc.
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <random>
+#include <vector>
+#include "../components/hdmi_syncbox/frame_timing.h"
+#include "../components/hdmi_syncbox/hdr.h"
+#include "../components/hdmi_syncbox/hdr_detector.h"
+#include "../components/hdmi_syncbox/picture.h"
+#include "../components/hdmi_syncbox/transfer.h"
+using namespace esphome::hdmi_syncbox;
+static int bad = 0, done = 0;
+#define OK(name, cond) do { done++; if (!(cond)) { if (bad++ < 20) printf("RATE %s (ligne %d)\n", name, __LINE__); } } while (0)
+
+// Le strict necessaire pour compiler les vraies fonctions du boitier, extraites par lancer.sh.
+static uint32_t now_ms_ = 1000;
+static uint32_t millis() { return now_ms_; }
+#define ESP_LOGI(...) ((void) 0)
+template<typename T> static T clamp(T v, T a, T b) { return std::min(std::max(v, a), b); }
+struct Color { uint8_t r, g, b; Color(uint8_t r = 0, uint8_t g = 0, uint8_t b = 0) : r(r), g(g), b(b) {} };
+enum Side : uint8_t { SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM };
+struct Segment { uint8_t side; float t0, t1; };
+struct Crop { uint8_t x0, y0, x1, y1; bool operator==(const Crop &) const = default; };
+struct SyncBox {
+  float strip_cm_ = 260, width_cm_ = 71, height_cm_ = 40, start_cm_ = 0;
+  uint8_t strip_zones_ = 28; bool clockwise_ = true; uint32_t lit_zones_ = 0, zones_off_ = 0;
+  std::vector<Segment> seq_; std::vector<float> hdmi_levels_ = std::vector<float>(84, 0.0f);
+  uint8_t grid_w_ = 16, grid_h_ = 16, frame_w_ = 16, frame_h_ = 16; bool grid_sbg2_ = false, frame_sbg2_ = false, grid_detected_ = false;
+  uint8_t pix_order_[3]{0, 1, 2}, side_offset_[4]{0, 0, 0, 0}, depth_ = 2, pending_count_ = 0, level_black_ = 0, level_white_ = 255, lut_[3][256];
+  Crop crop_{0, 0, 15, 15}, pending_crop_{0, 0, 15, 15};
+  std::vector<float> mix_v_ = std::vector<float>(28, 0.0f), mix_d_ = mix_v_; std::vector<Color> seg_colors_ = std::vector<Color>(28);
+  FrameCadence hdmi_cadence_; HdrDetector hdr_detector_; HdrConverter hdr_converter_;
+  bool letterbox_ = true, lut_dirty_ = true, hdr_dirty_ = true, cmix_on_ = false, hdr_on = false;
+  uint32_t hdmi_received_us_ = 0, hdr_blend_ms_ = 0; float lutf_[3][256], wb_[3]{1, 1, 1}, gamma_ch_[3]{1, 1, 1}, video_gamma_ = 1, saturation_ = 1, hdr_saturation_ = 1, video_brightness_ = 1;
+  float hdr_white_ = 203, hdr_contrast_ = 1, hdr_blend_ = 0, inner_mix_ = 0, inner_dim_ = 0, smoothing_ms_ = 0;
+  uint8_t *frame_buf_ = nullptr;
+  bool is_hdr() const { return hdr_on; }
+  void apply_cmix_(float &, float &, float &) const {}
+  void build_sequence_(); void rebuild_lut_(); void apply_color_tuning_(float &, float &, float &, float, float) const;
+  void update_crop_(const uint8_t *, const uint8_t *, const uint8_t *); void cell_range_(const Segment &, uint8_t &, uint8_t &, uint8_t &, uint8_t &) const;
+  bool inner_range_(uint8_t, uint8_t &, uint8_t &, uint8_t &, uint8_t &) const; bool process_frame_();
+};
+#include "build/image.inc"
+
+using Bytes = std::vector<uint8_t>;
+static std::mt19937 rnd(7);
+static int R(int n) { return int(rnd() % n); }
+static constexpr size_t STOCK = 768, CAP = SBG2_TRANSFER;
+
+struct Frame {
+  int w, h; Bytes p;
+  Frame(int w, int h) : w(w), h(h), p(size_t(w) * h * 3) {}
+  void set(int x, int y, int c) { uint8_t *q = &p[(y * w + x) * 3]; q[0] = c >> 16; q[1] = c >> 8; q[2] = c; }
+  template<typename F> Frame &paint(F f) { for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) set(x, y, f(x, y)); return *this; }
+  Bytes packet() const {
+    uint32_t sum = 0; for (auto v : p) sum += v;
+    Bytes m{'S', 'B', 'G', '2', uint8_t(w), uint8_t(h), uint8_t(~w), uint8_t(~h), 0, uint8_t(sum), uint8_t(sum >> 8), 1, 0x5A, 0xA5, 0xC3, 0x3C};
+    m.insert(m.end(), p.begin(), p.end()); for (char c : {'S', 'B', 'X', '1'}) m.push_back(c); return m;
+  }
+};
+// Ce que voit la tache SPI : tampon prepare, puis recouvert par ce qui arrive.
+static int receive(const Bytes &m, uint8_t marker = 0x5A, Transfer *out = nullptr) {
+  static Bytes rx(CAP); arm_transfer(rx.data(), STOCK, CAP, marker); std::copy_n(m.begin(), std::min(m.size(), CAP), rx.begin());
+  const Transfer t = read_transfer(rx.data(), STOCK, CAP, marker, 16, 16); if (out) *out = t;
+  return t.kind == Transfer::PICTURE && !checksum_ok(t, rx.data()) ? Transfer::PARTIAL : t.kind;
+}
+static size_t length(const Bytes &m, uint8_t marker = 0x5A) {
+  Bytes rx(CAP); arm_transfer(rx.data(), STOCK, CAP, marker); std::copy(m.begin(), m.end(), rx.begin()); return transfer_length(rx.data(), STOCK, CAP, marker);
+}
+struct Tv : SyncBox {  // Montre des images a 10 par seconde.
+  Bytes buf;
+  Tv() { build_sequence_(); }
+  void show(const Frame &f, int times = 1) {
+    buf = f.p; frame_buf_ = buf.data(); frame_w_ = f.w; frame_h_ = f.h; frame_sbg2_ = f.w != 16 || f.h != 16;
+    while (times--) { hdmi_received_us_ += 100000; now_ms_ += 100; process_frame_(); }
+  }
+  template<typename F> bool all(F f) const { for (size_t i = 0; i < seq_.size(); i++) if (seq_[i].t1 > seq_[i].t0 && !f(seq_[i], &hdmi_levels_[i * 3])) return false; return true; }
+};
+static bool near(const float *v, int c, float e = 1) { return std::abs(v[0] - (c >> 16 & 255)) <= e && std::abs(v[1] - (c >> 8 & 255)) <= e && std::abs(v[2] - (c & 255)) <= e; }
+
+int main() {
+  { // Image simple de 768 octets.
+    Bytes full(STOCK); for (auto &v : full) v = 1 + R(250);
+    for (uint8_t m : {0x5A, 0xA5}) { OK("image complete", receive(full, m) == Transfer::PICTURE); OK("noir complet", receive(Bytes(STOCK, 0), m) == Transfer::PICTURE); OK("longueur", length(full, m) == STOCK); }
+    for (size_t n = 0; n < STOCK - 2; n++) { Bytes cut(full.begin(), full.begin() + n); OK("image coupee refusee", receive(cut) == Transfer::PARTIAL); OK("longueur coupee", length(cut) == n); }
+    for (size_t extra = 1; extra < 600; extra += 7) { Bytes more = full; more.resize(STOCK + extra, 9); OK("image trop longue refusee", receive(more) == Transfer::PARTIAL); OK("longueur trop longue", length(more) == STOCK + extra); } }
+  for (int w = 1; w <= 48; w++) for (int h = 1; h <= 27; h++) { // Image SBG2 de toutes les tailles.
+    Frame f(w, h); for (auto &v : f.p) v = R(256); Bytes m = f.packet(); Transfer t{};
+    OK("SBG2 : bonne", receive(m, 0x5A, &t) == Transfer::PICTURE && t.w == w && t.h == h && t.bytes() == f.p.size() && std::equal(f.p.begin(), f.p.end(), t.pixels));
+    for (int k = 0; k < 8; k++) { Bytes x = m; const size_t at = k < 4 ? R(16) : R(m.size()); if (at == 8) continue; const uint8_t was = x[at]; x[at] ^= at == 11 ? 1 : 1 + R(255); if (x[at] != was) OK("SBG2 : un octet faux refuse", receive(x) == Transfer::PARTIAL); }
+    { Bytes x(m.begin(), m.begin() + R(m.size())); if (x.size() < 768 || x.size() > 771) OK("SBG2 : coupee refusee", receive(x) == Transfer::PARTIAL); } }
+  { FrameSlot s; OK("rien a lire", !s.take()); s.release(); OK("ecrit", s.begin_write() && !s.take()); s.release(); s.begin_write(); s.end_write();
+    OK("boucle occupee : la nouvelle image remplace l'ancienne", s.begin_write() && s.replaced()); s.end_write(); OK("lue", s.take()); OK("jamais ecrite pendant la lecture", !s.begin_write()); s.release(); OK("lue une seule fois", !s.take()); s.release(); OK("puis libre", s.begin_write() && !s.replaced()); }
+  { Frame f(0, 0); OK("SBG2 : etat seul", receive(f.packet()) == Transfer::STATUS); }
+  for (auto [w, h] : {std::pair{49, 27}, {48, 28}, {255, 255}}) OK("SBG2 : trop grande", receive(Frame(w, h).packet()) == Transfer::PARTIAL);
+  for (int i = 0; i < 20000; i++) { Bytes m(R(CAP + 1)); for (auto &v : m) v = R(256); if (m.size() > 4 && R(2)) std::copy_n("SBG2", 4, m.begin()); receive(m, R(2) ? 0x5A : 0xA5); length(m); done++; }  // N'importe quoi : ne lit jamais hors du tampon.
+
+  for (auto [w, h] : {std::pair{16, 16}, {48, 27}, {32, 18}, {20, 12}}) {
+    for (int c : {0x000000, 0xffffff, 0xff0000, 0x123456, 0x0a84ff}) { Tv tv; tv.show(Frame(w, h).paint([=](int, int) { return c; }), 3); OK("couleur unie partout", tv.all([=](auto &, const float *v) { return near(v, c); })); }
+    { Tv tv; tv.show(Frame(w, h).paint([=](int x, int) { return x < w / 2 ? 0xff0000 : 0x0000ff; }));
+      OK("gauche rouge, droite bleue", tv.all([](auto &z, const float *v) { return z.side == SIDE_LEFT ? near(v, 0xff0000) : z.side == SIDE_RIGHT ? near(v, 0x0000ff) : z.t1 < .45f ? near(v, 0xff0000) : z.t0 > .55f ? near(v, 0x0000ff) : v[1] < 1; })); }
+    { Tv tv; tv.show(Frame(w, h).paint([=](int, int y) { return y < h / 2 ? 0x00ff00 : 0xffffff; }));  // t va du haut vers le bas.
+      OK("haut vert, bas blanc", tv.all([](auto &z, const float *v) { return z.side == SIDE_TOP || z.t1 < .45f ? near(v, 0x00ff00) : z.t0 > .55f ? near(v, 0xffffff) : v[1] > 254; })); }
+    { // Bandes noires d'un film : retirees apres 90 images, rendues en 3, gardees sur un ecran noir.
+      const int bar = std::max(1, h / 8); auto film = Frame(w, h).paint([=](int, int y) { return y < bar || y >= h - bar ? 0 : 0x40a0e0; }); Tv tv;
+      tv.show(film, 60); OK("bandes : attend", tv.crop_.y0 == 0); tv.show(film, 60); OK("bandes : retirees", tv.crop_.y0 == bar && tv.crop_.y1 == h - 1 - bar); OK("bandes : le haut prend l'image", tv.all([](auto &, const float *v) { return near(v, 0x40a0e0); }));
+      const Crop kept = tv.crop_; tv.show(Frame(w, h), 200); OK("noir : cadre garde", tv.crop_ == kept);
+      tv.show(Frame(w, h).paint([](int, int) { return 0x808080; }), 5); OK("plein ecran : cadre rendu vite", tv.crop_ == Crop({0, 0, uint8_t(w - 1), uint8_t(h - 1)})); }
+    { Tv tv; tv.show(Frame(w, h).paint([=](int, int y) { return y < h * 2 / 3 ? 0 : 0xffffff; }), 200); OK("scene sombre : pas une bande", tv.crop_.y0 == 0); } }
+  { Tv tv; tv.show(Frame(48, 27).paint([](int, int) { return 0xffffff; })); tv.show(Frame(16, 16).paint([](int, int) { return 0xff0000; })); OK("changement de taille", tv.crop_ == Crop({0, 0, 15, 15}) && tv.all([](auto &, const float *v) { return near(v, 0xff0000); })); }
+  { Tv tv; tv.pix_order_[0] = 2; tv.pix_order_[2] = 0; tv.show(Frame(16, 16).paint([](int, int) { return 0xff0000; })); OK("ordre des couleurs", tv.all([](auto &, const float *v) { return near(v, 0x0000ff); })); }
+  { Tv tv; tv.inner_mix_ = .5f; tv.show(Frame(48, 27).paint([](int x, int y) { return x < 3 || x > 44 || y < 3 || y > 23 ? 0 : 0xffffff; }), 20); OK("centre clair : eclaire les bords noirs", tv.all([](auto &z, const float *v) { const bool corner = z.t0 < .15f || z.t1 > .85f; return v[0] > (corner ? 0 : 60) && v[0] < 200; })); }
+  for (int i = 0; i < 6000; i++) { // Images et reglages au hasard : toujours une vraie valeur entre 0 et 255.
+    Tv tv; tv.width_cm_ = 20 + R(140); tv.height_cm_ = 12 + R(84); tv.start_cm_ = R(90) - 30; tv.clockwise_ = R(2); tv.build_sequence_();
+    tv.hdr_on = R(2); tv.saturation_ = R(40) / 10.f; tv.hdr_saturation_ = R(30) / 10.f; tv.hdr_contrast_ = 1 + R(10) / 10.f; tv.inner_mix_ = R(101) / 100.f; tv.inner_dim_ = R(101) / 100.f; tv.depth_ = 1 + R(8); tv.smoothing_ms_ = R(300); tv.video_gamma_ = .5f + R(25) / 10.f; for (auto &s : tv.side_offset_) s = R(4);
+    for (int k = 0; k < 3; k++) { Frame f(1 + R(48), 1 + R(27)); const int top = R(4) ? 256 : 1 + R(20); for (auto &v : f.p) v = R(top); tv.show(f, 1 + R(3)); }
+    OK("valeurs possibles", tv.all([](auto &, const float *v) { return v[0] >= 0 && v[0] <= 255 && v[1] >= 0 && v[1] <= 255 && v[2] >= 0 && v[2] <= 255; })); }
+  printf("%d controles d'image, %d rates\n", done, bad);
+  return bad != 0;
+}

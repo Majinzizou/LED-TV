@@ -127,10 +127,6 @@ static const int MIX_MIN_CELLS = 4;
 static const uint8_t SPI_THREAD_PRIORITY = 1;
 
 #ifdef HDMI_SYNCBOX_VIDEO
-static constexpr uint16_t SBG2_HEADER = 16;
-static constexpr uint16_t SBG2_PIXELS = 48 * 27 * 3;
-static constexpr uint16_t SBG2_TRANSFER = SBG2_HEADER + SBG2_PIXELS + 512;
-
 static void hdmi_syncbox_spi_task(void *arg) { static_cast<SyncBox *>(arg)->spi_task_(); }
 #endif
 
@@ -665,6 +661,15 @@ std::string SyncBox::picture_stats() const {
   return buf;
 }
 
+std::string SyncBox::follow_delay() {
+  char buf[64];
+  const uint32_t mean = this->delay_count_ == 0 ? 0 : this->delay_sum_us_ / this->delay_count_;
+  snprintf(buf, sizeof(buf), "%u pictures, mean %.1f ms, max %.1f ms, loop %.1f ms", (unsigned) this->delay_count_,
+           mean / 1000.0f, this->delay_max_us_ / 1000.0f, this->loop_gap_us_ / 1000.0f);
+  this->delay_sum_us_ = this->delay_max_us_ = this->delay_count_ = this->loop_gap_us_ = 0;
+  return buf;
+}
+
 std::string SyncBox::spi_probe() const {
   char buf[160];
   const uint8_t *e = this->probe_edge_, *o = this->probe_other_;
@@ -1025,6 +1030,10 @@ void SyncBox::transmit(const uint8_t *rgb, size_t num_leds, bool light_on) {
 }
 
 void SyncBox::loop() {
+  const uint32_t loop_us = strip_wire_micros();
+  if (this->loop_last_us_ != 0)
+    this->loop_gap_us_ = std::max(this->loop_gap_us_, loop_us - this->loop_last_us_);
+  this->loop_last_us_ = loop_us;
   const uint32_t now = millis();
   const bool received_udp_frame = this->poll_raw_(now);
   bool received_hdmi_frame = false;
@@ -1040,11 +1049,15 @@ void SyncBox::loop() {
   if (spi_activity)
     this->cuts_.frames(now, captures - this->last_hdmi_count_);
   this->last_hdmi_count_ = captures;
-  const bool consumed_hdmi_frame = this->frame_ready_;
+  bool consumed_hdmi_frame;
+  {
+    const InterruptLock lock;
+    consumed_hdmi_frame = this->frame_slot_.take();
+  }
   if (consumed_hdmi_frame && !udp_active) {
     const uint8_t *end = this->frame_buf_ + size_t(this->frame_w_) * this->frame_h_ * 3;
     const bool black = std::none_of(static_cast<const uint8_t *>(this->frame_buf_), end, [](uint8_t v) { return v > 3; });
-    if (!this->black_hold_.skip(now, black)) {
+    if (!this->black_hold_.skip(now, black, this->smoothing_ms_ <= 0.0f)) {
       received_hdmi_frame = this->process_frame_();
       this->hdmi_target_ready_ = received_hdmi_frame;
     }
@@ -1064,7 +1077,7 @@ void SyncBox::loop() {
   if (received_hdmi_frame)
     this->log_stats_();
   if (consumed_hdmi_frame)
-    this->frame_ready_ = false;
+    this->frame_slot_.release();
 #endif
   const bool source_changed = this->update_source_();
   const bool clock_changed = this->update_strip_clock_();
@@ -1079,6 +1092,12 @@ void SyncBox::loop() {
       if (udp)
         this->prepare_udp_frame_();
       this->publish_video_target_(source_changed);
+      if (received_hdmi_frame) {
+        const uint32_t delay = strip_wire_micros() - this->hdmi_received_us_;
+        this->delay_sum_us_ += delay;
+        this->delay_max_us_ = std::max(this->delay_max_us_, delay);
+        this->delay_count_++;
+      }
     } else if (clock_changed) {
       this->light_->refresh();
     } else if (!this->uses_strip_worker() && this->strip_output_period_us_ != 0 &&
@@ -1185,15 +1204,8 @@ void SyncBox::spi_task_() {
   uint8_t *const rx = this->rx_buf_;
   uint8_t marker = 0xA5;
   while (true) {
-    // CS can end a transfer before the DMA buffer fills. Clear old SBX1
-    // trailers and mark both sides of the headerless frame boundary.
-    memset(rx, 0, capacity);
     marker ^= 0xFF;
-    rx[stock_size - 3] = marker;
-    rx[stock_size - 2] = static_cast<uint8_t>(~marker);
-    rx[stock_size - 1] = marker;
-    const size_t guard = std::min<size_t>(4, capacity - stock_size);
-    memset(rx + stock_size, 0xA5, guard);
+    arm_transfer(rx, stock_size, capacity, marker);
     msg.send_buf = nullptr;
     msg.send_len = 0;
     msg.recv_buf = rx;
@@ -1202,19 +1214,7 @@ void SyncBox::spi_task_() {
     const uint32_t received_us = strip_wire_micros();
 
     {
-      // Length of the transfer, from the bytes that changed. Trailing zeros of a short transfer do not show.
-      size_t end = capacity;
-      while (end > stock_size + guard && rx[end - 1] == 0)
-        end--;
-      if (end == stock_size + guard)
-        while (end > stock_size && rx[end - 1] == 0xA5)
-          end--;
-      if (end == stock_size && rx[end - 1] == marker && rx[end - 2] == static_cast<uint8_t>(~marker) &&
-          rx[end - 3] == marker) {
-        end -= 3;
-        while (end > 0 && rx[end - 1] == 0)
-          end--;
-      }
+      const size_t end = transfer_length(rx, stock_size, capacity, marker);
       if (end == stock_size) {
         this->probe_full_++;
         memcpy(this->probe_edge_, rx, 8);
@@ -1232,34 +1232,12 @@ void SyncBox::spi_task_() {
       }
     }
 
-    const bool sbg2 = memcmp(rx, "SBG2", 4) == 0;
-    uint8_t w = this->stock_w_, h = this->stock_h_;
-    const uint8_t *pixels = rx;
-    if (sbg2) {
-      w = rx[4];
-      h = rx[5];
-      if (rx[6] != static_cast<uint8_t>(~w) || rx[7] != static_cast<uint8_t>(~h) ||
-          !(rx[11] & 1) || rx[12] != 0x5A || rx[13] != 0xA5 || rx[14] != 0xC3 || rx[15] != 0x3C ||
-          w > 48 || h > 27) {
-        this->frames_partial_++;
-        continue;
-      }
-      if (w == 0 || h == 0)
-        continue;  // Status-only transfers must not keep the HDMI signal alive.
-      pixels += SBG2_HEADER;
-      if (memcmp(pixels + size_t(w) * h * 3, "SBX1", 4) != 0) {
-        this->frames_partial_++;
-        continue;
-      }
-    } else {
-      const bool short_frame = rx[stock_size - 3] == marker &&
-                               rx[stock_size - 2] == static_cast<uint8_t>(~marker) &&
-                               rx[stock_size - 1] == marker;
-      if (short_frame || size_t(w) * h * 3 > stock_size ||
-          memcmp(rx + stock_size, "\xA5\xA5\xA5\xA5", guard) != 0) {
-        this->frames_partial_++;
-        continue;
-      }
+    const Transfer t = read_transfer(rx, stock_size, capacity, marker, this->stock_w_, this->stock_h_);
+    if (t.kind == Transfer::STATUS)
+      continue;
+    if (t.kind == Transfer::PARTIAL) {
+      this->frames_partial_++;
+      continue;
     }
 
     // During UDP playback only track SPI activity. Do not copy or process the image.
@@ -1267,28 +1245,23 @@ void SyncBox::spi_task_() {
       this->frames_total_++;
       continue;
     }
-    const size_t bytes = size_t(w) * h * 3;
-    if (sbg2) {
-      uint32_t sum = 0;
-      for (size_t i = 0; i < bytes; ++i)
-        sum += pixels[i];
-      if (static_cast<uint16_t>(sum) != (rx[9] | (rx[10] << 8))) {
-        this->frames_partial_++;
-        continue;
-      }
+    if (!checksum_ok(t, rx)) {
+      this->frames_partial_++;
+      continue;
     }
     this->frames_total_++;
-    if (!this->frame_ready_) {
-      memcpy(this->frame_buf_, pixels, bytes);
-      this->frame_w_ = w;
-      this->frame_h_ = h;
-      this->frame_sbg2_ = sbg2;
+    const bool written = this->frame_slot_.begin_write();
+    if (written) {
+      memcpy(this->frame_buf_, t.pixels, t.bytes());
+      this->frame_w_ = t.w;
+      this->frame_h_ = t.h;
+      this->frame_sbg2_ = t.sbg2;
       this->hdmi_received_us_ = received_us;
-      this->frame_ready_ = true;
+      this->frame_slot_.end_write();
       this->enable_loop_soon_any_context();
-    } else {
-      this->frames_dropped_++;
     }
+    if (!written || this->frame_slot_.replaced())
+      this->frames_dropped_++;
   }
 }
 

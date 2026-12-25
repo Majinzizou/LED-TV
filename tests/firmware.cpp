@@ -105,6 +105,12 @@ int main() {
     for (int i = 0; i < 60; i++) v.assign(9, 2), s.apply(v, false); OK("valeur atteinte", std::abs(v[0] - 2) < .01f);
     for (int k = 0; k < 256; k++) for (int j = 0; j < 256; j += 5) { std::vector<float> a(3, k), b{float(j), float(j) / 2, 0}; Steady t; t.apply(a, true); t.apply(b, false); OK("entre les deux", b[0] >= std::min(k, j) - .001f && b[0] <= std::max(k, j) + .001f); }
     v.assign(6, 7); s.apply(v, false); OK("taille changee", v[0] == 7); }
+  { // Fondu lent : suivi sans retard apres 4 images. Bruit au hasard : toujours calme.
+    for (float rate : {.5f, 1.f, 2.f, 4.f}) for (int way : {1, -1}) { Steady s; std::vector<float> v(6, 128); s.apply(v, true); for (int i = 1; i <= 25; i++) { const float t = 128 + way * i * rate; v.assign(6, t); s.apply(v, false); if (i >= 4) OK("fondu lent sans retard", v[0] == t); } }
+    Steady s; std::vector<float> v(3, 100); s.apply(v, true); uint32_t r = 7; double in = 0, out = 0; float a = 100, b = 100;
+    for (int i = 0; i < 20000; i++) { r = r * 1664525u + 1013904223u; const float t = 98 + (r >> 16) % 5; v.assign(3, t); s.apply(v, false); in += std::abs(t - a); out += std::abs(v[0] - b); a = t; b = v[0]; } OK("bruit au hasard calme", out < in * .25); }
+  { BlackHold b; uint32_t t = 1000; b.skip(t, false, true); OK("noir : une image seule ignoree", b.skip(t += 100, true, true) && !b.skip(t += 100, false, true)); b.skip(t += 100, true, true); OK("noir : suivi en 0,1 s", !b.skip(t += 100, true, true));
+    t += 3000; OK("retour d'une coupure : noir encore ignore", b.skip(t, true, true) && b.skip(t += 1000, true, true) && !b.skip(t += 100, false, true)); }
   { // Puissance automatique : lente, bornee, le noir ne change rien.
     AutoPower a; std::vector<float> dark(9, 20), bright(9, 250), black(9, 0); uint32_t t = 0; float g = a.update(dark, t += 100), p = g;
     for (int i = 0; i < 300; i++) { g = a.update(i < 150 ? dark : bright, t += 100); OK("puissance auto lente", std::abs(g - p) < .011f && g >= .899f && g <= 1.251f); p = g; if (i == 149) OK("scene sombre", g > 1.2f); }

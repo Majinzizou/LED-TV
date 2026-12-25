@@ -16,6 +16,7 @@
 #include "hdr_detector.h"
 #include "keeper.h"
 #include "picture.h"
+#include "transfer.h"
 #include "input_activity.h"
 
 #include "esphome/core/color.h"
@@ -98,6 +99,8 @@ class SyncBox : public Component {
     this->hdr_dirty_ = true;
   }
   std::string picture_stats() const;
+  // Time from the end of a capture to the strip, and the longest pause of the main loop, since the last call.
+  std::string follow_delay();
   // What the capture chip really sends: transfer sizes, bytes outside the picture, first and last bytes.
   std::string spi_probe() const;
   // The latest short transfers in full: age in seconds and first 16 bytes.
@@ -439,12 +442,13 @@ class SyncBox : public Component {
   // The SPI task publishes the dimensions and pixels together.
   uint8_t frame_w_{0}, frame_h_{0};
   bool frame_sbg2_{false}, grid_sbg2_{false}, grid_detected_{false};
-  volatile bool frame_ready_{false};
+  FrameSlot frame_slot_;
   volatile bool skip_hdmi_{false};
   uint32_t last_hdmi_count_{0};
   CutCounter cuts_;
   bool hdmi_target_ready_{false};
   uint32_t hdmi_received_us_{0};
+  uint32_t delay_sum_us_{0}, delay_max_us_{0}, delay_count_{0}, loop_last_us_{0}, loop_gap_us_{0};
   volatile uint32_t frames_total_{0};
   volatile uint32_t frames_partial_{0};
   volatile uint32_t frames_dropped_{0};

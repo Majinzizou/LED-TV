@@ -4,6 +4,8 @@ import json, os, queue, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from assembler import assembler
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8088
 INDEX = ('<!DOCTYPE html><html><head><meta charset=UTF-8><link rel=icon href=data:></head><body>'
@@ -31,6 +33,7 @@ etat = {"light/TV Backlight": {"state": "ON", "effect": "Ambilight", "color_mode
         "switch/Layout cable right": {"state": "OFF", "value": False},
         "sensor/WiFi signal": {"state": "-58 dBm", "value": -58}, "sensor/Free memory": {"state": "92 kB", "value": 92},
         "sensor/Picture cuts": {"state": "0", "value": 0},
+        "text_sensor/Follow delay": {"state": "300 pictures, mean 2.6 ms, max 9.1 ms, loop 11.0 ms"},
         "text_sensor/Picture stats": {"state": "peak 240,235,230 vivid 200,40,30 looks SDR, auto SDR"},
         "text_sensor/Clock": {"state": time.strftime("%H:%M")},
         "sensor/Input FPS": {"state": "10.0 fps", "value": 10},
@@ -117,8 +120,7 @@ class H(BaseHTTPRequestHandler):
         if p == "/":
             return self.rep(200, INDEX.encode(), "text/html")
         if p == "/0.js":
-            with open(os.path.join(ICI, "app.js"), "rb") as f:
-                return self.rep(200, f.read(), "text/javascript")
+            return self.rep(200, assembler().encode(), "text/javascript")
         if p == "/moods":
             return self.rep(200, ambiances[0], "application/json")
         if p[1:] in etat:
