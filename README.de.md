@@ -11,7 +11,7 @@ Die LEDs hinter dem TV folgen den Farben am Bildrand. Die App läuft in der Box:
 
 ## Funktionen
 
-- **Dem Bild folgen**, feste Farbe, 11 Effekte, Stimmungen und Timer
+- **Dem Bild folgen**, feste Farbe, 15 Effekte, Stimmungen und Timer
 - **HDR**: Farbumrechnung, einstellbarer Kontrast, Modus Auto, HDR oder SDR. Auto schätzt anhand des Bildes und kann falsch liegen
 - **Größe auf den Zentimeter**, Kabel links oder rechts, Montageanleitung und farbige Markierungen
 - **HDMI-Ausfälle**: Die LEDs behalten das letzte Bild, statt zu flackern
@@ -21,6 +21,8 @@ Die LEDs hinter dem TV folgen den Farben am Bildrand. Die App läuft in der Box:
 - **Automatische Einstellungen**: Bei jedem Wechsel zur Bildfolge kommen die besten Einstellungen zurück, oder „Meine“ für die eigenen
 - **10 fertige Stimmungen**: Spiel, Film, Sport, Nacht, Lesen, Entspannen, Kamin, Ozean, Sterne und Party, dazu 12 eigene
 - **Block für Block malen**: eine Farbe pro Block, mit dem Finger auf der TV-Zeichnung, als Stimmung speicherbar
+- **Bewegte Bilder**: sie drehen sich, atmen oder funkeln im gewünschten Tempo; automatischer Farbverlauf und 8 fertige Bilder
+- **Hinweis auf neue Versionen**: die App liest einmal am Tag eine kleine Datei auf GitHub (abschaltbar), nichts installiert sich von selbst
 - **Ladebalken auf den LEDs** während eines Updates: blau, am Ende grün, rot bei einem Fehler
 - **Profile Spiel und Film**: Das gewählte Profil kommt bei jedem Wechsel zur Bildfolge zurück
 - **Farben einstellen**: Weiß, Grau, Rot, Grün und Blau, durch Vergleich der Wand mit dem Handy

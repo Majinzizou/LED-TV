@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdint>
 #include <vector>
+#include "../components/hdmi_syncbox/animations.h"
 #include "../components/hdmi_syncbox/input_activity.h"
 #include "../components/hdmi_syncbox/frame_timing.h"
 #include "../components/hdmi_syncbox/keeper.h"
@@ -112,6 +113,19 @@ int main() {
   { const char *t = "ff0000" "00Ff7a" "12x456" "0000"; const size_t l = 22;
     OK("peinture : rouge", paint_colour(t, l, 0) == 0xff0000); OK("peinture : majuscules", paint_colour(t, l, 1) == 0x00ff7a);
     OK("peinture : lettre fausse", paint_colour(t, l, 2) == -1); OK("peinture : texte coupe", paint_colour(t, l, 3) == -1); OK("peinture : vide", paint_colour("", 0, 0) == -1); }
+  { using namespace esphome::hdmi_syncbox;
+    const uint32_t p[4] = {0xFF0000, 0x00FF00, 0x0000FF, 0x000000};
+    for (int i = 0; i < 4; i++) {
+      OK("dessin fixe", moving_paint(STILL, 7.3f, p, i, 4) == p[i]); OK("tourne : depart", moving_paint(SPIN, 0, p, i, 4) == p[i]);
+      OK("tourne : un bloc", moving_paint(SPIN, 1, p, i, 4) == p[(i + 3) % 4]); OK("tourne : un tour", moving_paint(SPIN, 4, p, i, 4) == p[i]);
+      OK("respire : plein puis bas", moving_paint(BREATHE, 0, p, i, 4) == p[i] && moving_paint(BREATHE, 4, p, i, 4) == dim_colour(p[i], .15f)); }
+    OK("tourne : entre deux", moving_paint(SPIN, .5f, p, 1, 4) == 0x808000); OK("hors du ruban", moving_paint(SPIN, 1, p, -1, 4) == 0 && moving_paint(STILL, 1, p, 4, 4) == 0 && moving_paint(SPIN, 1, p, 0, 0) == 0);
+    for (int v = 1; v < 9; v++) OK("vitesse", paint_rate(v) < paint_rate(v + 1));
+    for (int n : {1, 16, 28}) for (int i = 0; i < n; i++) { int flashes = 0; bool high = false; uint32_t black = 0, w[28]; std::fill(w, w + 28, 0xFFFFFFu);
+      for (uint32_t ms = 0; ms < 64000; ms += 16) { const uint32_t c = storm(ms, i, n) & 0xFF; if (c > 0x90 && !high) flashes++; high = c > 0x60 && (high || c > 0x90); black += comet(ms, 0xFFFFFF, i, n) == 0;
+        const uint32_t t = moving_paint(TWINKLE, ms / 1000.f, w, i, n) & 0xFF; OK("scintille : jamais eteint", t >= 50); OK("aurore : jamais noire", aurora(ms, i, n) != 0); OK("24 bits", (police(ms, i, n) | aurora(ms, i, n) | storm(ms, i, n)) <= 0xFFFFFF); }
+      OK("orage : au plus 2 eclairs par 3,2 s", flashes <= 41); OK("comete : passe et s'en va", black > 100 && black < 4000); }
+    OK("police : un cote a la fois", police(0, 0, 16) != 0 && police(0, 15, 16) == 0 && police(600, 0, 16) == 0 && police(600, 15, 16) != 0); }
   for (int n : {1, 16, 28}) { float last = 0; for (int p = 0; p <= 100; p++) { float sum = 0; for (int i = 0; i < n; i++) { const float l = bar_level(p / 100.f, i, n); OK("barre : bornes", l >= 0 && l <= 1); sum += l; } OK("barre : avance", sum >= last - .001f); last = sum; } OK("barre : pleine a la fin", std::abs(last - n) < .001f && bar_level(0, 0, n) > 0); }
   OK("puissance : 16 blocs blancs inchanges", strip_power_scale(16 * 765) == 256);
   for (uint32_t n = 0; n <= 28 * 765; n += 5) OK("puissance limitee", n * strip_power_scale(n) / 256 * STRIP_CHANNEL_MA / 255 <= STRIP_BUDGET_MA);

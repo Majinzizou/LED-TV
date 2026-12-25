@@ -4,7 +4,7 @@ const src = fs.readFileSync('../app/app.js', 'utf8');
 const part = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw Error('introuvable : ' + a); return src.slice(i, j); };
 const code = part('const L = ', 'const TINTS') + part('const TUNE', 'const MOODS = [') + part('const WB', 'const SIRI') + part('const NL = ', 'const store') +
   part('const num = n', 'const setNum') + part('const right = ', 'function on(') + part('const inch =', 'let drawn') + part('function middle()', 'const testCol') + `
-return {packPaint, openPaint, S, DIMS, zones, dim, inch, middle, SAVED, readBackup, backupSum, cleanMood, packMood, KEPT, MAX_MOODS, freeName, cut, okNum, RANGE, TUNE};`;
+return {ART, artColour, newer, packPaint, openPaint, S, DIMS, zones, dim, inch, middle, SAVED, readBackup, backupSum, cleanMood, packMood, KEPT, MAX_MOODS, freeName, cut, okNum, RANGE, TUNE};`;
 const dico = src.slice(src.indexOf('const WORDS = `') + 15, src.indexOf('`;\nconst DICT')).trim().split('\n').map(l => l.split('|'));
 const A = new Function('const tr = (s, ...a) => s.replace(/\\{(\\d)\\}/g, (_, i) => a[i]);' + 'const MARKS = 29, KC = {L: 1, T: 2, R: 3};' + code.replace('const MARKS', 'const MARKS_'))();
 let n = 0, bad = 0;
@@ -41,7 +41,11 @@ for (const f of [d => { d.sw = [1, 2, 3]; }, d => { d.sw = [true]; }, d => { del
 { const p = Array.from({length: 28}, (_, i) => (i * 599479).toString(16).padStart(6, '0')).join(''), m = {name: 'Dessin', fx: 'Paint', b: 200, p};
   ok('dessin range puis relu', JSON.stringify(A.cleanMood(JSON.parse(JSON.stringify(A.packMood(m))))) === JSON.stringify(m));
   for (const v of [undefined, null, 5, '', p.slice(6), p + '00', p.replace('0', 'x'), '"><img>', 'AAAA']) ok('dessin refuse ' + v, A.cleanMood({...m, p: v}) === null);
-  const full = Array(A.MAX_MOODS).fill({...m, b: 255, name: '🎮'.repeat(20)}); ok('12 dessins tiennent dans le boitier', Buffer.byteLength(JSON.stringify(full.map(A.packMood))) <= 3000); }
+  const full = Array(A.MAX_MOODS).fill({...m, b: 255, a: 39, name: '🎮'.repeat(20)}); ok('12 dessins tiennent dans le boitier', Buffer.byteLength(JSON.stringify(full.map(A.packMood))) <= 3000); }
+for (const [a, b, r] of [['3.10', '3.9', true], ['4.0', '3.9', true], ['3.1', '3.1', false], ['3.0', '3.1', false], ['', '3.1', false], ['<b>', '3.1', false], ['404: Not Found', '3.1', false], ['3.1.2', '3.0', false]]) ok('version ' + a, A.newer(a, b) === r);
+for (const a of A.ART) for (const n of [1, 2, 16, 28]) for (let p = 0; p < n; p++) ok('dessin pret ' + a.name, /^#[0-9a-f]{6}$/.test(A.artColour(a, p, n)));
+{ const g = {k: 'grad', c: ['#000000', '#ffffff', '#ff0000']}; ok('degrade', A.artColour(g, 0, 3) === '#000000' && A.artColour(g, 1, 3) === '#ffffff' && A.artColour(g, 2, 3) === '#ff0000'); const f = Array.from({length: 16}, (_, p) => A.artColour(A.ART.find(a => a.k === 'bands' && a.c.length === 3), p, 16)); ok('drapeau en trois', new Set(f).size === 3 && f[0] !== f[15]); }
+{ const p = '0a84ff'.repeat(28), m = v => A.cleanMood({name: 'x', fx: 'Paint', p, a: v}).a; ok('mouvement garde', m(25) === 25); for (const v of [0, 5, 10, 20, 40, 2.5, '25', null]) ok('mouvement refuse ' + v, m(v) === undefined); }
 ok('profil garde', load(() => {}).profile === 'Film');
 ok('reglage automatique garde', load(() => {}).auto === true);
 ok('reglage automatique absent', refused(load(d => { delete d.auto; d.sum = A.backupSum(d); })));

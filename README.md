@@ -11,7 +11,7 @@ Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dan
 
 ## Fonctions
 
-- **Suivi de l'écran**, couleur fixe, 11 effets, ambiances et minuterie
+- **Suivi de l'écran**, couleur fixe, 15 effets, ambiances et minuterie
 - **HDR** : conversion des couleurs, contraste réglable, mode Auto, HDR ou SDR. Le mode Auto devine d'après l'image et peut se tromper
 - **Taille au centimètre**, câble à gauche ou à droite, guide de pose et repères de couleur
 - **Coupures HDMI** : les LED gardent la dernière image au lieu de clignoter
@@ -21,6 +21,8 @@ Les LED derrière la TV suivent les couleurs du bord de l'image. L'appli est dan
 - **Réglages automatiques** : les meilleurs réglages reviennent à chaque passage en suivi, ou « Les miens » pour garder les tiens
 - **10 ambiances prêtes** : Jeu, Film, Sport, Nuit, Lecture, Détente, Cheminée, Océan, Étoiles et Fête, plus 12 à toi
 - **Peindre bloc par bloc** : une couleur par bloc, au doigt sur le dessin de la TV, à garder comme ambiance
+- **Dessins animés** : ils tournent, respirent ou scintillent, à la vitesse que tu veux ; dégradé automatique et 8 dessins prêts
+- **Avis de nouvelle version** : l’appli lit une fois par jour un petit fichier sur GitHub (désactivable), rien ne s’installe tout seul
 - **Barre de chargement sur les LED** pendant une mise à jour : bleu, vert à la fin, rouge en cas d’échec
 - **Profils Jeu et Film** : le profil choisi revient à chaque passage en suivi
 - **Régler les couleurs** : blanc, gris, rouge, vert et bleu, en comparant le mur avec le téléphone

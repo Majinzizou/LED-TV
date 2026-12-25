@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "animations.h"
 #include "frame_timing.h"
 #include "hdr.h"
 #include "hdr_detector.h"
@@ -148,6 +149,9 @@ class SyncBox : public Component {
   bool testing_colour() const { return this->test_colour_ != 0 && millis() - this->test_colour_ms_ < 180000U; }
   // Loading bar along the TV while an update arrives. The main loop is busy then, so this writes to the strip itself.
   enum Progress : uint8_t { LOADING, LOADED, FAILED };
+  // Where a zone is along the TV, from the bottom left to the bottom right, among those that light up. -1: dark.
+  int place_of(size_t zone) const;
+  int lit_count() const { return __builtin_popcount(this->lit_zones_); }
   Color progress_color(size_t zone, float done, Progress state) const;
   void show_progress(float done, Progress state = LOADING);
   void end_progress();

@@ -11,7 +11,7 @@ Las LED detrás de la TV siguen los colores del borde de la imagen. La app está
 
 ## Funciones
 
-- **Seguimiento de la pantalla**, color fijo, 11 efectos, ambientes y temporizador
+- **Seguimiento de la pantalla**, color fijo, 15 efectos, ambientes y temporizador
 - **HDR**: conversión de colores, contraste ajustable, modo Auto, HDR o SDR. El modo Auto lo adivina por la imagen y puede equivocarse
 - **Tamaño al centímetro**, cable a la izquierda o a la derecha, guía de montaje y marcas de color
 - **Cortes HDMI**: las LED mantienen la última imagen en lugar de parpadear
@@ -21,6 +21,8 @@ Las LED detrás de la TV siguen los colores del borde de la imagen. La app está
 - **Ajustes automáticos**: los mejores ajustes vuelven cada vez que pasas al seguimiento, o «Los míos» para conservar los tuyos
 - **10 ambientes listos**: Juego, Película, Deporte, Noche, Lectura, Relax, Chimenea, Océano, Estrellas y Fiesta, más 12 tuyos
 - **Pintar bloque a bloque**: un color por bloque, con el dedo sobre el dibujo de la TV, y guárdalo como ambiente
+- **Dibujos animados**: giran, respiran o brillan a la velocidad que quieras; degradado automático y 8 dibujos listos
+- **Aviso de versión nueva**: la app lee un pequeño archivo en GitHub una vez al día (se puede desactivar), nada se instala solo
 - **Barra de carga en los LED** durante una actualización: azul, verde al final, rojo si falla
 - **Perfiles Juego y Película**: el perfil elegido vuelve cada vez que pasas al seguimiento
 - **Ajustar los colores**: blanco, gris, rojo, verde y azul, comparando la pared con el teléfono

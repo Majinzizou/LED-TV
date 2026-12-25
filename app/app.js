@@ -212,6 +212,32 @@ Tout peindre|Paint all|Pintar todo|Alles malen
 Gomme|Eraser|Goma|Radierer
 Peindre le bloc {0}|Paint block {0}|Pintar el bloque {0}|Block {0} bemalen
 Peintes bloc par bloc|Painted block by block|Pintados bloque a bloque|Block für Block bemalt
+Mouvement|Motion|Movimiento|Bewegung
+Fixe|Still|Fijo|Fest
+Tourne|Spin|Gira|Dreht
+Respire|Breathe|Respira|Atmet
+Scintille|Twinkle|Brilla|Funkelt
+Vitesse|Speed|Velocidad|Tempo
+Dégradé|Gradient|Degradado|Farbverlauf
+Couleur {0} du dégradé|Gradient colour {0}|Color {0} del degradado|Farbe {0} des Verlaufs
+Remplir en dégradé|Fill with the gradient|Rellenar con el degradado|Mit Verlauf füllen
+Dessins prêts|Ready-made drawings|Dibujos listos|Fertige Bilder
+France|France|Francia|Frankreich
+Espagne|Spain|España|Spanien
+Italie|Italy|Italia|Italien
+Noël|Christmas|Navidad|Weihnachten
+Halloween|Halloween|Halloween|Halloween
+Coucher de soleil|Sunset|Atardecer|Sonnenuntergang
+Police|Police|Policía|Polizei
+Aurore boréale|Northern lights|Aurora boreal|Polarlicht
+Orage|Storm|Tormenta|Gewitter
+Comète|Comet|Cometa|Komet
+La version {0} est sortie.|Version {0} is out.|Ha salido la versión {0}.|Version {0} ist da.
+Voir|View|Ver|Ansehen
+Nouvelles versions|New versions|Versiones nuevas|Neue Versionen
+Prévenir|Notify me|Avisar|Benachrichtigen
+Ne pas chercher|Don’t check|No buscar|Nicht suchen
+Une fois par jour, ce téléphone demande à GitHub le numéro de la dernière version. Rien n’est installé tout seul.|Once a day, this phone asks GitHub for the latest version number. Nothing is installed by itself.|Una vez al día, este teléfono pregunta a GitHub el número de la última versión. Nada se instala solo.|Einmal am Tag fragt dieses Telefon GitHub nach der neuesten Versionsnummer. Nichts wird von selbst installiert.
 Tout va bien.|All good.|Todo va bien.|Alles in Ordnung.
  (TV vue de face)| (TV seen from the front)| (TV vista de frente)| (TV von vorne gesehen)
 Avant le coin du bas : reste éteint.|Before the bottom corner: stays off.|Antes de la esquina inferior: queda apagado.|Vor der unteren Ecke: bleibt aus.
@@ -300,12 +326,13 @@ Démo, sans vraies LED|Demo, no real LEDs|Demo, sin LED reales|Demo ohne echte L
 const DICT = new Map(lang === 'fr' ? [] : WORDS.trim().split('\n').map(l => l.split('|')).map(c => [c[0], c[Object.keys(LANGS).indexOf(lang)]]));
 const tr = (s, ...a) => (DICT.get(s) || s).replace(/\{(\d)\}/g, (_, i) => a[i]);
 const pc = v => Math.round(v) + (lang === 'en' ? '%' : ' %'), dec = v => lang === 'en' ? String(v) : String(v).replace('.', ',');
-const L = 'light/TV Backlight', N = n => 'number/' + n, ZONES = 28, PAINT = 'Paint', PT = 'text/Paint colours';
+const L = 'light/TV Backlight', N = n => 'number/' + n, ZONES = 28, PAINT = 'Paint', PT = 'text/Paint colours', PM = 'select/Paint motion', PS = 'Paint speed', MOVES = ['Still', 'Spin', 'Breathe', 'Twinkle'];
 const S = {}, sent = {};
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
 const FX = [['Rainbow', tr('Arc-en-ciel')], ['Rainbow fast', tr('Arc-en-ciel rapide')], ['Color wipe', tr('Balayage')],
   ['Scan', tr('Va-et-vient')], ['Twinkle', tr('Scintillement')], ['Random twinkle', tr('Étoiles')],
-  ['Fireworks', tr('Feux d’artifice')], ['Flicker', tr('Bougie')], ['Breathing', tr('Respiration')], ['Wave', tr('Vague')], ['Loading', tr('Chargement')]];
+  ['Fireworks', tr('Feux d’artifice')], ['Flicker', tr('Bougie')], ['Breathing', tr('Respiration')], ['Wave', tr('Vague')], ['Loading', tr('Chargement')],
+  ['Police', tr('Police')], ['Aurora', tr('Aurore boréale')], ['Storm', tr('Orage')], ['Comet', tr('Comète')]];
 const TINTS = ['#ffffff', '#ffb46b', '#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#5e5ce6', '#ff2d92'];
 const TUNE = [['Color: saturation', tr('Intensité des couleurs, hors HDR'), 1.5], ['Color: white balance R', tr('Rouge'), 1],
   ['Color: white balance G', tr('Vert'), 1], ['Color: white balance B', tr('Bleu'), .85],
@@ -352,7 +379,7 @@ const NL = 'Night level', NS = 'Night start', NE = 'Night end', SO = 'Schedule o
 const SWS = ['Ambilight auto power', 'Ambilight steady', 'Schedule'];
 const SAVED = (version = 5) => [...(version > 4 ? [GB, ...MIX, SO, SF] : []), ...(version > 2 ? [PW, NL, NS, NE] : []), ...TUNE.map(t => t[0]), BL, 'HDR reference white', 'HDR saturation', 'HDR contrast', 'Auto off delay', 'Standby level', 'Standby hue', ...Object.values(DIMS).map(d => d[0]), 'Layout zones off A', 'Layout zones off B'];
 // Valeurs acceptees par le boitier : controle des sauvegardes et des ambiances.
-const RANGE = {...LIM, [PW]: [50, 300], [NL]: [0, 100], [NS]: [0, 1439], [NE]: [0, 1439], [SO]: [0, 1439], [SF]: [0, 1439], [GB]: [.6, 2.5], ...Object.fromEntries(MIX.map(m => [m, [0, 40]])), 'Ambilight brightness': [1, 100], 'HDR reference white': [80, 400], 'HDR saturation': [.5, 2.5], 'HDR contrast': [1, 2], 'Auto off delay': [0, 60],
+const RANGE = {...LIM, [PW]: [50, 300], [PS]: [1, 9], [NL]: [0, 100], [NS]: [0, 1439], [NE]: [0, 1439], [SO]: [0, 1439], [SF]: [0, 1439], [GB]: [.6, 2.5], ...Object.fromEntries(MIX.map(m => [m, [0, 40]])), 'Ambilight brightness': [1, 100], 'HDR reference white': [80, 400], 'HDR saturation': [.5, 2.5], 'HDR contrast': [1, 2], 'Auto off delay': [0, 60],
   'Standby level': [0, 40], 'Standby hue': [0, 359], ...Object.fromEntries(Object.values(DIMS).map(d => [d[0], d.slice(3)])), 'Layout zones off A': [0, 16383], 'Layout zones off B': [0, 16383]};
 const okNum = (n, v) => typeof v === 'number' && Number.isFinite(v) && !!RANGE[n] && v >= RANGE[n][0] && v <= RANGE[n][1];
 const MAX_MOODS = 12;
@@ -362,6 +389,24 @@ const KEPT = [BL, SM, SA, HS, PW, DP];
 const isPaint = t => typeof t === 'string' && t.length === ZONES * 6 && /^[0-9a-f]*$/.test(t);
 const packPaint = t => btoa(String.fromCharCode(...t.match(/../g).map(h => parseInt(h, 16))));
 const openPaint = t => { if (isPaint(t)) return t; try { const h = [...atob(t)].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join(''); return isPaint(h) ? h : null; } catch { return null; } };
+// Dessins faits par l'appli, pour les blocs allumes, de gauche a droite. bands : larges bandes ; alt : un sur deux ou trois ; grad : degrade.
+const ART = [
+  {name: tr('Coucher de soleil'), k: 'grad', c: ['#ff3b1f', '#ff9500', '#ff2d92', '#5e5ce6']},
+  {name: tr('Arc-en-ciel'), k: 'grad', c: ['#ff0000', '#ffd000', '#00ff40', '#00c8ff', '#4030ff', '#ff00c0']},
+  {name: tr('Noël'), k: 'alt', c: ['#ff1a1a', '#00c030', '#ffc83c']},
+  {name: tr('Halloween'), k: 'alt', c: ['#ff6a00', '#7a1cff']},
+  {name: 'PSG', k: 'bands', c: ['#001eff', '#ff1030', '#ffffff', '#ff1030', '#001eff']},
+  {name: tr('France'), k: 'bands', c: ['#0a3cff', '#ffffff', '#ff1a1a']},
+  {name: tr('Espagne'), k: 'bands', c: ['#ff1a1a', '#ffc800', '#ff1a1a']},
+  {name: tr('Italie'), k: 'bands', c: ['#00a040', '#ffffff', '#ff1a1a']}];
+function artColour({k, c}, p, n) {
+  if (k === 'alt') return c[p % c.length];
+  if (k === 'bands') return c[Math.min(c.length - 1, Math.floor(p * c.length / n))];
+  const x = n < 2 ? 0 : p / (n - 1) * (c.length - 1), i = Math.min(c.length - 2, Math.floor(x));
+  return '#' + [1, 3, 5].map(j => { const a = parseInt(c[i].slice(j, j + 2), 16), b = parseInt(c[i + 1].slice(j, j + 2), 16); return Math.round(a + (b - a) * (x - i)).toString(16).padStart(2, '0'); }).join('');
+}
+// '3.10' est plus recent que '3.9'.
+const newer = (a, b) => { const [x, y] = [a, b].map(v => /^\d{1,4}\.\d{1,4}$/.test(v) ? v.split('.').map(Number) : null); return !!x && !!y && (x[0] - y[0] || x[1] - y[1]) > 0; };
 const packMood = o => o.p ? {...o, p: packPaint(o.p)} : o.n ? {...o, n: KEPT.map(k => o.n[k] ?? null)} : o;
 const cut = t => [...String(t).replace(/\s+/g, ' ').trim()].slice(0, 20).join('').trim();
 // Une ambiance lue dans un fichier ou dans le telephone : ne garde que ce qui est connu et valable.
@@ -372,7 +417,7 @@ function cleanMood(o) {
   if (o.fx === 'Ambilight') m.n = Object.fromEntries(KEPT.filter(n => okNum(n, v?.[n])).map(n => [n, v[n]]));
   else {
     m.b = Number.isFinite(o.b) ? Math.min(255, Math.max(3, Math.round(o.b))) : 255;
-    if (o.fx === PAINT) m.p = openPaint(o.p);
+    if (o.fx === PAINT) { m.p = openPaint(o.p); if (Number.isInteger(o.a) && o.a > 10 && o.a < 40 && o.a % 10) m.a = o.a; }  // a : mouvement puis vitesse, 25 = respire, vitesse 5.
     else m.c = /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '#ffffff';
   }
   return m;
@@ -494,6 +539,10 @@ input[type=range]::-moz-range-thumb{width:1.75rem;height:1.75rem;border:0;border
 #stage:has(.pt){position:sticky;top:calc(.5rem + env(safe-area-inset-top,0px));z-index:5}
 #tv [data-i]{outline:none}#tv [data-i]:focus-visible{stroke-opacity:.45}
 #tv.pt{touch-action:none;user-select:none;-webkit-user-select:none}#tv.pt [data-i]{cursor:crosshair;pointer-events:stroke}
+#paint2{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}#paint2[hidden]{display:none}#paint2 h3{margin:.5rem 0 0;font-size:1.0625rem}
+#arts{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}#arts button{display:grid;gap:.5rem;justify-items:start;padding:.75rem;font-size:.9375rem;background:var(--card);overflow-wrap:anywhere;text-align:left}#arts i{width:100%;height:1.25rem;border-radius:.5rem;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+#grad{padding-top:.875rem;padding-bottom:.875rem;gap:.75rem;display:grid}#grad div{display:flex;gap:.75rem}#grad input{flex:1;min-width:0;height:2.75rem;border:0;border-radius:.75rem;background:none;padding:0}
+#news{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;background:var(--card);border-radius:1.25rem;padding:.75rem 1rem}#news[hidden]{display:none}#news div{display:flex;gap:.625rem}#news a{display:grid;place-items:center;min-height:2.75rem;padding:0 1rem;border-radius:.875rem;background:var(--ctl);color:var(--link);font-weight:600;text-decoration:none}
 #pick{width:3.5rem;height:2.25rem;border:0;border-radius:.75rem;background:none;padding:0}
 #fx{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
 #fx button{background:var(--card);min-height:3.25rem}
@@ -560,13 +609,17 @@ document.body.innerHTML = `<main>
 <div id=msg hidden></div>
 <p class=mut id=off hidden>${tr('Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison. L’appli réessaie toute seule.')}</p>
 <div id=warn role=status hidden><span></span><div><button id=warnfix></button><button id=warnno>${tr('Ignorer')}</button></div></div>
+<div id=news role=status hidden><span></span><div><a href="https://github.com/Majinzizou/LED-TV" target=_blank rel=noopener>${tr('Voir')}</a><button id=newsno>${tr('Ignorer')}</button></div></div>
 <div id=stage><span id=hdrb hidden>HDR</span><svg id=tv viewBox="0 0 320 212" role=group aria-label="${tr('Blocs allumés autour de la TV')}"></svg></div>
 <div class=view id=v-ctl>
 <section><div id=bar><div id=fill></div><div class="lab b" aria-hidden=true>${ic(I.sun)}${tr('Luminosité')}<span class=bv></span></div><div class="lab a" aria-hidden=true>${ic(I.sun)}${tr('Luminosité')}<span class=bv></span></div><input type=range id=br min=1 max=100 step=1 aria-label="${tr('Luminosité')}"></div>
 ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur')], ['data-m=fx', tr('Effets')]])}
 <p class=mut id=hint></p>
 <div class=list id=pwr><label class=sl><span class=row>${tr('Puissance du suivi')}<output id=pwo></output></span><input type=range id=pwi min=50 max=300 step=10></label></div>
-<div id=color hidden><div class=seg id=how><i class=th></i><button data-w=one>${tr('Une couleur')}</button><button data-w=paint>${tr('Bloc par bloc')}</button></div><p class=mut id=pth>${tr('Choisis une couleur, puis touche les blocs autour de la TV ou glisse dessus.')}</p><div class=list><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div><div id=paint><div><button id=pall>${tr('Tout peindre')}</button><button id=prub>${tr('Gomme')}</button></div></div></div></div>
+<div id=color hidden><div class=seg id=how><i class=th></i><button data-w=one>${tr('Une couleur')}</button><button data-w=paint>${tr('Bloc par bloc')}</button></div><p class=mut id=pth>${tr('Choisis une couleur, puis touche les blocs autour de la TV ou glisse dessus.')}</p><div class=list><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div><div id=paint><div><button id=pall>${tr('Tout peindre')}</button><button id=prub>${tr('Gomme')}</button></div></div></div>
+<div id=paint2 hidden><h3>${tr('Mouvement')}</h3>${seg('move', [['data-v=0', tr('Fixe')], ['data-v=1', tr('Tourne')], ['data-v=2', tr('Respire')], ['data-v=3', tr('Scintille')]])}<div class=list id=psrow><label class=sl><span class=row>${tr('Vitesse')}</span><input type=range id=ps min=1 max=9 step=1></label></div>
+<h3>${tr('Dessins prêts')}</h3><div id=arts>${ART.map((a, i) => `<button data-a=${i}><i style="background:linear-gradient(90deg,${a.k === 'grad' ? a.c : a.c.map((c, j) => `${c} ${j * 100 / a.c.length}% ${(j + 1) * 100 / a.c.length}%`)})"></i>${a.name}</button>`).join('')}</div>
+<h3>${tr('Dégradé')}</h3><div class=list id=grad><div>${['#ff2d92', '#5e5ce6', '#00c7be'].map((c, i) => `<input type=color value="${c}" aria-label="${tr('Couleur {0} du dégradé', i + 1)}">`).join('')}</div><button id=gfill>${tr('Remplir en dégradé')}</button></div></div></div>
 <div id=fx hidden></div></section>
 <section><h2>${tr('Ambiances')}</h2><div id=moods></div></section>
 <section><h2>${tr('Mes ambiances')}</h2><div id=mine></div></section>
@@ -600,6 +653,7 @@ ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur
 <div class=list id=autorow><div class=li><label for=auto>${tr('Sans image depuis')}</label><select id=auto><option value=1>1 min</option><option value=2>2 min</option><option value=5>5 min</option><option value=10>10 min</option><option value=30>30 min</option></select></div></div>
 <div class=list id=dim><label class=sl><span class=row>${tr('Intensité')}<output id=dlo></output></span><input type=range id=dl min=1 max=40></label><label class=sl><span class=row>${tr('Couleur')}<span id=dhk style="width:1.75rem;height:1.75rem;border-radius:50%"></span></span><input type=range id=dh min=0 max=359></label></div>
 <p class=mut id=idleh></p></section>
+<section><h2>${tr('Nouvelles versions')}</h2>${seg('newsq', [['data-n=1', tr('Prévenir')], ['data-n=0', tr('Ne pas chercher')]])}<p class=mut>${tr('Une fois par jour, ce téléphone demande à GitHub le numéro de la dernière version. Rien n’est installé tout seul.')}</p></section>
 <section><h2>${tr('Appareils')}</h2><div class=list><div class=li><label for=lang>${tr('Langue')}${lang === 'en' ? '' : ' / Language'}</label><select id=lang>${Object.entries(LANGS).map(([k, n]) => `<option value=${k}${k === lang ? ' selected' : ''}>${n}</option>`).join('')}</select></div>${go('phone', tr('iPhone et Siri'))}${go('backup', tr('Sauvegarde'))}${go('diag', tr('Diagnostic'), tr('Si quelque chose ne va pas'))}</div></section>
 </div></main>
 <div class=fade></div>
@@ -664,6 +718,7 @@ async function post(id, act, q = {}) {
   draw();
 }
 const num = n => S[N(n)] ? +S[N(n)].value : NaN;
+const memo = (k, v) => { try { if (v === undefined) return localStorage[k]; localStorage[k] = v; } catch {} };
 // Annuler : garde les valeurs d'avant le dernier changement. Un glissement ou une ambiance compte pour un seul.
 let past = null, pastT, quiet = false;
 function note(id, back) {
@@ -725,6 +780,21 @@ function setPaint(t) {
   post(PT, 'set', {value: t});
   draw();
 }
+const moveOf = () => Math.max(0, MOVES.indexOf(S[PM]?.state));
+function setMove(i) {
+  const old = moveOf();
+  if (i === old) return;
+  note(PM, () => setMove(old));
+  (S[PM] ||= {}).state = MOVES[i];
+  post(PM, 'set', {option: MOVES[i]});
+  draw();
+}
+function fillArt(a) {
+  const off = offMask(), at = zones().map((s, i) => s && !(off >> i & 1) ? i : -1).filter(i => i >= 0), t = painted().match(/.{6}/g);
+  if (right()) at.reverse();
+  at.forEach((i, p) => { t[i] = artColour(a, p, at.length).slice(1); });
+  setPaint(t.join(''));
+}
 const dab = i => { const t = painted(); setPaint(t.slice(0, i * 6) + brush.slice(1) + t.slice(i * 6 + 6)); };
 const tint = h => on({effect: 'None', color: rgb(h)}, {effect: 'None', ...rgb(h)});
 
@@ -737,13 +807,16 @@ function draw() {
   $('#hdrb').hidden = !hdr || view !== 'ctl';
   $('#st').textContent = !live ? tr(tried ? 'Boîtier injoignable' : 'Connexion…') : failed ? tr('Commande non reçue, réessaie') : !isOn ? tr('Éteintes') :
     m === 'hdmi' ? (sig ? tr('Suivent l’écran') + (hdr && hdrMode() === 'Auto' ? tr(' · HDR détecté') : '') : tr('Pas d’image HDMI')) : l.effect === PAINT ? tr('Peintes bloc par bloc') : m === 'color' ? tr('Couleur fixe') : l.effect === TEST ? tr('Test de placement') : l.effect === 'Standby' ? tr('Veilleuse') : (FX.find(f => f[0] === l.effect) || [, l.effect])[1];
-  all('button,input,select').forEach(e => e.disabled = !ready && !e.closest('#nav,#side,.grab,#lang') && !e.dataset.sheet);
+  all('button,input,select').forEach(e => e.disabled = !ready && !e.closest('#nav,#side,.grab,#lang,#news,#newsq') && !e.dataset.sheet);
   $('#pw').setAttribute('aria-pressed', isOn);
   const press = (sel, f) => all(sel).forEach(b => b.setAttribute('aria-pressed', !!f(b)));
   press('#mode button', b => isOn && b.dataset.m === m);
   press('#tints button', b => m === 'color' && b.dataset.h === (l.effect === PAINT ? brush : hex(l.color)));
   press('#how button', b => (b.dataset.w === 'paint') === (l.effect === PAINT));
-  $('#paint').hidden = $('#pth').hidden = l.effect !== PAINT;
+  $('#paint').hidden = $('#paint2').hidden = $('#pth').hidden = l.effect !== PAINT;
+  press('#move button', b => +b.dataset.v === moveOf());
+  $('#psrow').hidden = !moveOf();
+  if (!drag.has('ps')) $('#ps').value = num(PS) || 5;
   $('#prub').setAttribute('aria-pressed', brush === '#000000');
   press('#fx button', b => b.dataset.e === l.effect);
   $('#color').hidden = !isOn || m !== 'color';
@@ -800,7 +873,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.0';
+const VERSION = '3.1';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -1169,9 +1242,10 @@ $('#mode').onclick = e => {
   const m = e.target.dataset.m;
   if (!m) return;
   const fx = m === 'hdmi' ? 'Ambilight' : m === 'color' ? lastCol : lastFx;
-  on({effect: fx}, {effect: fx});
+  const p = {effect: fx, ...(m === mode() ? {} : lift())};
+  on(p, p);
 };
-$('#fx').onclick = e => { const f = e.target.dataset.e; if (f) { lastFx = f; on({effect: f}, {effect: f}); } };
+$('#fx').onclick = e => { const f = e.target.dataset.e; if (f) { lastFx = f; const p = {effect: f, ...lift()}; on(p, p); } };
 const pickCol = h => { if (painting()) { brush = h; draw(); } else tint(h); };
 $('#tints').onclick = e => { if (e.target.dataset.h) pickCol(e.target.dataset.h); };
 $('#pick').oninput = e => pickCol(e.target.value);
@@ -1183,6 +1257,10 @@ $('#how').onclick = e => {
   on({effect: fx}, {effect: fx});
 };
 $('#pall').onclick = () => setPaint(brush.slice(1).repeat(ZONES));
+$('#move').onclick = e => { if (e.target.dataset.v) setMove(+e.target.dataset.v); };
+slider($('#ps'), 'ps', v => setNum(PS, +v));
+$('#arts').onclick = e => { const b = e.target.closest('[data-a]'); if (b) fillArt(ART[+b.dataset.a]); };
+$('#gfill').onclick = () => fillArt({k: 'grad', c: all('#grad input').map(e => e.value)});
 $('#prub').onclick = () => { brush = '#000000'; draw(); };
 {
   let stroke = null, was = null, last = null;
@@ -1195,9 +1273,9 @@ $('#prub').onclick = () => { brush = '#000000'; draw(); };
     }
     last = to;
   };
-  $('#tv').addEventListener('pointerdown', e => { if (e.button || stroke !== null || !live || view !== 'ctl' || !painting()) return; stroke = e.pointerId; was = last = null; past = null; at(e); });
+  $('#tv').addEventListener('pointerdown', e => { if (e.button || stroke !== null || !live || view !== 'ctl' || !painting()) return; stroke = e.pointerId; was = last = null; past = null; drag.add('brush'); at(e); });
   addEventListener('pointermove', e => { if (e.pointerId === stroke) at(e); });
-  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === stroke) stroke = null; });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === stroke) { stroke = null; drag.delete('brush'); } });
 }
 slider($('#br'), 'br', v => {
   if (mode() === 'hdmi') setNum('Ambilight brightness', +v);
@@ -1304,8 +1382,8 @@ function startColours() {
 }
 function endColours() {
   setNum(TC, 0);
-  if (before?.on) on({effect: before.effect}, {effect: before.effect});
-  else if (before) power();
+  // Eteintes entre-temps (minuterie, Siri) : on ne les rallume pas.
+  if (before && li().state === 'ON') before.on ? on({effect: before.effect}, {effect: before.effect}) : power();
   before = null;
 }
 $('#tcol').onclick = e => { if (e.target.dataset.c) showColour(+e.target.dataset.c); };
@@ -1322,8 +1400,11 @@ $('#white').onclick = e => {
 $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch {} location.reload(); };
 $('#wreset').onclick = () => TUNE.forEach(([n, , v]) => { if (n.startsWith(WB)) setNum(n, v); }) || [GB, ...MIX].forEach(n => setNum(n, n === GB ? 1 : 0));
 
+// La lumiere d'une ambiance (Nuit : 10 %) ne doit pas rester quand on passe a autre chose : on retient celle d'avant.
+const lift = () => { const [b, was] = (memo('moodB') || '').split(',').map(Number), now = li().brightness; return b && was && now === b ? {brightness: was} : {}; };
 function apply(o) {
-  if (li().state !== 'ON') note(L, power);  // Annuler doit aussi eteindre.
+  if (o.b && !quiet) { const was = lift().brightness || li().brightness || 255; memo('moodB', o.b + ',' + was); }
+  if (li().state !== 'ON') note(L, () => { if (li().state === 'ON') power(); });  // Annuler doit aussi eteindre.
   else if (li().effect !== TEST) { const old = snapshot('avant'); note(L, () => apply({...old, n: old.n ? {[BL]: old.n[BL]} : {}})); }
   const s = {...o.n};
   // Les ambiances enregistrees avant le mode HDR n'ont que l'intensite SDR.
@@ -1331,13 +1412,13 @@ function apply(o) {
   const p = {effect: o.fx}, q = {effect: o.fx};
   if (o.b) p.brightness = q.brightness = o.b;
   if (o.c) { p.color = rgb(o.c); Object.assign(q, rgb(o.c)); }
-  if (o.p) setPaint(o.p);
+  if (o.p) { setPaint(o.p); setMove(o.a ? Math.floor(o.a / 10) : 0); if (o.a) setNum(PS, o.a % 10, true); }
   on(p, q);  // D'abord l'effet : le boitier remet le suivi a 100 % quand il demarre.
   for (const [n, v] of Object.entries(s)) setNum(n, v, true);
 }
 const snapshot = name => {
   const l = li(), fx = l.effect === 'Standby' ? 'Ambilight' : !l.effect || l.effect === TEST ? 'None' : l.effect;
-  return fx === 'Ambilight' ? {name, fx, n: Object.fromEntries(KEPT.map(n => [n, num(n)]))} : fx === PAINT ? {name, fx, b: l.brightness, p: painted()} : {name, fx, b: l.brightness, c: hex(l.color)};
+  return fx === 'Ambilight' ? {name, fx, n: Object.fromEntries(KEPT.map(n => [n, num(n)]))} : fx === PAINT ? {name, fx, b: l.brightness, p: painted(), ...(moveOf() ? {a: moveOf() * 10 + (num(PS) || 5)} : {})} : {name, fx, b: l.brightness, c: hex(l.color)};
 };
 $('#moods').onclick = $('#mine').onclick = e => {
   const o = [...MOODS, ...store.get()][e.target.dataset.o];
@@ -1379,6 +1460,14 @@ function stopTest() {
 }
 const testOn = () => li().effect === TEST && li().state === 'ON', marksOn = () => testOn() && num('Test block') === MARKS;
 setInterval(() => { if (testOn() && live && !document.hidden) post(N('Test block'), 'set', {value: num('Test block') || 0}); }, 120000);
+// Page fermee pendant le reglage des couleurs : les LED reprennent quand meme leur affichage d'avant.
+addEventListener('pagehide', () => {
+  if (cur !== 'white') return;
+  const go = (id, q) => navigator.sendBeacon('/' + id.split('/').map(encodeURIComponent).join('/') + '/' + q);
+  go(N(TC), 'set?value=0');
+  if (before && li().state === 'ON') go(L, before.on ? 'turn_on?effect=' + encodeURIComponent(before.effect) : 'turn_off');
+  before = null;
+});
 addEventListener('pagehide', () => { if (testOn()) navigator.sendBeacon('/' + N('Test block').split('/').map(encodeURIComponent).join('/') + '/set?value=' + END); });
 $('#test').onclick = () => testOn() && !marksOn() ? stopTest() : startTest(0);
 $('#marks').onclick = () => marksOn() ? stopTest() : startTest(MARKS);
@@ -1415,32 +1504,66 @@ $('#file').onchange = async e => {
   if (typeof d === 'string') { say(d); return; }
   say(tr('Restauration…'));
   lostCmd = false;
+  quiet = true;  // Annuler ne reprendrait qu'une partie de la sauvegarde.
+  past = null;
+  $('#undo').hidden = true;
   if (d.profile) setProfile(d.profile);
   setAuto(d.auto);  // Avant les nombres : le boitier remet les siens quand on l'active.
   for (const n of SAVED(d.led_tv)) setNum(n, d.n[n]);
   if (d.led_tv > 4) SWS.forEach((n, i) => setSw(n, d.sw[i]));
   cable(d.cable_right);
   setHdr(d.hdr);
+  quiet = false;
   while (sending) await new Promise(r => setTimeout(r, 100));
   if (lostCmd) say(tr('Coupure pendant la restauration. Recommence avec le même fichier.'));
   else { store.set(d.moods); say(tr('Réglages restaurés.')); }
   draw();
 };
 
+// Nouvelle version : un seul petit fichier public, lu une fois par jour par le telephone. Le boitier n'y est pour rien.
+const news = () => {
+  const v = memo('newest'), on = memo('news') !== '0';
+  $('#news').hidden = !on || !v || !newer(v, VERSION) || memo('newsNo') === v;
+  $('#news span').textContent = $('#news').hidden ? '' : tr('La version {0} est sortie.', v);
+  all('#newsq button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.n === '1') === on));
+  paint();
+};
+async function lookNews() {
+  if (memo('news') === '0' || document.hidden || Date.now() - (+memo('newsAt') || 0) < 864e5) return;
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/Majinzizou/LED-TV/main/version.txt', {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'}), v = r.ok ? (await r.text()).trim() : '';
+    if (newer(v, '0.0')) { memo('newest', v); memo('newsAt', Date.now()); }
+  } catch {}  // Sans Internet : au prochain essai.
+  news();
+}
+$('#newsno').onclick = () => { memo('newsNo', memo('newest')); news(); };
+$('#newsq').onclick = e => { if (e.target.dataset.n) { memo('news', e.target.dataset.n); news(); lookNews(); } };
+news();
+setTimeout(lookNews, 3000);
+setInterval(lookNews, 36e5);
+
 // Les ambiances sont dans le boitier, avec une copie dans le telephone pour les jours sans Wi-Fi.
-async function sendMoods() {
+// Un envoi apres l'autre : sinon une ancienne liste pourrait arriver apres la nouvelle.
+let moodsRev = 0, moodsJob = Promise.resolve();
+function sendMoods() {
   const flag = v => { try { v ? localStorage.moodsLate = 1 : delete localStorage.moodsLate; } catch {} };
   flag(true);  // Pas encore recu par le boitier : renvoye a la prochaine connexion.
-  try { if ((await fetch('/moods', {method: 'POST', headers: {'X-Led': '1', 'Content-Type': 'application/octet-stream'}, body: JSON.stringify(store.get().map(packMood))})).ok) flag(false); } catch {}
+  const rev = ++moodsRev;
+  return moodsJob = moodsJob.then(async () => {
+    if (rev !== moodsRev) return;  // Une liste plus recente attend deja.
+    try { if ((await fetch('/moods', {method: 'POST', signal: AbortSignal.timeout?.(6000), headers: {'X-Led': '1', 'Content-Type': 'application/octet-stream'}, body: JSON.stringify(store.get().map(packMood))})).ok && rev === moodsRev) flag(false); } catch {}
+  });
 }
 let syncing = false;
 async function syncMoods() {
   if (syncing) return;
   syncing = true;
+  const rev = moodsRev;
   try {
     const r = await fetch('/moods', {signal: AbortSignal.timeout?.(4000)});
     if (r.ok) {
       const text = await r.text(), mine = store.get(), box = text ? JSON.parse(text).map(cleanMood).filter(Boolean) : [];
+      if (rev !== moodsRev) return;  // Changees ici pendant la lecture : la reponse est deja vieille.
       if (localStorage.moodsLate) await sendMoods();
       else if (!localStorage.moodsShared) {  // Premiere fois sur cet appareil : ses ambiances rejoignent les autres.
         const extra = mine.filter(o => !box.some(b => b.name === o.name));
@@ -1475,7 +1598,7 @@ function wake() {
   connect();
 }
 document.addEventListener('visibilitychange', wake);
-addEventListener('pageshow', e => { if (e.persisted) wake(); });
+addEventListener('pageshow', e => { if (e.persisted) { if (cur === 'white') closeSheet(); wake(); } });
 addEventListener('online', wake);
 // Le boitier parle au moins toutes les 10 s : un long silence veut dire que la connexion est morte.
 setInterval(() => { if (!document.hidden && Date.now() - seen > 22000) wake(); }, 3000);

@@ -354,12 +354,66 @@ light:
       # Une couleur par bloc, choisie dans l'appli. Un bloc sans couleur valable est en blanc chaud.
       - addressable_lambda:
           name: "Paint"
-          update_interval: 50ms
+          update_interval: 32ms
           lambda: |-
+            using namespace hdmi_syncbox;
+            static float moved = 0;
+            static uint32_t before = 0;
+            const uint32_t now = millis();
+            if (initial_run)
+              moved = 0;
+            else
+              moved = fmodf(moved + std::min<uint32_t>(now - before, 200) / 1000.0f * paint_rate((int) id(paint_speed).state), 100000.0f);
+            before = now;
             const auto &text = id(paint_colours).state;
+            const auto motion = (PaintMotion) id(paint_motion).active_index().value_or(0);
+            uint32_t paint[32] = {};
+            const int count = id(box).lit_count();
+            for (int i = 0; i < it.size() && i < 32; i++) {
+              const int place = id(box).place_of(i);
+              const int32_t c = paint_colour(text.c_str(), text.size(), i);
+              if (place >= 0)
+                paint[place] = c < 0 ? 0xFFB46B : c;
+            }
             for (int i = 0; i < it.size(); i++) {
-              const int32_t c = hdmi_syncbox::paint_colour(text.c_str(), text.size(), i);
-              it[i] = c < 0 ? Color(255, 180, 107) : Color((uint8_t) (c >> 16), (uint8_t) (c >> 8), (uint8_t) c);
+              const uint32_t c = moving_paint(motion, moved, paint, id(box).place_of(i), count);
+              it[i] = Color((uint8_t) (c >> 16), (uint8_t) (c >> 8), (uint8_t) c);
+            }
+      - addressable_lambda:
+          name: "Police"
+          update_interval: 32ms
+          lambda: |-
+            for (int i = 0; i < it.size(); i++) {
+              const int place = id(box).place_of(i);
+              const uint32_t c = place < 0 ? 0 : hdmi_syncbox::police(millis(), place, id(box).lit_count());
+              it[i] = Color((uint8_t) (c >> 16), (uint8_t) (c >> 8), (uint8_t) c);
+            }
+      - addressable_lambda:
+          name: "Aurora"
+          update_interval: 32ms
+          lambda: |-
+            for (int i = 0; i < it.size(); i++) {
+              const int place = id(box).place_of(i);
+              const uint32_t c = place < 0 ? 0 : hdmi_syncbox::aurora(millis(), place, id(box).lit_count());
+              it[i] = Color((uint8_t) (c >> 16), (uint8_t) (c >> 8), (uint8_t) c);
+            }
+      - addressable_lambda:
+          name: "Storm"
+          update_interval: 32ms
+          lambda: |-
+            for (int i = 0; i < it.size(); i++) {
+              const int place = id(box).place_of(i);
+              const uint32_t c = place < 0 ? 0 : hdmi_syncbox::storm(millis(), place, id(box).lit_count());
+              it[i] = Color((uint8_t) (c >> 16), (uint8_t) (c >> 8), (uint8_t) c);
+            }
+      - addressable_lambda:
+          name: "Comet"
+          update_interval: 32ms
+          lambda: |-
+            for (int i = 0; i < it.size(); i++) {
+              const int place = id(box).place_of(i);
+              const uint32_t c = place < 0 ? 0 : hdmi_syncbox::comet(millis(), (uint32_t) current_color.r << 16 | current_color.g << 8 | current_color.b, place, id(box).lit_count());
+              it[i] = Color((uint8_t) (c >> 16), (uint8_t) (c >> 8), (uint8_t) c);
             }
 
 globals:
@@ -534,6 +588,14 @@ text:
     mode: text
 
 select:
+  - platform: template
+    id: paint_motion
+    name: "Paint motion"
+    entity_category: config
+    options: ["Still", "Spin", "Breathe", "Twinkle"]  # Meme ordre que PaintMotion dans animations.h.
+    initial_option: "Still"
+    optimistic: true
+    restore_value: true
   - platform: template
     id: follow_profile
     name: "Ambilight profile"
@@ -1165,6 +1227,16 @@ number:
     max_value: 1439
     step: 1
     unit_of_measurement: "min"
+  - platform: template
+    id: paint_speed
+    name: "Paint speed"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 5
+    min_value: 1
+    max_value: 9
+    step: 1
   - platform: template
     id: test_colour
     name: "Test colour"

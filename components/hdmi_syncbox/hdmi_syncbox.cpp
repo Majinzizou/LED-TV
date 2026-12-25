@@ -534,13 +534,18 @@ void SyncBox::publish_video_target_(bool source_changed) {
     ESP_LOGI(TAG, "Ambilight cut detected (%s)", hdmi ? "HDMI" : "UDP RAW");
 }
 
-Color SyncBox::progress_color(size_t zone, float done, Progress state) const {
+int SyncBox::place_of(size_t zone) const {
   if (zone >= 32 || (this->lit_zones_ & (1UL << zone)) == 0)
-    return Color::BLACK;
-  const int count = __builtin_popcount(this->lit_zones_);
+    return -1;
   const int position = __builtin_popcount(this->lit_zones_ & ((1UL << zone) - 1));
-  // From the bottom left to the bottom right of the TV, whichever side the cable is on.
-  const int place = this->clockwise_ ? position : count - 1 - position;
+  // Whichever side the cable is on.
+  return this->clockwise_ ? position : this->lit_count() - 1 - position;
+}
+
+Color SyncBox::progress_color(size_t zone, float done, Progress state) const {
+  const int place = this->place_of(zone), count = this->lit_count();
+  if (place < 0)
+    return Color::BLACK;
   const float level = state == LOADING ? 0.7f * bar_level(done, place, count) : 0.7f;  // Blocks not reached yet stay off.
   const Color c = state == LOADING ? Color(10, 132, 255) : state == LOADED ? Color(0, 255, 60) : Color(255, 0, 0);
   return Color((uint8_t) (c.r * level), (uint8_t) (c.g * level), (uint8_t) (c.b * level));
