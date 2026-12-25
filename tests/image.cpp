@@ -104,7 +104,7 @@ int main() {
       OK("haut vert, bas blanc", tv.all([](auto &z, const float *v) { return z.side == SIDE_TOP || z.t1 < .45f ? near(v, 0x00ff00) : z.t0 > .55f ? near(v, 0xffffff) : v[1] > 254; })); }
     { // Bandes noires d'un film : retirees apres 90 images, rendues en 3, gardees sur un ecran noir.
       const int bar = std::max(1, h / 8); auto film = Frame(w, h).paint([=](int, int y) { return y < bar || y >= h - bar ? 0 : 0x40a0e0; }); Tv tv;
-      tv.show(film, 60); OK("bandes : attend", tv.crop_.y0 == 0); tv.show(film, 60); OK("bandes : retirees", tv.crop_.y0 == bar && tv.crop_.y1 == h - 1 - bar); OK("bandes : le haut prend l'image", tv.all([](auto &, const float *v) { return near(v, 0x40a0e0); }));
+      tv.show(Frame(w, h).paint([](int, int) { return 0x808080; }), 210); tv.show(film, 60); OK("bandes : attend", tv.crop_.y0 == 0); tv.show(film, 60); OK("bandes : retirees", tv.crop_.y0 == bar && tv.crop_.y1 == h - 1 - bar); OK("bandes : le haut prend l'image", tv.all([](auto &, const float *v) { return near(v, 0x40a0e0); }));
       const Crop kept = tv.crop_; tv.show(Frame(w, h), 200); OK("noir : cadre garde", tv.crop_ == kept);
       tv.show(Frame(w, h).paint([](int, int) { return 0x808080; }), 5); OK("plein ecran : cadre rendu vite", tv.crop_ == Crop({0, 0, uint8_t(w - 1), uint8_t(h - 1)})); }
     { Tv tv; tv.show(Frame(w, h).paint([=](int, int y) { return y < h * 2 / 3 ? 0 : 0xffffff; }), 200); OK("scene sombre : pas une bande", tv.crop_.y0 == 0); } }
@@ -135,6 +135,14 @@ int main() {
     OK("sans coupure : pas de retour rapide en HDR", feed(hdr, 30000) == 0 && !d.hdr());
     now += 1500; t = feed(hdr, 30000); OK("apres coupure : HDR en 6 s au plus", d.hdr() && t <= 6000);
     now += 1500; t = feed(sdr, 30000); OK("apres coupure : SDR en 3 s au plus", !d.hdr() && t && t <= 3000);
+    Bytes terne(STOCK, 90), eclat(STOCK, 90); std::fill_n(terne.begin(), 60, 190); std::fill_n(eclat.begin(), 9, 190);
+    now += 1500; feed(hdr, 30000); feed(hdr, 30000); OK("sans coupure : une image terne ne change rien", feed(terne, 30000) == 0 && d.hdr());
+    now += 1500; OK("apres coupure : un petit eclat HDR ne change rien", feed(eclat, 30000) == 0 && d.hdr());
+    now += 1500; t = feed(terne, 30000); OK("apres coupure : source SDR terne reconnue", !d.hdr() && t && t <= 6000);
+    t = feed(hdr, 30000); OK("doute : le HDR peut revenir vite", d.hdr() && t <= 11000);
+    now += 1500; feed(sdr, 30000);
+    { Tv tv; const auto film = [] { return Frame(16, 16).paint([](int, int y) { return y < 2 || y > 13 ? 0 : 0x808080; }); };
+      tv.show(film(), 5); now_ms_ += 1500; tv.show(film(), 40); OK("apres coupure : bandes du film retirees en 4 s", tv.crop_.y0 == 2 && tv.crop_.y1 == 13); }
     now += 1500; OK("noir apres coupure : on ne decide rien", feed(Bytes(STOCK, 0), 10000) == 0 && !d.hdr()); }
   printf("%d controles d'image, %d rates\n", done, bad);
   return bad != 0;

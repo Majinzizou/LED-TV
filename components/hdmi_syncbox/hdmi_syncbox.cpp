@@ -121,6 +121,7 @@ static void strip_timer_tick(UINT8) {
 static const uint8_t LUM_BAR = 12;
 static const uint8_t CROP_GROW_FRAMES = 3;  // Restore visible content quickly.
 static const uint8_t CROP_SHRINK_FRAMES = 90;  // Require persistent bars before cropping.
+static const uint8_t CROP_FRESH_FRAMES = 30;   // Same, just after another source was selected.
 static const float HDR_FADE_MS = 1000.0f;
 static const float MIX_KNEE = 16.0f;  // Minimum center brightness for inner fill.
 static const int MIX_MIN_CELLS = 4;
@@ -1346,7 +1347,9 @@ void SyncBox::update_crop_(const uint8_t *rows, const uint8_t *cols, const uint8
   }
   const bool grows = cand.x0 <= this->crop_.x0 && cand.x1 >= this->crop_.x1 && cand.y0 <= this->crop_.y0 &&
                      cand.y1 >= this->crop_.y1;
-  if (this->pending_count_ >= (grows ? CROP_GROW_FRAMES : CROP_SHRINK_FRAMES)) {
+  if (this->pending_count_ >= (grows                          ? CROP_GROW_FRAMES
+                               : this->hdr_detector_.fresh() ? CROP_FRESH_FRAMES
+                                                             : CROP_SHRINK_FRAMES)) {
     this->crop_ = cand;
     ESP_LOGI(TAG, "Crop: x %u..%u, y %u..%u", cand.x0, cand.x1, cand.y0, cand.y1);
   }
