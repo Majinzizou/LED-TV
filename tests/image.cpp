@@ -152,6 +152,10 @@ int main() {
       at += 1500; OK("jeu HDR colore reconnu", play(scene(140, 110, 70), 8000)); OK("HDR : rouge vif garde", play(scene(140, 70, 0), 30000)); OK("HDR : bleu mesure sur la console garde", play(scene(67, 38, 159), 30000));
       at += 1500; OK("film tres sombre apres la console : SDR", !play(scene(6, 40, 80, 60), 4000));
       at += 1500; play(scene(140, 110, 70), 8000); at += 1500; OK("couleurs un peu trop pures apres la console : SDR", !play(scene(20, 60, 100), 6000)); }
+    { // Scene de jeu sombre avec quelques points clairs : le HDR revient quand meme, et vite.
+      Bytes nuit(STOCK, 40); for (size_t i = 0; i < 40 * 3; i++) nuit[i] = 70; for (size_t i = 0; i < 6 * 3; i++) nuit[i] = 125;
+      HdrDetector n; uint32_t at = 5000; for (int k = 0; k < 40; k++) n.observe(nuit.data(), STOCK / 3, 0, 1, 2, at += 100); OK("jeu sombre : HDR en 4 s", n.hdr());
+      HdrDetector m; for (size_t i = 0; i < 6 * 3; i++) nuit[i] = 95; for (int k = 0; k < 300; k++) m.observe(nuit.data(), STOCK / 3, 0, 1, 2, at += 100); OK("scene sombre sans point clair : on ne decide rien", !m.hdr()); }
     { Tv tv; const auto film = [] { return Frame(16, 16).paint([](int, int y) { return y < 2 || y > 13 ? 0 : 0x808080; }); };
       tv.show(film(), 5); now_ms_ += 1500; tv.show(film(), 40); OK("apres coupure : bandes du film retirees en 4 s", tv.crop_.y0 == 2 && tv.crop_.y1 == 13); }
     now += 1500; OK("noir apres coupure : on ne decide rien", feed(Bytes(STOCK, 0), 10000) == 0 && !d.hdr()); }

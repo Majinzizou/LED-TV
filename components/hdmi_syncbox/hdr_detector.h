@@ -16,9 +16,10 @@ class HdrDetector {
   static constexpr uint32_t SAMPLE_MS = 95, GAP_MS = 700;
   static constexpr uint32_t ENTER_MS = 10000, LEAVE_MS = 5000;
   // After a hole in the picture (HDMI switch, console restarting the link) the source may be another one.
-  static constexpr uint32_t FRESH_MS = 20000, FRESH_ENTER_MS = 5000, FRESH_LEAVE_MS = 2500, WEAK_LEAVE_MS = 5000;
+  static constexpr uint32_t FRESH_MS = 20000, FRESH_ENTER_MS = 3500, FRESH_LEAVE_MS = 2500, WEAK_LEAVE_MS = 5000;
   static constexpr uint32_t REENTER_MS = 60000;  // This source has already shown ordinary video.
   static constexpr int LIT = 50, PART = 10;  // Colours count from this level, when a tenth of the lit cells agree.
+  static constexpr int SPARK = 115, SPARKS = 4;  // A dark scene still counts with a few cells this bright.
   static constexpr int BRIGHT = 90, UNIFORM = 20;
   static constexpr int ENTER_PEAK = 175, ENTER_PURITY = 5;
   static constexpr int WEAK_PEAK = 184;  // Measured peaks: up to 185 in HDR, on a single cell; 185 to 193 from a dull SDR source.
@@ -128,7 +129,7 @@ class HdrDetector {
     this->pure = vivid_doubt * PART >= lit;
     if (this->pure)
       return DOUBT;
-    if (!enough)
+    if (!enough && (top < SPARK || bright < SPARKS))
       return IGNORED;
     return near_sdr == 0 && vivid_some * PART < lit ? LIKE_HDR : DOUBT;
   }
