@@ -64,9 +64,11 @@ inline uint32_t police(uint32_t ms, int place, int count) {
 
 // Slow green, turquoise and purple curtains.
 inline uint32_t aurora(uint32_t ms, int place, int count) {
-  const float t = ms / 1000.0f, x = place / (float) std::max(1, count);
-  const float a = 0.5f + 0.5f * sinf(TURN * (x * 1.3f + t / 19)), b = 0.5f + 0.5f * sinf(TURN * (x * 0.8f - t / 31 + 0.3f));
-  return dim_colour(mix_colour(mix_colour(0x00FF50, 0x00C8B4, a), 0x7814FF, b * b), 0.25f + 0.75f * (0.5f + 0.5f * sinf(TURN * (x * 2 + t / 13))));
+  // Each wave counts its own time from zero: a float of seconds would move in steps after a few weeks.
+  const auto turn = [ms](uint32_t seconds) { return (ms % (seconds * 1000)) / (seconds * 1000.0f); };
+  const float x = place / (float) std::max(1, count);
+  const float a = 0.5f + 0.5f * sinf(TURN * (x * 1.3f + turn(19))), b = 0.5f + 0.5f * sinf(TURN * (x * 0.8f - turn(31) + 0.3f));
+  return dim_colour(mix_colour(mix_colour(0x00FF50, 0x00C8B4, a), 0x7814FF, b * b), 0.25f + 0.75f * (0.5f + 0.5f * sinf(TURN * (x * 2 + turn(13)))));
 }
 
 // Dark blue sky; every few seconds two quick flashes, stronger around one spot.

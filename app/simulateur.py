@@ -154,7 +154,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/moods":
             if not self.headers.get("X-Led"):
                 return self.rep(403)
-            if len(corps) > 3000 or not corps.startswith(b"["):
+            if len(corps) > 3000 or not (corps.startswith(b"[") and corps.endswith(b"]") and len(corps) > 1):
                 return self.rep(400)
             ambiances[0] = corps
             return self.rep(200)

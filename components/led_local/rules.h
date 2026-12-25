@@ -33,6 +33,12 @@ inline bool home_name(const char *host) {
   return false;
 }
 
+// A complete JSON list. One cut short would stop every page from reading the moods.
+inline bool whole_list(const char *text) {
+  const size_t len = strlen(text);
+  return len >= 2 && text[0] == '[' && text[len - 1] == ']';
+}
+
 // Dim light at night. Minutes since midnight; the same start and end means never.
 inline bool is_night(int now, int start, int end) {
   if (now < 0 || start == end)

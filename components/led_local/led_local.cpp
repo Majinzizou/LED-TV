@@ -52,7 +52,7 @@ void LedLocal::handleRequest(AsyncWebServerRequest *request) {
   const char *body = static_cast<const char *>(request->_tempObject);
   if (request->method() != HTTP_POST || request->getHeader("X-Led") == nullptr) {
     request->send(403);
-  } else if (body == nullptr || body[0] != '[') {
+  } else if (body == nullptr || !whole_list(body)) {
     request->send(400);
   } else {
     strncpy(this->moods_.text, body, MAX_MOODS);

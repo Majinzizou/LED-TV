@@ -155,6 +155,8 @@ class SyncBox : public Component {
   Color progress_color(size_t zone, float done, Progress state) const;
   void show_progress(float done, Progress state = LOADING);
   void end_progress();
+  // The bar keeps the strip for itself. It lets go after 3 s without news, so that nothing can freeze the LEDs.
+  bool showing_progress() const { return this->progress_on_ && millis() - this->progress_ms_ < 3000U; }
   // Dims every mode at night, on top of the other settings.
   void set_night(float level) {
     if (level == this->night_)
@@ -329,6 +331,8 @@ class SyncBox : public Component {
   uint8_t strip_zones_{28};
   // One bit per zone. Read by the strip worker; one aligned word, so no lock is needed.
   volatile uint32_t lit_zones_{0};
+  uint32_t progress_ms_{0};
+  bool progress_on_{false};
   uint32_t zones_off_{0};
   uint8_t test_block_{0};
   float width_cm_{71}, height_cm_{40}, start_cm_{0}, strip_cm_{260};

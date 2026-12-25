@@ -552,6 +552,8 @@ Color SyncBox::progress_color(size_t zone, float done, Progress state) const {
 }
 
 void SyncBox::show_progress(float done, Progress state) {
+  this->progress_on_ = true;
+  this->progress_ms_ = millis();
   std::vector<uint8_t> rgb(this->total_segments() * 3U, 0);
   for (size_t i = 0; i < this->total_segments(); i++) {
     const Color c = this->progress_color(i, done, state);
@@ -563,6 +565,10 @@ void SyncBox::show_progress(float done, Progress state) {
 }
 
 void SyncBox::end_progress() {
+  this->progress_on_ = false;
+  // show_progress() stopped the strip task. A new clock starts it again; otherwise fades would stay coarser until the next mode change.
+  this->stop_strip_timer_();
+  this->strip_output_period_us_ = 0;
   if (this->light_ != nullptr && this->light_->is_on()) {
     this->output_active_ = false;
     this->light_->refresh();
@@ -1791,7 +1797,7 @@ void SyncBoxLight::render_animation() {
 }
 
 void SyncBoxLight::write_precision_(bool force) {
-  if (!this->is_on() || this->parent_ == nullptr || this->output_rgb_.empty())
+  if (!this->is_on() || this->parent_ == nullptr || this->output_rgb_.empty() || this->parent_->showing_progress())
     return;
   const uint32_t now = micros();
   if (this->max_refresh_rate_ != 0 && now - this->last_refresh_ < this->max_refresh_rate_)
