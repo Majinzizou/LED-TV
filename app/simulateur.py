@@ -16,7 +16,7 @@ NUM = {"Paint speed": (5, 1, 9), "Schedule on": (1140, 0, 1439), "Schedule off":
        **{f"Color: mix {a} into {b}": (0, 0, 40) for a, b in ("RG", "RB", "GR", "GB", "BR", "BG")},
        "Ambilight brightness": (100, 1, 100), "Ambilight power": (100, 50, 300), "Night level": (0, 0, 100), "Night start": (1320, 0, 1439), "Night end": (420, 0, 1439), "Ambilight smoothing": (0, 0, 500), "Color: saturation": (1.5, .5, 2.5), "HDMI: sampling depth": (2, 1, 8),
        "Color: white balance R": (1, .5, 1.5), "Color: white balance G": (1, .5, 1.5),
-       "Color: white balance B": (.85, .5, 1.5), "Layout width": (71, 20, 160), "Layout height": (40, 12, 95),
+       "Color: white balance B": (.85, .5, 1.5), **{f"Wall {n}": (100, 30, 100) for n in ("sides R", "sides G", "sides B", "top level")}, "Layout width": (71, 20, 160), "Layout height": (40, 12, 95),
        "Layout start": (0, -30, 60), "Layout strip length": (260, 200, 320), "Layout zones off A": (0, 0, 16383),
        "Layout zones off B": (0, 0, 16383), "Auto off delay": (5, 0, 60), "Sleep timer": (0, 0, 240),
        "Test block": (0, 0, 30), "Standby level": (0, 0, 40), "Standby hue": (25, 0, 359), "HDR reference white": (203, 80, 400), "HDR saturation": (1.1, .5, 2.5), "HDR contrast": (1.2, 1, 2)}

@@ -50,6 +50,13 @@ class Steady {
   std::vector<int8_t> run_;
 };
 
+// Evens out the wall: a painted side does not send the light back like the part above the TV.
+// Gains only lower a channel, so nothing can clip.
+struct Wall {
+  float sides[3]{1.0f, 1.0f, 1.0f}, top{1.0f};
+  float gain(bool is_top, size_t channel) const { return is_top ? this->top : this->sides[channel]; }
+};
+
 // At 10 pictures per second, small changes shown at once look like stairs: glide over them for a part of the period.
 // Anything the eye would notice as an event (cut, flash, fast move) gets 0 and is shown at once.
 inline uint32_t glide_us(const std::vector<float> &from, const std::vector<float> &to, uint32_t period) {

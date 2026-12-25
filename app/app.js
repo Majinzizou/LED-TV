@@ -110,6 +110,13 @@ Mes ambiances|My moods|Mis ambientes|Meine Stimmungen
 Nom, par exemple Course|Name, for example Racing|Nombre, por ejemplo Carreras|Name, zum Beispiel Rennen
 Nom de l’ambiance|Mood name|Nombre del ambiente|Name der Stimmung
 Enregistrer|Save|Guardar|Speichern
+Couleur du mur|Wall colour|Color de la pared|Wandfarbe
+Si les côtés et le haut n’ont pas la même peinture|If the sides and the top are painted differently|Si los lados y la parte de arriba tienen pinturas distintas|Wenn Seiten und oben verschieden gestrichen sind
+Côtés : rouge|Sides: red|Lados: rojo|Seiten: Rot
+Côtés : vert|Sides: green|Lados: verde|Seiten: Grün
+Côtés : bleu|Sides: blue|Lados: azul|Seiten: Blau
+Haut : lumière|Top: light|Arriba: luz|Oben: Licht
+Choisis du blanc dans « Couleur ». Mur bleuté sur les côtés : baisse le bleu, puis un peu le vert. Trop de lumière en haut : baisse le haut.|Choose white in “Colour”. Bluish wall on the sides: lower blue, then green a little. Too much light at the top: lower the top.|Elige blanco en «Color». Pared azulada en los lados: baja el azul y luego un poco el verde. Demasiada luz arriba: baja la parte de arriba.|Wähle Weiß unter „Farbe“. Bläuliche Wand an den Seiten: Blau senken, dann etwas Grün. Zu viel Licht oben: oben senken.
 Remettre à zéro|Reset|Restablecer|Zurücksetzen
 Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.|These settings affect screen following. Smoothness at 0: the least possible delay. Raise it a little if the light jumps.|Estos ajustes afectan al seguimiento de la pantalla. Suavidad a 0: el menor retraso posible. Súbela un poco si la luz da saltos.|Diese Einstellungen wirken auf die Bildfolge. Sanftheit auf 0: die geringste mögliche Verzögerung. Erhöhe sie etwas, wenn das Licht springt.
 Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.|Thin edge: the LEDs follow details better. Wide edge: colours move less. The size shown is for the left and right sides.|Borde fino: las LED siguen mejor los detalles. Borde ancho: los colores cambian menos. El tamaño indicado es el de los lados izquierdo y derecho.|Schmaler Rand: Die LEDs folgen Details besser. Breiter Rand: Die Farben bewegen sich weniger. Die Größe gilt für die linke und rechte Seite.
@@ -341,6 +348,7 @@ const TUNE = [['Color: saturation', tr('Intensité des couleurs, hors HDR'), 1.5
   ['HDMI: sampling depth', tr('Bord de l’image utilisé'), 2]];
 const LIM = {'Color: saturation': [.5, 2.5, .1], 'Color: white balance R': [.5, 1.5, .02],
   'Color: white balance G': [.5, 1.5, .02], 'Color: white balance B': [.5, 1.5, .02], 'Ambilight smoothing': [0, 500, 5], 'HDMI: sampling depth': [1, 6, 1]};
+const WALL = [['Wall sides R', tr('Côtés : rouge')], ['Wall sides G', tr('Côtés : vert')], ['Wall sides B', tr('Côtés : bleu')], ['Wall top level', tr('Haut : lumière')]];
 const DIMS = {width: ['Layout width', tr('Largeur du ruban en haut'), 71, 20, 160], height: ['Layout height', tr('Hauteur des côtés'), 40, 12, 95],
   start: ['Layout start', tr('Départ au-dessus du coin du bas'), 0, -30, 60], len: ['Layout strip length', tr('Longueur totale du ruban'), 260, 200, 320]};
 const dim = k => { const v = num(DIMS[k][0]); return isNaN(v) ? DIMS[k][2] : v; };
@@ -375,8 +383,8 @@ const SIRI = [[tr('Allume les LED'), 'turn_on'], [tr('Éteins les LED'), 'turn_o
 const siriUrl = i => 'http://hdmi-syncbox.local/light/TV%20Backlight/' + SIRI[i][1];
 const NL = 'Night level', NS = 'Night start', NE = 'Night end', SO = 'Schedule on', SF = 'Schedule off', TC = 'Test colour';
 const SWS = ['Ambilight auto power', 'Ambilight steady', 'Schedule'];
-const SAVED = (version = 5) => [...(version > 4 ? [GB, ...MIX, SO, SF] : []), ...(version > 2 ? [PW, NL, NS, NE] : []), ...TUNE.map(t => t[0]), BL, 'HDR reference white', 'HDR saturation', 'HDR contrast', 'Auto off delay', 'Standby level', 'Standby hue', ...Object.values(DIMS).map(d => d[0]), 'Layout zones off A', 'Layout zones off B'];
-const RANGE = {...LIM, [PW]: [50, 300], [PS]: [1, 9], [NL]: [0, 100], [NS]: [0, 1439], [NE]: [0, 1439], [SO]: [0, 1439], [SF]: [0, 1439], [GB]: [.6, 2.5], ...Object.fromEntries(MIX.map(m => [m, [0, 40]])), 'Ambilight brightness': [1, 100], 'HDR reference white': [80, 400], 'HDR saturation': [.5, 2.5], 'HDR contrast': [1, 2], 'Auto off delay': [0, 60],
+const SAVED = (version = 6) => [...(version > 5 ? WALL.map(w => w[0]) : []), ...(version > 4 ? [GB, ...MIX, SO, SF] : []), ...(version > 2 ? [PW, NL, NS, NE] : []), ...TUNE.map(t => t[0]), BL, 'HDR reference white', 'HDR saturation', 'HDR contrast', 'Auto off delay', 'Standby level', 'Standby hue', ...Object.values(DIMS).map(d => d[0]), 'Layout zones off A', 'Layout zones off B'];
+const RANGE = {...LIM, ...Object.fromEntries(WALL.map(w => [w[0], [30, 100]])), [PW]: [50, 300], [PS]: [1, 9], [NL]: [0, 100], [NS]: [0, 1439], [NE]: [0, 1439], [SO]: [0, 1439], [SF]: [0, 1439], [GB]: [.6, 2.5], ...Object.fromEntries(MIX.map(m => [m, [0, 40]])), 'Ambilight brightness': [1, 100], 'HDR reference white': [80, 400], 'HDR saturation': [.5, 2.5], 'HDR contrast': [1, 2], 'Auto off delay': [0, 60],
   'Standby level': [0, 40], 'Standby hue': [0, 359], ...Object.fromEntries(Object.values(DIMS).map(d => [d[0], d.slice(3)])), 'Layout zones off A': [0, 16383], 'Layout zones off B': [0, 16383]};
 const okNum = (n, v) => typeof v === 'number' && Number.isFinite(v) && !!RANGE[n] && v >= RANGE[n][0] && v <= RANGE[n][1];
 const MAX_MOODS = 12;
@@ -424,7 +432,7 @@ function readBackup(text) {
   let d;
   try { d = JSON.parse(text); } catch { return tr('Ce fichier est abîmé. Rien n’a été changé.'); }
   if (d?.led_tv === 1) return tr('Cette sauvegarde vient d’une ancienne version. Rien n’a été changé : refais une sauvegarde.');
-  if (![2, 3, 4, 5].includes(d?.led_tv)) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
+  if (![2, 3, 4, 5, 6].includes(d?.led_tv)) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
   const ok = typeof d.cable_right === 'boolean' && (d.led_tv < 4 || typeof d.auto === 'boolean') && (d.led_tv < 5 || Array.isArray(d.sw) && d.sw.length === SWS.length && d.sw.every(v => typeof v === 'boolean') && ['Game', 'Film'].includes(d.profile)) && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED(d.led_tv).every(n => okNum(n, d.n[n]));
   if (!ok || d.sum !== backupSum(d)) return tr('Ce fichier est incomplet ou abîmé. Rien n’a été changé.');
   return {led_tv: d.led_tv, auto: d.auto === true, sw: d.sw, profile: d.profile, cable_right: d.cable_right, hdr: d.hdr, n: d.n, moods: d.moods.map(cleanMood).filter(Boolean).slice(0, MAX_MOODS)};
@@ -628,7 +636,7 @@ ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur
 </div>
 <div class=view id=v-set hidden>
 <section id=autos><h2>${tr('Réglages du suivi')}</h2>${seg('auto1', [['data-a=1', tr('Automatiques')], ['data-a=0', tr('Les miens')]])}<div id=profrow>${seg('prof', [['data-f=Game', tr('Jeu')], ['data-f=Film', tr('Film')]])}</div><p class=mut id=autoh></p></section>
-<section><h2>${tr('Image')}</h2><div class=list>${go('white', tr('Régler les couleurs'), tr('Blanc, gris, rouge, vert et bleu'))}${go('tune', tr('Couleurs et douceur'))}</div></section>
+<section><h2>${tr('Image')}</h2><div class=list>${go('white', tr('Régler les couleurs'), tr('Blanc, gris, rouge, vert et bleu'))}${go('wall', tr('Couleur du mur'), tr('Si les côtés et le haut n’ont pas la même peinture'))}${go('tune', tr('Couleurs et douceur'))}</div></section>
 <section><h2>${tr('Mode HDR')}</h2>${seg('hdrm', [['data-r=Auto', 'Auto'], ['data-r=HDR', 'HDR'], ['data-r=SDR', 'SDR']])}
 <div class=list><div class=li><span>${tr('Utilisé en ce moment')}</span><output id=hdrnow></output></div><label class=sl><span class=row>${tr('Blanc de référence')}<output id=hwo></output></span><input type=range id=hw min=80 max=400 step=1></label><label class=sl><span class=row>${tr('Intensité des couleurs en HDR')}<output id=hso></output></span><input type=range id=hs min=.5 max=2.5 step=.1></label><label class=sl><span class=row>${tr('Contraste en HDR')}<output id=hco></output></span><input type=range id=hc min=1 max=2 step=.05></label></div>
 <p class=mut id=hdrh></p></section>
@@ -653,6 +661,7 @@ ${sheet('moods', tr('Mes ambiances'), `<p class=mut>${tr('Garde les réglages ac
 ${sheet('guide', tr('Guide de pose'), '<div class=list><ol id=steps></ol></div>')}
 ${sheet('map', tr('Où va chaque bloc'), '<div class=list><table id=map></table></div>')}
 ${sheet('white', tr('Régler les couleurs'), `<p class=mut>${tr('Les LED montrent la couleur choisie. Éteins la lampe, mets la luminosité du téléphone à fond, puis compare le mur avec le carré. Commence par le blanc.')}</p>${seg('tcol', COLOURS.map(([t], i) => [`data-c=${i}`, t]))}<div id=patch></div><div class=chips id=white></div><p class=mut id=wnow></p><button id=wreset style="background:var(--card)">${tr('Remettre à zéro')}</button>`)}
+${sheet('wall', tr('Couleur du mur'), `<p class=mut>${tr('Choisis du blanc dans « Couleur ». Mur bleuté sur les côtés : baisse le bleu, puis un peu le vert. Trop de lumière en haut : baisse le haut.')}</p><div class=list>${WALL.map(([, t], i) => `<label class=sl><span class=row>${t}<output id=w${i}></output></span><input type=range data-w-all=${i} min=30 max=100 step=1></label>`).join('')}</div><button id=wallrst style="background:var(--card)">${tr('Remettre à zéro')}</button>`)}
 ${sheet('tune', tr('Couleurs et douceur'), `<p class=mut>${tr('Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.')}</p><div class=list>${TUNE.map(([n, t], i) => `<label class=sl><span class=row>${t}<output id=t${i}></output></span><input type=range data-t=${i} min=${LIM[n][0]} max=${LIM[n][1]} step=${LIM[n][2]}></label>`).join('')}</div><div class=list>${[[SWS[0], tr('Puissance automatique'), tr('Monte un peu les scènes sombres, calme les très claires')], [SWS[1], tr('Anti-scintillement'), tr('Calme les petits tremblements, sans retarder les grands changements')]].map(([n, t, h]) => `<button class=li data-sw="${n}"><span>${t}<small>${h}</small></span><output></output></button>`).join('')}</div><p class=mut>${tr('Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.')}</p><button id=rst style="background:var(--card)">${tr('Remettre les réglages de départ')}</button>`)}
 ${sheet('phone', tr('iPhone et Siri'), `<p class=mut>${tr('Pour l’avoir comme une appli : ouvre cette page dans Safari, touche Partager, puis « Sur l’écran d’accueil ».')}</p><h2>${tr('Avec Siri')}</h2><p class=mut>${tr('Choisis une action et copie son adresse.')}</p><div class=row><select id=sirisel aria-label="${tr('Action pour Siri')}" style="flex:1">${SIRI.map(([t], i) => `<option value=${i}>${t}</option>`).join('')}</select><button id=siricopy>${tr('Copier')}</button></div><p class=mut id=sirimsg role=status style="overflow-wrap:anywhere"></p><p class=mut>${tr('Dans l’appli Raccourcis : crée un raccourci, ajoute « Obtenir le contenu de l’URL » et colle l’adresse. Déplie l’action, puis mets la méthode sur POST. Donne-lui un nom, par exemple « {0} », puis dis « Dis Siri » et ce nom. Fais un raccourci par action. Ça marche seulement sur le Wi-Fi de la maison.', '<span id=siriname></span>')}</p>`)}
 ${sheet('diag', tr('Diagnostic'), '<div class=list><table id=dg></table></div><p class=mut id=dgh></p>')}
@@ -830,6 +839,10 @@ function draw() {
     if (!drag.has('t' + i)) e.value = v;
     $('#t' + i).textContent = isNaN(v) ? '' : i === 4 ? v + ' ms' : i === 5 ? tr('environ {0} cm', Math.round(dim('width') * v / 16)) : pc(v * 100);
   });
+  WALL.forEach(([n], i) => {
+    if (!drag.has('w' + i)) $(`[data-w-all="${i}"]`).value = num(n);
+    $('#w' + i).textContent = isNaN(num(n)) ? '' : pc(num(n));
+  });
   odd(isOn, m, sig);
   diag();
   $('#wnow').textContent = tr('Chaque appui corrige un peu. En ce moment : rouge {0}, vert {1}, bleu {2}.', ...'RGB'.split('').map(c => pc(num(WB + c) * 100))).replaceAll('NaN', '–');
@@ -861,7 +874,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.8';
+const VERSION = '3.9';
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
   const up = boot ? (Date.now() - boot) / 60000 : NaN, has = x => typeof x === 'number' && isFinite(x);
@@ -1263,6 +1276,8 @@ slider($('#br'), 'br', v => {
   else { const b = Math.round(v * 2.55); on({brightness: b}, {brightness: b}); }
 });
 TUNE.forEach(([n], i) => slider($(`[data-t="${i}"]`), 't' + i, v => setNum(n, +v)));
+WALL.forEach(([n], i) => slider($(`[data-w-all="${i}"]`), 'w' + i, v => setNum(n, +v)));
+$('#wallrst').onclick = () => WALL.forEach(([n]) => setNum(n, 100));
 $('#rst').onclick = () => TUNE.forEach(([n, , v]) => setNum(n, v));
 $('#undo').onclick = () => {
   const p = past;
@@ -1458,7 +1473,7 @@ $('#siricopy').onclick = () => {
   t.remove();
 };
 $('#exp').onclick = () => {
-  const d = {led_tv: 5, auto: isAuto(), sw: SWS.map(isSw), profile: profile(), cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
+  const d = {led_tv: 6, auto: isAuto(), sw: SWS.map(isSw), profile: profile(), cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
   if (!SAVED().every(n => okNum(n, d.n[n]))) { $('#bk').textContent = tr('Le boîtier n’a pas encore tout envoyé. Réessaie dans quelques secondes.'); return; }
   d.sum = backupSum(d);
   const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'})), download: 'led-tv-reglages.json'});

@@ -46,6 +46,10 @@ function draw() {
     if (!drag.has('t' + i)) e.value = v;
     $('#t' + i).textContent = isNaN(v) ? '' : i === 4 ? v + ' ms' : i === 5 ? tr('environ {0} cm', Math.round(dim('width') * v / 16)) : pc(v * 100);
   });
+  WALL.forEach(([n], i) => {
+    if (!drag.has('w' + i)) $(`[data-w-all="${i}"]`).value = num(n);
+    $('#w' + i).textContent = isNaN(num(n)) ? '' : pc(num(n));
+  });
   odd(isOn, m, sig);
   diag();
   $('#wnow').textContent = tr('Chaque appui corrige un peu. En ce moment : rouge {0}, vert {1}, bleu {2}.', ...'RGB'.split('').map(c => pc(num(WB + c) * 100))).replaceAll('NaN', '–');
@@ -79,7 +83,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.8';
+const VERSION = '3.9';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';

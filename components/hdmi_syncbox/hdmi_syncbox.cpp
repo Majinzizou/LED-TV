@@ -1839,6 +1839,7 @@ void SyncBoxLight::write_precision_(bool force) {
     float target = fading_off ? 0.0f : std::clamp(this->vid_f_[i] * manual_gain * power_level, 0.0f, 255.0f);
     if (animation)
       target = 255.0f * this->state_parent_->gamma_correct_lut(target / 255.0f);
+    target *= this->parent_->wall_gain(i / 3, i % 3);
     const float v = blend < 1.0f ? this->fade_from_[i] + (target - this->fade_from_[i]) * blend : target;
     this->rendered_[i] = v;
     this->strip_target_levels_[i] = static_cast<uint16_t>(v * 256.0f + 0.5f);

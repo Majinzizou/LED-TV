@@ -92,6 +92,7 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   power_save_mode: none
+  post_connect_roaming: false  # Le boitier ne bouge pas : chercher un autre Wi-Fi couperait le sien un instant.
   reboot_timeout: 0s
   ap:
     ssid: "${name}-fallback"
@@ -752,6 +753,70 @@ number:
     step: 0.02
     on_value:
       - lambda: id(box).set_wb_channel(2, x);
+  - platform: template
+    name: "Wall sides R"
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_color
+      sorting_weight: 31
+    id: wall_r
+    optimistic: true
+    restore_value: true
+    initial_value: 100
+    min_value: 30
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    on_value:
+      - lambda: id(box).set_wall(0, x / 100.0f);
+  - platform: template
+    name: "Wall sides G"
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_color
+      sorting_weight: 32
+    id: wall_g
+    optimistic: true
+    restore_value: true
+    initial_value: 100
+    min_value: 30
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    on_value:
+      - lambda: id(box).set_wall(1, x / 100.0f);
+  - platform: template
+    name: "Wall sides B"
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_color
+      sorting_weight: 33
+    id: wall_b
+    optimistic: true
+    restore_value: true
+    initial_value: 100
+    min_value: 30
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    on_value:
+      - lambda: id(box).set_wall(2, x / 100.0f);
+  - platform: template
+    name: "Wall top level"
+    entity_category: config
+    web_server:
+      sorting_group_id: grp_color
+      sorting_weight: 34
+    id: wall_top
+    optimistic: true
+    restore_value: true
+    initial_value: 100
+    min_value: 30
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    on_value:
+      - lambda: id(box).set_wall(3, x / 100.0f);
   - platform: template
     name: "Color: gamma"
     entity_category: config

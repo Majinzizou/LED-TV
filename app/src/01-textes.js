@@ -111,6 +111,13 @@ Mes ambiances|My moods|Mis ambientes|Meine Stimmungen
 Nom, par exemple Course|Name, for example Racing|Nombre, por ejemplo Carreras|Name, zum Beispiel Rennen
 Nom de l’ambiance|Mood name|Nombre del ambiente|Name der Stimmung
 Enregistrer|Save|Guardar|Speichern
+Couleur du mur|Wall colour|Color de la pared|Wandfarbe
+Si les côtés et le haut n’ont pas la même peinture|If the sides and the top are painted differently|Si los lados y la parte de arriba tienen pinturas distintas|Wenn Seiten und oben verschieden gestrichen sind
+Côtés : rouge|Sides: red|Lados: rojo|Seiten: Rot
+Côtés : vert|Sides: green|Lados: verde|Seiten: Grün
+Côtés : bleu|Sides: blue|Lados: azul|Seiten: Blau
+Haut : lumière|Top: light|Arriba: luz|Oben: Licht
+Choisis du blanc dans « Couleur ». Mur bleuté sur les côtés : baisse le bleu, puis un peu le vert. Trop de lumière en haut : baisse le haut.|Choose white in “Colour”. Bluish wall on the sides: lower blue, then green a little. Too much light at the top: lower the top.|Elige blanco en «Color». Pared azulada en los lados: baja el azul y luego un poco el verde. Demasiada luz arriba: baja la parte de arriba.|Wähle Weiß unter „Farbe“. Bläuliche Wand an den Seiten: Blau senken, dann etwas Grün. Zu viel Licht oben: oben senken.
 Remettre à zéro|Reset|Restablecer|Zurücksetzen
 Ces réglages agissent sur le suivi de l’écran. Douceur à 0 : le moins de retard possible. Monte-la un peu si la lumière saute.|These settings affect screen following. Smoothness at 0: the least possible delay. Raise it a little if the light jumps.|Estos ajustes afectan al seguimiento de la pantalla. Suavidad a 0: el menor retraso posible. Súbela un poco si la luz da saltos.|Diese Einstellungen wirken auf die Bildfolge. Sanftheit auf 0: die geringste mögliche Verzögerung. Erhöhe sie etwas, wenn das Licht springt.
 Bord fin : les LED suivent mieux les détails. Bord large : les couleurs bougent moins. La taille affichée est celle des côtés gauche et droit.|Thin edge: the LEDs follow details better. Wide edge: colours move less. The size shown is for the left and right sides.|Borde fino: las LED siguen mejor los detalles. Borde ancho: los colores cambian menos. El tamaño indicado es el de los lados izquierdo y derecho.|Schmaler Rand: Die LEDs folgen Details besser. Breiter Rand: Die Farben bewegen sich weniger. Die Größe gilt für die linke und rechte Seite.

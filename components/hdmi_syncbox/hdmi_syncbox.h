@@ -243,6 +243,15 @@ class SyncBox : public Component {
   void set_signal_timeout(uint32_t ms) { this->signal_timeout_ms_ = ms; }
   void set_log_frames(bool b) { this->log_frames_ = b; }
   void set_interpolation(bool enabled);
+  // channel 0..2: sides of the wall, 3: above the TV.
+  void set_wall(uint8_t channel, float gain) {
+    (channel < 3 ? this->wall_.sides[channel] : this->wall_.top) = clamp(gain, 0.0f, 1.0f);
+    if (this->light_ != nullptr)
+      this->refresh_light_();
+  }
+  float wall_gain(size_t zone, size_t channel) const {
+    return zone < this->seq_.size() ? this->wall_.gain(this->seq_[zone].side == SIDE_TOP, channel) : 1.0f;
+  }
   void set_side_offset(uint8_t side, uint8_t cells) {
     if (side < 4)
       this->side_offset_[side] = cells;
@@ -384,6 +393,7 @@ class SyncBox : public Component {
   bool interpolation_{true};
   bool scene_cut_frame_{false};
   uint32_t glide_us_{0};
+  Wall wall_;
   std::vector<float> last_levels_;
   bool first_video_frame_{false};
   float saturation_{1.3f};

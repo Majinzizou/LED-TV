@@ -157,6 +157,8 @@ slider($('#br'), 'br', v => {
   else { const b = Math.round(v * 2.55); on({brightness: b}, {brightness: b}); }
 });
 TUNE.forEach(([n], i) => slider($(`[data-t="${i}"]`), 't' + i, v => setNum(n, +v)));
+WALL.forEach(([n], i) => slider($(`[data-w-all="${i}"]`), 'w' + i, v => setNum(n, +v)));
+$('#wallrst').onclick = () => WALL.forEach(([n]) => setNum(n, 100));
 $('#rst').onclick = () => TUNE.forEach(([n, , v]) => setNum(n, v));
 $('#undo').onclick = () => {
   const p = past;

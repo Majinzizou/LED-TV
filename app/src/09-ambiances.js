@@ -85,7 +85,7 @@ $('#siricopy').onclick = () => {
   t.remove();
 };
 $('#exp').onclick = () => {
-  const d = {led_tv: 5, auto: isAuto(), sw: SWS.map(isSw), profile: profile(), cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
+  const d = {led_tv: 6, auto: isAuto(), sw: SWS.map(isSw), profile: profile(), cable_right: right(), hdr: hdrMode(), n: Object.fromEntries(SAVED().map(n => [n, num(n)])), moods: store.get()};
   if (!SAVED().every(n => okNum(n, d.n[n]))) { $('#bk').textContent = tr('Le boîtier n’a pas encore tout envoyé. Réessaie dans quelques secondes.'); return; }
   d.sum = backupSum(d);
   const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'})), download: 'led-tv-reglages.json'});

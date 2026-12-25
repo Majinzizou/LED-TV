@@ -97,6 +97,8 @@ int main() {
     fprintf(stderr, "retard ajoute : douceur 120 = %u ms, 45 = %u ms, 0 = %u ms\n", before, middle, direct);
     OK("retard : douceur 0 immediate", direct == 0); OK("retard : ordre", middle > 50 && before > middle);
     OK("fondu 45 ms : une image", fade_us(100000, 45) >= 99000 && fade_us(100000, 200) == 100000 && fade_us(0, 45) == 0); OK("centre", centre_rise(100000, 0) == 1 && centre_rise(0, 0) == 1 && std::abs(centre_rise(100000, 45) - .5f) < .001f && centre_rise(100000, 300) == .5f); }
+  { Wall w; OK("mur : neutre au depart", w.gain(true, 0) == 1 && w.gain(false, 2) == 1); w.sides[2] = .86f; w.top = .85f;
+    OK("mur : le haut garde sa teinte", w.gain(true, 0) == .85f && w.gain(true, 1) == .85f && w.gain(true, 2) == .85f); OK("mur : cotes a part", w.gain(false, 0) == 1 && w.gain(false, 2) == .86f); }
   { // Glissement : doux si l'image change peu, nul des qu'un seul bloc change fort.
     std::vector<float> a(84, 100), b = a; auto g = [&](float v, bool one = false) { b = a; if (one) b[30] = v; else b.assign(84, v); return glide_us(a, b, 100000); };
     OK("glisse : calme", g(105) == 60000 && g(100) == 60000); OK("glisse : grand changement immediat", g(200) == 0 && g(20) == 0 && g(200, true) == 0);
