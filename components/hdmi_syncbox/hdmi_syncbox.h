@@ -496,6 +496,7 @@ class SyncBox : public Component {
   bool signal_{false};
   HdmiActivity hdmi_activity_;
   BlackHold black_hold_;
+  Hello hello_;
   uint32_t last_stats_ms_{0};
   uint32_t stats_frames_in_{0};
   uint32_t stats_frames_out_{0};

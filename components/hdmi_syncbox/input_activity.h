@@ -15,9 +15,36 @@ constexpr AmbilightSource select_ambilight_source(bool armed, bool hdmi, bool ud
   return hdmi ? AmbilightSource::HDMI : AmbilightSource::MANUAL;
 }
 
-inline std::array<float, 3> idle_color(bool follows_screen, const std::array<float, 3> &plain) {
-  return follows_screen ? std::array<float, 3>{} : plain;
+inline std::array<float, 3> idle_color(bool follows_screen, const std::array<float, 3> &plain, float hello = 0.0f) {
+  if (!follows_screen)
+    return plain;
+  return {plain[0] * hello, plain[1] * hello, plain[2] * hello};
 }
+
+// Switched on without a picture: a soft light answers the button for a moment, then the strip waits in the dark.
+// A picture lost along the way gets no such light.
+class Hello {
+ public:
+  void arm() { this->armed_ = true; }
+  void disarm() { this->armed_ = this->running_ = false; }
+  float level(uint32_t now) {
+    if (this->armed_) {
+      this->armed_ = false;
+      this->running_ = now >= BOOT_MS;  // After a power cut the console may be about to answer.
+      this->since_ = now;
+    }
+    const uint32_t age = now - this->since_;
+    if (!this->running_ || age >= HOLD_MS + FADE_MS)
+      this->running_ = false;
+    return !this->running_ ? 0.0f : age < HOLD_MS ? LEVEL : LEVEL * (HOLD_MS + FADE_MS - age) / FADE_MS;
+  }
+
+ private:
+  static constexpr uint32_t BOOT_MS = 15000, HOLD_MS = 2500, FADE_MS = 500;
+  static constexpr float LEVEL = 0.4f;
+  uint32_t since_{0};
+  bool armed_{false}, running_{false};
+};
 
 class UdpActivity {
  public:

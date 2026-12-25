@@ -238,6 +238,8 @@ void SyncBox::set_mode(SyncBoxMode mode) {
   if (mode == this->mode_)
     return;
   this->mode_ = mode;
+  if (mode == MODE_VIDEO)
+    this->hello_.arm();
   this->raw_activity_.reset();
   this->udp_cadence_ = {};
 }
@@ -409,6 +411,7 @@ bool SyncBox::strip_output_due_(uint32_t now, bool first) {
 void SyncBox::render_output_(bool clock_changed) {
   if (this->light_ == nullptr || !this->light_->is_on()) {
     this->output_active_ = false;
+    this->hello_.arm();
     return;
   }
 
@@ -425,7 +428,7 @@ void SyncBox::render_output_(bool clock_changed) {
   }
 
   // Following a screen that shows nothing (empty HDMI input, console off): dark, not the last plain colour.
-  const auto color = idle_color(this->mode_ == MODE_VIDEO, this->light_->normal_color());
+  const auto color = idle_color(this->mode_ == MODE_VIDEO, this->light_->normal_color(), this->hello_.level(millis()));
   for (size_t i = 0; i < this->aux_levels_.size(); i += 3)
     std::copy(color.begin(), color.end(), this->aux_levels_.begin() + i);
   this->light_->push_video_f(this->aux_levels_.data(), this->total_segments(), force);
@@ -1102,6 +1105,7 @@ void SyncBox::loop() {
     this->render_output_(clock_changed);
   } else if (this->light_ != nullptr) {
     this->output_active_ = false;
+    this->hello_.disarm();
     const bool udp = this->source_ == AmbilightSource::UDP;
     if (this->testing_colour() && (source_changed || now - this->test_colour_sent_ms_ >= 100U)) {
       this->publish_test_colour_(source_changed);

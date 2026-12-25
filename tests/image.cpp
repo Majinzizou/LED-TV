@@ -156,6 +156,11 @@ int main() {
       Bytes nuit(STOCK, 40); for (size_t i = 0; i < 40 * 3; i++) nuit[i] = 70; for (size_t i = 0; i < 6 * 3; i++) nuit[i] = 125;
       HdrDetector n; uint32_t at = 5000; for (int k = 0; k < 40; k++) n.observe(nuit.data(), STOCK / 3, 0, 1, 2, at += 100); OK("jeu sombre : HDR en 4 s", n.hdr());
       HdrDetector m; for (size_t i = 0; i < 6 * 3; i++) nuit[i] = 95; for (int k = 0; k < 300; k++) m.observe(nuit.data(), STOCK / 3, 0, 1, 2, at += 100); OK("scene sombre sans point clair : on ne decide rien", !m.hdr()); }
+    { Hello h; const uint32_t t0 = 60000; OK("signe : rien sans allumage", h.level(t0) == 0); h.arm(); OK("signe : tout de suite", h.level(t0) > 0.3f && h.level(t0 + 2400) > 0.3f);
+      const float half = h.level(t0 + 2750); OK("signe : s'eteint en douceur", half > 0.1f && half < 0.3f); OK("signe : puis noir", h.level(t0 + 3000) == 0 && h.level(t0 + 90000) == 0);
+      h.arm(); h.disarm(); OK("signe : pas quand l'image se perd", h.level(t0 + 100000) == 0); Hello b; b.arm(); OK("signe : pas au demarrage", b.level(3000) == 0 && b.level(20000) == 0);
+      Hello w; w.arm(); w.level(4294967000u); OK("signe : compteur qui repasse a zero", w.level(4294967000u + 1000u) > 0.3f && w.level(4294967000u + 4000u) == 0);
+      OK("signe : couleur fixe adoucie", idle_color(true, {200, 100, 0}, 0.4f)[0] == 80); }
     { Tv tv; const auto film = [] { return Frame(16, 16).paint([](int, int y) { return y < 2 || y > 13 ? 0 : 0x808080; }); };
       tv.show(film(), 5); now_ms_ += 1500; tv.show(film(), 40); OK("apres coupure : bandes du film retirees en 4 s", tv.crop_.y0 == 2 && tv.crop_.y1 == 13); }
     now += 1500; OK("noir apres coupure : on ne decide rien", feed(Bytes(STOCK, 0), 10000) == 0 && !d.hdr()); }
