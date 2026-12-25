@@ -424,7 +424,8 @@ void SyncBox::render_output_(bool clock_changed) {
     return;
   }
 
-  const auto color = this->light_->normal_color();
+  // Following a screen that shows nothing (empty HDMI input, console off): dark, not the last plain colour.
+  const auto color = idle_color(this->mode_ == MODE_VIDEO, this->light_->normal_color());
   for (size_t i = 0; i < this->aux_levels_.size(); i += 3)
     std::copy(color.begin(), color.end(), this->aux_levels_.begin() + i);
   this->light_->push_video_f(this->aux_levels_.data(), this->total_segments(), force);
@@ -665,8 +666,8 @@ std::string SyncBox::picture_stats() const {
   static const char *const VERDICTS[] = {"ignored", "doubt", "SDR", "HDR"};
   const auto &d = this->hdr_detector_;
   char buf[96];
-  snprintf(buf, sizeof(buf), "peak %u,%u,%u vivid %u,%u,%u looks %s, auto %s", d.peak[0], d.peak[1], d.peak[2],
-           d.vivid[0], d.vivid[1], d.vivid[2], VERDICTS[d.verdict], d.hdr() ? "HDR" : "SDR");
+  snprintf(buf, sizeof(buf), "peak %u,%u,%u wide %u vivid %u,%u,%u looks %s, auto %s", d.peak[0], d.peak[1], d.peak[2],
+           d.wide, d.vivid[0], d.vivid[1], d.vivid[2], VERDICTS[d.verdict], d.hdr() ? "HDR" : "SDR");
   return buf;
 }
 

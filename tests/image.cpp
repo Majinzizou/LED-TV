@@ -7,6 +7,7 @@
 #include "../components/hdmi_syncbox/frame_timing.h"
 #include "../components/hdmi_syncbox/hdr.h"
 #include "../components/hdmi_syncbox/hdr_detector.h"
+#include "../components/hdmi_syncbox/input_activity.h"
 #include "../components/hdmi_syncbox/picture.h"
 #include "../components/hdmi_syncbox/transfer.h"
 using namespace esphome::hdmi_syncbox;
@@ -141,6 +142,9 @@ int main() {
     now += 1500; t = feed(terne, 30000); OK("apres coupure : source SDR terne reconnue", !d.hdr() && t && t <= 6000);
     t = feed(hdr, 30000); OK("doute : le HDR peut revenir vite", d.hdr() && t <= 11000);
     now += 1500; feed(sdr, 30000);
+    now += 1500; feed(hdr, 30000); Bytes page(STOCK, 90); std::fill_n(page.begin(), 600, 179);
+    OK("apres coupure : page claire HDR (179) gardee en HDR", d.hdr() && feed(page, 15000) == 0 && d.hdr()); now += 1500; feed(sdr, 30000);
+    { const std::array<float, 3> white{255, 255, 255}; OK("entree vide : LED noires", idle_color(true, white)[0] == 0); OK("couleur fixe gardee", idle_color(false, white) == white); }
     { Tv tv; const auto film = [] { return Frame(16, 16).paint([](int, int y) { return y < 2 || y > 13 ? 0 : 0x808080; }); };
       tv.show(film(), 5); now_ms_ += 1500; tv.show(film(), 40); OK("apres coupure : bandes du film retirees en 4 s", tv.crop_.y0 == 2 && tv.crop_.y1 == 13); }
     now += 1500; OK("noir apres coupure : on ne decide rien", feed(Bytes(STOCK, 0), 10000) == 0 && !d.hdr()); }

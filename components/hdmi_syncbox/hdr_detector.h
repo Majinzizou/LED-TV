@@ -19,6 +19,7 @@ class HdrDetector {
   static constexpr uint32_t REENTER_MS = 60000;  // This source has already shown ordinary video.
   static constexpr int BRIGHT = 90, UNIFORM = 20;
   static constexpr int ENTER_PEAK = 175, ENTER_PURITY = 5;
+  static constexpr int WEAK_PEAK = 184;  // Measured peaks: up to 185 in HDR, on a single cell; 185 to 193 from a dull SDR source.
   static constexpr int LEAVE_PEAK = 215, LEAVE_PURITY = 7;
   enum Verdict : uint8_t { IGNORED, DOUBT, LIKE_SDR, LIKE_HDR };
 
@@ -27,6 +28,7 @@ class HdrDetector {
   // Last sample, for diagnostics.
   uint8_t peak[3]{}, vivid[3]{};
   Verdict verdict{IGNORED};
+  uint16_t wide{0};  // Cells brighter than an HDR white page.
 
   // Returns true when the mode changes.
   bool observe(const uint8_t *p, size_t cells, uint8_t ir, uint8_t ig, uint8_t ib, uint32_t now) {
@@ -55,7 +57,7 @@ class HdrDetector {
         this->leave_ = 0;
         return true;
       }
-    } else if (this->verdict == DOUBT && this->hdr_ && this->fresh_ && this->near_ * 32 >= cells) {
+    } else if (this->verdict == DOUBT && this->hdr_ && this->fresh_ && this->wide * 32 >= cells) {
       // Too bright over a wide area for HDR, not enough to be sure. Not remembered as SDR: HDR may come back at once.
       this->enter_ = 0;
       if ((this->leave_ += dt) >= WEAK_LEAVE_MS) {
@@ -76,7 +78,7 @@ class HdrDetector {
 
  protected:
   Verdict judge_(const uint8_t *p, size_t cells, uint8_t ir, uint8_t ig, uint8_t ib) {
-    size_t bright = 0, near_sdr = 0, sure_sdr = 0;
+    size_t bright = 0, near_sdr = 0, sure_sdr = 0, above = 0;
     int top = -1, best = -1, low[3] = {255, 255, 255}, high[3] = {0, 0, 0};
     for (size_t i = 0; i < cells; i++, p += 3) {
       const int c[3] = {p[ir], p[ig], p[ib]};
@@ -100,15 +102,15 @@ class HdrDetector {
       // A wide-gamut HDR red also loses its blue entirely, but keeps about half as much green.
       const bool wide_red = hi == c[0] && mid * 20 >= hi * 8 && mid * 20 <= hi * 13;
       near_sdr += hi > ENTER_PEAK || (lo * ENTER_PURITY < hi && !wide_red);
+      above += hi >= WEAK_PEAK;
       sure_sdr += hi >= LEAVE_PEAK || (lo * LEAVE_PURITY < hi && !wide_red);
     }
-    this->near_ = near_sdr;
+    this->wide = above;
     const int spread = std::max(high[0] - low[0], std::max(high[1] - low[1], high[2] - low[2]));
     if (bright * 8 < cells || spread < UNIFORM)
       return IGNORED;
     return sure_sdr >= 2 ? LIKE_SDR : near_sdr == 0 ? LIKE_HDR : DOUBT;
   }
-  size_t near_{0};  // Cells brighter or purer than HDR usually gives.
   uint32_t last_frame_{0}, last_sample_{0};
   uint32_t enter_{0}, leave_{0}, fresh_since_{0};
   bool hdr_{false}, seen_sdr_{false}, fresh_{false};

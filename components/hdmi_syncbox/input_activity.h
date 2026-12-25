@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace esphome::hdmi_syncbox {
@@ -12,6 +13,10 @@ constexpr AmbilightSource select_ambilight_source(bool armed, bool hdmi, bool ud
   if (udp)
     return AmbilightSource::UDP;
   return hdmi ? AmbilightSource::HDMI : AmbilightSource::MANUAL;
+}
+
+inline std::array<float, 3> idle_color(bool follows_screen, const std::array<float, 3> &plain) {
+  return follows_screen ? std::array<float, 3>{} : plain;
 }
 
 class UdpActivity {
