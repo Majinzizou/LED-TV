@@ -145,6 +145,13 @@ int main() {
     now += 1500; feed(hdr, 30000); Bytes page(STOCK, 90); std::fill_n(page.begin(), 600, 179);
     OK("apres coupure : page claire HDR (179) gardee en HDR", d.hdr() && feed(page, 15000) == 0 && d.hdr()); now += 1500; feed(sdr, 30000);
     { const std::array<float, 3> white{255, 255, 255}; OK("entree vide : LED noires", idle_color(true, white)[0] == 0); OK("couleur fixe gardee", idle_color(false, white) == white); }
+    { // Scenes sombres : la purete des couleurs departage. Moitie grise, moitie coloree.
+      const auto scene = [&](int r, int g, int b, int grey = 100) { Bytes x(STOCK, uint8_t(grey)); for (size_t i = 0; i < STOCK / 2; i += 3) { x[i] = r; x[i + 1] = g; x[i + 2] = b; } return x; };
+      HdrDetector n; uint32_t at = 5000; const auto play = [&](const Bytes &x, uint32_t ms) { for (uint32_t k = 0; k < ms; k += 100) n.observe(x.data(), STOCK / 3, 0, 1, 2, at += 100); return n.hdr(); };
+      OK("film sombre SDR : pas pris pour du HDR", !play(scene(14, 60, 120), 30000)); OK("SDR deja vu : une scene grise n'y change rien", !play(scene(140, 120, 100), 30000));
+      at += 1500; OK("jeu HDR colore reconnu", play(scene(140, 110, 70), 8000)); OK("HDR : rouge vif garde", play(scene(140, 70, 0), 30000)); OK("HDR : bleu mesure sur la console garde", play(scene(67, 38, 159), 30000));
+      at += 1500; OK("film tres sombre apres la console : SDR", !play(scene(6, 40, 80, 60), 4000));
+      at += 1500; play(scene(140, 110, 70), 8000); at += 1500; OK("couleurs un peu trop pures apres la console : SDR", !play(scene(20, 60, 100), 6000)); }
     { Tv tv; const auto film = [] { return Frame(16, 16).paint([](int, int y) { return y < 2 || y > 13 ? 0 : 0x808080; }); };
       tv.show(film(), 5); now_ms_ += 1500; tv.show(film(), 40); OK("apres coupure : bandes du film retirees en 4 s", tv.crop_.y0 == 2 && tv.crop_.y1 == 13); }
     now += 1500; OK("noir apres coupure : on ne decide rien", feed(Bytes(STOCK, 0), 10000) == 0 && !d.hdr()); }
