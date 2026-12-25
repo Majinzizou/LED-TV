@@ -167,6 +167,10 @@ class H(BaseHTTPRequestHandler):
                 v = not etat["binary_sensor/HDMI signal"]["value"]
                 change("binary_sensor/HDMI signal", state="ON" if v else "OFF", value=v)
             return self.rep(200)
+        if u.path == "/demo/coupures":
+            with verrou:
+                change("sensor/Picture cuts", state="9999", value=9999)  # Allume depuis 100 jours ici.
+            return self.rep(200)
         if u.path == "/demo/hdr":
             with verrou:
                 v = not etat["binary_sensor/HDR picture"]["value"]

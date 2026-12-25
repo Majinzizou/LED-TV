@@ -168,7 +168,9 @@ Allumé depuis|On for|Encendida desde hace|Eingeschaltet seit
 {0} jours|{0} days|{0} días|{0} Tagen
 Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.|Check that the box is plugged in and that this phone is on your home Wi-Fi.|Comprueba que la caja esté enchufada y que este teléfono use el Wi-Fi de casa.|Prüfe, ob die Box Strom hat und dieses Handy im WLAN zu Hause ist.
 Le Wi-Fi est faible : rapproche la box, ou le boîtier.|The Wi-Fi is weak: move the router or the box closer.|El Wi-Fi es débil: acerca el router o la caja.|Das WLAN ist schwach: Stelle den Router oder die Box näher.
-Allume la console et vérifie que son câble HDMI passe par le boîtier.|Turn on the console and check that its HDMI cable goes through the box.|Enciende la consola y comprueba que su cable HDMI pase por la caja.|Schalte die Konsole ein und prüfe, ob ihr HDMI-Kabel durch die Box läuft.
+Allume l’appareil, puis vérifie son câble HDMI ou l’entrée choisie sur l’adaptateur.|Turn on the device, then check its HDMI cable or the input selected on the switch.|Enciende el aparato y comprueba su cable HDMI o la entrada elegida en el adaptador.|Schalte das Gerät ein und prüfe sein HDMI-Kabel oder den gewählten Eingang am Umschalter.
+Pas d’image : les LED attendent, éteintes.|No picture: the LEDs wait, switched off.|Sin imagen: las LED esperan apagadas.|Kein Bild: Die LEDs warten ausgeschaltet.
+Changer d’entrée sur un adaptateur HDMI compte aussi comme une coupure. Sinon :|Changing the input on an HDMI switch also counts as a cut. Otherwise:|Cambiar de entrada en un adaptador HDMI también cuenta como corte. Si no:|Ein Wechsel des Eingangs am HDMI-Umschalter zählt auch als Ausfall. Sonst:
 L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».|The picture cuts out often: try another HDMI cable, short and marked “Ultra High Speed”.|La imagen se corta a menudo: prueba otro cable HDMI, corto y con la marca «Ultra High Speed».|Das Bild fällt oft aus: Probiere ein anderes, kurzes HDMI-Kabel mit der Aufschrift „Ultra High Speed“.
 Si l’écran devient noir quand tu lances un jeu sur PS5, démarre-la en mode sans échec et choisis HDCP 1.4.|If the screen goes black when you launch a game on PS5, start it in safe mode and choose HDCP 1.4.|Si la pantalla se queda en negro al abrir un juego en la PS5, iníciala en modo seguro y elige HDCP 1.4.|Wenn der Bildschirm beim Starten eines Spiels auf der PS5 schwarz wird, starte sie im abgesicherten Modus und wähle HDCP 1.4.
 Puissance du suivi|Follow power|Potencia del seguimiento|Stärke der Bildfolge
@@ -824,7 +826,7 @@ function draw() {
   $('#pwr').hidden = !isOn || m !== 'hdmi' || isNaN(num(PW));
   if (!drag.has('pwi')) $('#pwi').value = num(PW) || 100;
   $('#pwo').textContent = pc($('#pwi').value);
-  $('#hint').textContent = tr('Les LED reprennent les couleurs du bord de l’image.') + (sig && S['binary_sensor/HDR picture'] ? ' ' + tr('Rendu {0} utilisé.', S['binary_sensor/HDR picture'].state === 'ON' ? 'HDR' : 'SDR') : '');
+  $('#hint').textContent = live && S['binary_sensor/HDMI signal']?.state === 'OFF' ? tr('Pas d’image : les LED attendent, éteintes.') + ' ' + tr(WAKE) : tr('Les LED reprennent les couleurs du bord de l’image.') + (sig && S['binary_sensor/HDR picture'] ? ' ' + tr('Rendu {0} utilisé.', S['binary_sensor/HDR picture'].state === 'ON' ? 'HDR' : 'SDR') : '');
   if (document.activeElement !== $('#pick')) $('#pick').value = l.effect === PAINT ? brush : hex(l.color);
   const b = m === 'hdmi' ? num('Ambilight brightness') : Math.round((l.brightness ?? 255) / 2.55);
   if (!drag.has('br')) $('#br').value = b;
@@ -870,11 +872,12 @@ function odd(isOn, m, sig) {
   $('#warn').hidden = !show || view !== 'ctl';
   if (!show) return;
   $('#warn span').textContent = tr('L’image semble être en {0}, mais l’appli est réglée sur {1}. Les couleurs peuvent être fausses.', looks, want) + (want === 'HDR' ? ' ' + tr('Si tu veux du HDR, vérifie le câble HDMI et le réglage de la console.') : '');
-  $('#warnfix').textContent = tr('Passer en {0}', looks);
-  $('#warnfix').onclick = () => setHdr(looks);
+  $('#warnfix').textContent = tr('Passer en {0}', 'Auto');
+  $('#warnfix').onclick = () => setHdr('Auto');
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.12';
+const VERSION = '3.13';
+const WAKE = 'Allume l’appareil, puis vérifie son câble HDMI ou l’entrée choisie sur l’adaptateur.';
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
   const up = boot ? (Date.now() - boot) / 60000 : NaN, has = x => typeof x === 'number' && isFinite(x);
@@ -883,7 +886,7 @@ function diag() {
     [tr('Image HDMI'), sig ? tr('Reçue') : tr('Aucune')], [tr('Images par seconde'), sig && has(fps) ? dec(fps) : '–'], [tr('Retard ajouté par le boîtier'), sig && late ? dec(+late[2]) + ' ms' : '–'], [tr('Rendu'), $('#hdrnow').textContent],
     [tr('Coupures d’image'), has(cuts) ? String(cuts) : '–'], [tr('Mémoire libre'), has(mem) ? tr('{0} Ko', Math.round(mem)) : '–'], [tr('Allumé depuis'), !has(up) ? '–' : up < 60 ? Math.floor(up) + ' min' : up < 2880 ? Math.floor(up / 60) + ' h' : tr('{0} jours', Math.floor(up / 1440))], [tr('Heure du boîtier'), S['text_sensor/Clock']?.state?.replace('--', '–') || '–'], ['Version', VERSION]];
   setHTML('#dg', rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join(''));
-  $('#dgh').textContent = !live ? tr('Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.') : has(wifi) && wifi <= -72 ? tr('Le Wi-Fi est faible : rapproche la box, ou le boîtier.') : !sig ? tr('Allume la console et vérifie que son câble HDMI passe par le boîtier.') : cuts >= 5 && cuts / Math.max(up / 60, 1) >= 3 ? tr('L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».') + ' ' + tr('Si l’écran devient noir quand tu lances un jeu sur PS5, démarre-la en mode sans échec et choisis HDCP 1.4.') : tr('Tout va bien.');
+  $('#dgh').textContent = !live ? tr('Vérifie que le boîtier est branché et que ce téléphone est sur le Wi-Fi de la maison.') : has(wifi) && wifi <= -72 ? tr('Le Wi-Fi est faible : rapproche la box, ou le boîtier.') : !sig ? tr(WAKE) : cuts >= 5 && cuts / Math.max(up / 60, 1) >= 3 ? tr('Changer d’entrée sur un adaptateur HDMI compte aussi comme une coupure. Sinon :') + ' ' + tr('L’image coupe souvent : essaie un autre câble HDMI, court et marqué « Ultra High Speed ».') + ' ' + tr('Si l’écran devient noir quand tu lances un jeu sur PS5, démarre-la en mode sans échec et choisis HDCP 1.4.') : tr('Tout va bien.');
 }
 const inch = () => Math.round(Math.hypot(dim('width'), dim('height')) / 2.54);
 
@@ -1029,7 +1032,8 @@ function extra(z, off, isOn, m, l) {
 function tv(z, off, isOn, m, l) {
   const w = dim('width'), h = dim('height'), k = Math.min(230 / w, 130 / h), W = w * k, H = h * k, X = (320 - W) / 2, Y = 42 + (130 - H) / 2;
   const art = l.effect === PAINT ? painted() : '', brushing = view === 'ctl' && painting();
-  const col = i => !isOn || off >> i & 1 ? '#3a3e47' : l.effect === TEST ? testCol(z, i) : l.effect === 'Standby' ? hue() : art ? (h => h === '000000' ? '#3a3e47' : '#' + h)(art.slice(i * 6, i * 6 + 6)) : m === 'color' ? hex(l.color) : `hsl(${205 + i * 190 / Math.max(1, z.length - 1)} 85% 62%)`;
+  const dark = view === 'ctl' && m === 'hdmi' && S['binary_sensor/HDMI signal']?.state === 'OFF';  // Pas d'image : LED noires.
+  const col = i => !isOn || dark || off >> i & 1 ? '#3a3e47' : l.effect === TEST ? testCol(z, i) : l.effect === 'Standby' ? hue() : art ? (h => h === '000000' ? '#3a3e47' : '#' + h)(art.slice(i * 6, i * 6 + 6)) : m === 'color' ? hex(l.color) : `hsl(${205 + i * 190 / Math.max(1, z.length - 1)} 85% 62%)`;
   const flip = right() !== back, total = 2 * H + W, R = 12;
   const flat = d => d < H ? [0, H - d] : d < H + W ? [d - H, 0] : [W, d - H - W];
   const at = d => {
