@@ -97,6 +97,17 @@ int main() {
     fprintf(stderr, "retard ajoute : douceur 120 = %u ms, 45 = %u ms, 0 = %u ms\n", before, middle, direct);
     OK("retard : douceur 0 immediate", direct == 0); OK("retard : ordre", middle > 50 && before > middle);
     OK("fondu 45 ms : une image", fade_us(100000, 45) >= 99000 && fade_us(100000, 200) == 100000 && fade_us(0, 45) == 0); OK("centre", centre_rise(100000, 0) == 1 && centre_rise(0, 0) == 1 && std::abs(centre_rise(100000, 45) - .5f) < .001f && centre_rise(100000, 300) == .5f); }
+  { // Glissement : doux si l'image change peu, nul des qu'un seul bloc change fort.
+    std::vector<float> a(84, 100), b = a; auto g = [&](float v, bool one = false) { b = a; if (one) b[30] = v; else b.assign(84, v); return glide_us(a, b, 100000); };
+    OK("glisse : calme", g(105) == 60000 && g(100) == 60000); OK("glisse : grand changement immediat", g(200) == 0 && g(20) == 0 && g(200, true) == 0);
+    uint32_t last = 60000; bool falls = true; for (float v = 100; v < 200; v += 1) { const uint32_t n = g(v); falls &= n <= last; last = n; } OK("glisse : diminue sans saut", falls);
+    OK("glisse : cadence", glide_us(a, a, 0) == 0 && glide_us(a, a, 16667) <= 10001 && glide_us(a, a, 900000) == 60000 && glide_us(a, {}, 100000) == 0);
+    a.assign(84, 0); OK("glisse : noir vers blanc immediat", g(255) == 0); OK("glisse : bruit sombre", g(3) == 60000);
+    // Lent mouvement de camera, +8 par image : la plus grande marche vue sur les LED, et l'arrivee avant l'image suivante.
+    for (bool on : {false, true}) { StripTransition t; std::vector<float> p(84, 100), n = p; std::vector<uint16_t> q(84, 25600); t.retarget(q, 0, 0, 0); int step = 0, late = 0; uint32_t now = 0;
+      for (int i = 1; i <= 10; i++) { n.assign(84, 100 + 8 * i); const uint32_t us = on ? glide_us(p, n, 100000) : 0; p = n; q.assign(84, n[0] * 256); int before = t.level(0); t.retarget(q, now, us, 0); 
+        for (int k = 0; k <= 80; k++) { step = std::max(step, std::abs(t.level(0) - before)); before = t.level(0); if (k < 80) t.advance(now += 1250); } late = std::max(late, std::abs(t.level(0) - int(n[0] * 256))); }
+      fprintf(stderr, "camera lente %s : marche de %.2f\n", on ? "avec glisse" : "sans glisse", step / 256.0); OK("glisse : plus d'escalier", on ? step < 60 : step > 2000); OK("glisse : arrive a temps", late == 0); } }
   { // Anti-scintillement : tremblement calme, grand changement immediat, valeur exacte atteinte.
     Steady s; std::vector<float> v(9, 100); s.apply(v, true); float lo = 999, hi = 0;
     for (int i = 0; i < 200; i++) { v.assign(9, i % 2 ? 102 : 98); s.apply(v, false); if (i > 50) lo = std::min(lo, v[0]), hi = std::max(hi, v[0]); }

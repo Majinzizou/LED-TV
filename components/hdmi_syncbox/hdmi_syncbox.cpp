@@ -371,7 +371,8 @@ bool SyncBox::update_strip_clock_() {
   const bool smooth = this->source_ != AmbilightSource::MANUAL &&
                       this->smoothing_ms_ > 0.0f;
   const bool active = this->light_ != nullptr && this->light_->is_on() &&
-                      (this->uses_output_dithering() || smooth || this->interpolation_period() != 0);
+                      (this->uses_output_dithering() || smooth ||
+                       (this->interpolation_ && this->source_ != AmbilightSource::MANUAL));
   const uint32_t period = active ? (1000000U + this->render_rate_hz_ / 2) / this->render_rate_hz_ : 0;
   if (period == this->strip_output_period_us_ && (!this->strip_worker_enabled_ || this->strip_dma_ready_))
     return false;
@@ -454,7 +455,9 @@ void SyncBox::set_interpolation(bool enabled) {
 }
 
 uint32_t SyncBox::interpolation_period() const {
-  const uint32_t period = this->interpolation_ ? fade_us(this->input_frame_period_(), this->smoothing_ms_) : 0U;
+  const uint32_t glide = this->source_ == AmbilightSource::HDMI ? this->glide_us_ : 0U;
+  const uint32_t period =
+      this->interpolation_ ? std::max(fade_us(this->input_frame_period_(), this->smoothing_ms_), glide) : 0U;
   constexpr uint32_t FAST_CUT_PERIOD_US = 8000U;
   if (this->scene_cut_frame_ && period > FAST_CUT_PERIOD_US)
     return period - static_cast<uint32_t>((period - FAST_CUT_PERIOD_US) * this->cut_boost_ + 0.5f);
@@ -519,12 +522,16 @@ void SyncBox::publish_video_target_(bool source_changed) {
   auto &out = this->steady_levels_;
   out = levels;
   this->steady_.apply(out, source_changed || !this->steady_on_ || !hdmi);
+  this->last_levels_ = this->aux_levels_;
   const float power = this->power_ * (hdmi && this->auto_power_on_ ? this->auto_power_.update(out, millis()) : 1.0f);
   for (size_t i = 0; i + 2 < out.size(); i += 3) {
     const float gain = this->video_brightness_ * power_gain(power, std::max({out[i], out[i + 1], out[i + 2]}));
     for (size_t c = i; c < i + 3; ++c)
       this->aux_levels_[c] = out[c] * gain;
   }
+  this->glide_us_ = hdmi && !source_changed && !this->scene_cut_frame_
+                        ? glide_us(this->last_levels_, this->aux_levels_, this->input_frame_period_())
+                        : 0U;
   this->light_->push_video_f(this->aux_levels_.data(), this->total_segments(), source_changed);
   if (this->scene_cut_frame_)
     ESP_LOGI(TAG, "Ambilight cut detected (%s)", hdmi ? "HDMI" : "UDP RAW");
@@ -587,6 +594,7 @@ void SyncBox::publish_test_colour_(bool source_changed) {
     this->aux_levels_[i] = rgb[i % 3];
   this->test_colour_sent_ms_ = millis();
   this->scene_cut_frame_ = false;
+  this->glide_us_ = 0;
   this->first_video_frame_ = source_changed;
   this->light_->push_video_f(this->aux_levels_.data(), this->total_segments(), source_changed);
 }
@@ -1532,7 +1540,9 @@ bool SyncBox::process_frame_() {
     if (mix_on) {
       float &vs = this->mix_v_[s];
       uint8_t ixa = xa, ixb = xb, iya = ya, iyb = yb;
-      if (!this->inner_range_(this->seq_[s].side, ixa, ixb, iya, iyb)) {
+      // The centre can lift an edge to mix * (255 - knee) at most: nothing to compute for a brighter one.
+      const bool useless = dim <= 0.0f && mix_att >= 1.0f && std::max(fr, std::max(fg, fb)) >= mix * (256.0f - MIX_KNEE);
+      if (useless || !this->inner_range_(this->seq_[s].side, ixa, ixb, iya, iyb)) {
         vs = 0.0f;
       } else {
         uint32_t mr = 0, mg = 0, mb = 0;

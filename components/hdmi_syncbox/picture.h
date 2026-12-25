@@ -50,6 +50,26 @@ class Steady {
   std::vector<int8_t> run_;
 };
 
+// At 10 pictures per second, small changes shown at once look like stairs: glide over them for a part of the period.
+// Anything the eye would notice as an event (cut, flash, fast move) gets 0 and is shown at once.
+inline uint32_t glide_us(const std::vector<float> &from, const std::vector<float> &to, uint32_t period) {
+  constexpr float CALM = 0.15f, EVENT = 0.45f, FLOOR = 24.0f, PART = 0.6f;
+  if (from.size() != to.size())
+    return 0;
+  float most = 0.0f;
+  for (size_t i = 0; i + 2 < to.size(); i += 3) {
+    float change = 0.0f, level = FLOOR;
+    for (size_t c = i; c < i + 3; c++) {
+      change = std::max(change, std::abs(to[c] - from[c]));
+      level = std::max({level, to[c], from[c]});
+    }
+    if (change >= EVENT * level)
+      return 0;
+    most = std::max(most, change / level);
+  }
+  return (uint32_t) (std::min<uint32_t>(period, 100000U) * PART * std::min(1.0f, (EVENT - most) / (EVENT - CALM)));
+}
+
 // Lifts dark scenes a little and calms very bright ones, too slowly to be seen moving.
 class AutoPower {
  public:

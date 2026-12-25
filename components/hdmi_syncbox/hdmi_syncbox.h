@@ -383,6 +383,8 @@ class SyncBox : public Component {
   uint8_t cut_detection_{5};
   bool interpolation_{true};
   bool scene_cut_frame_{false};
+  uint32_t glide_us_{0};
+  std::vector<float> last_levels_;
   bool first_video_frame_{false};
   float saturation_{1.3f};
   float video_brightness_{1.0f}, power_{1.0f}, night_{1.0f};
