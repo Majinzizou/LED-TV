@@ -7,12 +7,12 @@
   bar.addEventListener('pointerdown', e => {
     if (e.button || bar.classList.contains('off')) return;
     bar.setPointerCapture(e.pointerId);
-    g = {x: e.clientX, from: +br.value, moved: false, w: bar.offsetWidth, left: bar.getBoundingClientRect().left};
+    g = {x: e.clientX, y: e.clientY, from: +br.value, moved: false, w: bar.offsetWidth, left: bar.getBoundingClientRect().left};
   });
   bar.addEventListener('pointermove', e => {
     if (!g) return;
     const dx = e.clientX - g.x;
-    if (!g.moved && Math.abs(dx) < 4) return;
+    if (!g.moved && (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - g.y))) return;  // Vers le bas : on fait defiler, on ne regle pas.
     g.moved = true;
     const raw = g.from + dx / g.w * 100, p = Math.min(100, Math.max(1, raw)), old = br.value;
     drag.add('br');
@@ -25,6 +25,7 @@
   const up = e => {
     if (!g) return;
     if (!g.moved && e.type === 'pointerup') br.value = Math.max(1, (e.clientX - g.left) / g.w * 100);
+    if (e.type === 'pointercancel') br.value = g.from;  // Le geste est devenu un defilement.
     if (g.moved || e.type === 'pointerup') { set(br.value, 'change'); fill(+br.value); }
     g = null;
     stretch.go(0, {response: .3});
@@ -145,7 +146,9 @@ $('#prub').onclick = () => { brush = '#000000'; draw(); };
     }
     last = to;
   };
-  $('#tv').addEventListener('pointerdown', e => { if (e.button || stroke !== null || !live || view !== 'ctl' || !painting()) return; stroke = e.pointerId; was = last = null; past = null; drag.add('brush'); at(e); });
+  $('#tv').addEventListener('pointerdown', e => { if (e.button || stroke !== null || !live || view !== 'ctl' || !painting() || !e.target.closest('[data-i]')) return; stroke = e.pointerId; was = last = null; past = null; drag.add('brush'); at(e); });
+  // Certains iPhone ignorent touch-action dans un dessin : sans ceci, la page defilerait sous le pinceau.
+  $('#tv').addEventListener('touchstart', e => { if (e.cancelable && view === 'ctl' && painting() && e.target.closest('[data-i]')) e.preventDefault(); }, {passive: false});
   addEventListener('pointermove', e => { if (e.pointerId === stroke) at(e); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === stroke) { stroke = null; drag.delete('brush'); } });
 }

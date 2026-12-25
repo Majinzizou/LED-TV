@@ -94,10 +94,9 @@ input[type=range]::-moz-range-thumb{width:1.75rem;height:1.75rem;border:0;border
 #tints button{width:min(3rem,100%);aspect-ratio:1;min-height:0;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 #tints [aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--link)}
 #paint{display:grid;gap:.75rem;padding:.25rem 0 1rem}#paint div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}#paint [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--link)}
-/* La TV reste visible pendant qu'on choisit une couleur plus bas. */
-#stage:has(.pt){position:sticky;top:min(calc(.5rem + env(safe-area-inset-top,0px)),var(--push,999px));z-index:1}
 #tv [data-i]{outline:none}#tv [data-i]:focus-visible{stroke-opacity:.45}
-#tv.pt{touch-action:none;user-select:none;-webkit-user-select:none}#tv.pt [data-i]{cursor:crosshair;pointer-events:stroke}
+/* Un doigt pose sur un bloc peint ; ailleurs sur la TV, il fait defiler la page. */
+#tv.pt{touch-action:pan-y;user-select:none;-webkit-user-select:none}#tv.pt [data-i]{touch-action:none;cursor:crosshair;pointer-events:stroke}
 #pmove,#pdraw{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}#pdraw h3{margin:.5rem 0 0;font-size:1.0625rem}
 #arts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}#arts button{display:grid;gap:.5rem;justify-items:start;padding:.75rem;font-size:.9375rem;background:var(--card);overflow-wrap:anywhere;text-align:left}#arts i{width:100%;height:1.25rem;border-radius:.5rem;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 #grad{padding-top:.875rem;padding-bottom:.875rem;gap:.75rem;display:grid}#grad div{display:flex;gap:.75rem}#grad input{flex:1;min-width:0;height:2.75rem;border:0;border-radius:.75rem;background:none;padding:0}

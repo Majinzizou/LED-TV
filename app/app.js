@@ -526,10 +526,9 @@ input[type=range]::-moz-range-thumb{width:1.75rem;height:1.75rem;border:0;border
 #tints button{width:min(3rem,100%);aspect-ratio:1;min-height:0;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 #tints [aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--link)}
 #paint{display:grid;gap:.75rem;padding:.25rem 0 1rem}#paint div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}#paint [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--link)}
-/* La TV reste visible pendant qu'on choisit une couleur plus bas. */
-#stage:has(.pt){position:sticky;top:min(calc(.5rem + env(safe-area-inset-top,0px)),var(--push,999px));z-index:1}
 #tv [data-i]{outline:none}#tv [data-i]:focus-visible{stroke-opacity:.45}
-#tv.pt{touch-action:none;user-select:none;-webkit-user-select:none}#tv.pt [data-i]{cursor:crosshair;pointer-events:stroke}
+/* Un doigt pose sur un bloc peint ; ailleurs sur la TV, il fait defiler la page. */
+#tv.pt{touch-action:pan-y;user-select:none;-webkit-user-select:none}#tv.pt [data-i]{touch-action:none;cursor:crosshair;pointer-events:stroke}
 #pmove,#pdraw{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}#pdraw h3{margin:.5rem 0 0;font-size:1.0625rem}
 #arts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}#arts button{display:grid;gap:.5rem;justify-items:start;padding:.75rem;font-size:.9375rem;background:var(--card);overflow-wrap:anywhere;text-align:left}#arts i{width:100%;height:1.25rem;border-radius:.5rem;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 #grad{padding-top:.875rem;padding-bottom:.875rem;gap:.75rem;display:grid}#grad div{display:flex;gap:.75rem}#grad input{flex:1;min-width:0;height:2.75rem;border:0;border-radius:.75rem;background:none;padding:0}
@@ -607,7 +606,7 @@ document.body.innerHTML = `<main>
 ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur')], ['data-m=fx', tr('Effets')]])}
 <p class=mut id=hint></p>
 <div class=list id=pwr><label class=sl><span class=row>${tr('Puissance du suivi')}<output id=pwo></output></span><input type=range id=pwi min=50 max=300 step=10></label></div>
-<div id=color hidden><div class=seg id=how><i class=th></i><button data-w=one>${tr('Une couleur')}</button><button data-w=paint>${tr('Bloc par bloc')}</button></div>${seg('tool', [['data-t=brush', tr('Pinceau')], ['data-t=art', tr('Dessins')], ['data-t=move', tr('Mouvement')]])}<p class=mut id=pth>${tr('Choisis une couleur, puis touche les blocs autour de la TV ou glisse dessus.')}</p><div class=list id=cols><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div><div id=paint><div><button id=pall>${tr('Tout peindre')}</button><button id=prub>${tr('Gomme')}</button></div></div></div>
+<div id=color hidden><div class=seg id=how><i class=th></i><button data-w=one>${tr('Une couleur')}</button><button data-w=paint>${tr('Bloc par bloc')}</button></div>${seg('tool', [['data-t=brush', tr('Pinceau')], ['data-t=art', tr('Dessins')], ['data-t=move', tr('Mouvement')]])}<div class=list id=cols><div id=tints></div><div class=li><label for=pick>${tr('Autre couleur')}</label><input type=color id=pick></div><div id=paint><div><button id=pall>${tr('Tout peindre')}</button><button id=prub>${tr('Gomme')}</button></div></div></div><p class=mut id=pth>${tr('Choisis une couleur, puis touche les blocs autour de la TV ou glisse dessus.')}</p>
 <div id=pmove hidden>${seg('move', [['data-v=0', tr('Fixe')], ['data-v=1', tr('Tourne')], ['data-v=2', tr('Respire')], ['data-v=3', tr('Scintille')]])}<div class=list id=psrow><label class=sl><span class=row>${tr('Vitesse')}</span><input type=range id=ps min=1 max=9 step=1></label></div></div>
 <div id=pdraw hidden><div id=arts>${ART.map((a, i) => `<button data-a=${i}><i style="background:linear-gradient(90deg,${a.k === 'grad' ? a.c : a.c.map((c, j) => `${c} ${j * 100 / a.c.length}% ${(j + 1) * 100 / a.c.length}%`)})"></i>${a.name}</button>`).join('')}</div>
 <h3>${tr('Dégradé')}</h3><div class=list id=grad><div>${['#ff2d92', '#5e5ce6', '#00c7be'].map((c, i) => `<input type=color value="${c}" aria-label="${tr('Couleur {0} du dégradé', i + 1)}">`).join('')}</div><button id=gfill>${tr('Remplir en dégradé')}</button></div></div></div>
@@ -848,7 +847,6 @@ function draw() {
   extra(z, off, isOn, m, l);
   tv(z, off, isOn, m, l);
   paint();
-  push();
 }
 let oddAt = 0, oddT, oddNo = '';
 function odd(isOn, m, sig) {
@@ -863,7 +861,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.5';
+const VERSION = '3.6';
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
   const up = boot ? (Date.now() - boot) / 60000 : NaN, has = x => typeof x === 'number' && isFinite(x);
@@ -1103,9 +1101,6 @@ function paint() {
     g.ready_ = true;
   });
 }
-const push = () => { if (view === 'ctl' && painting()) $('#stage').style.setProperty('--push', $('#color').getBoundingClientRect().bottom - $('#stage').offsetHeight + 'px'); };
-addEventListener('scroll', push, {passive: true});
-addEventListener('resize', push);
 addEventListener('resize', () => { all('.seg').forEach(g => { g.ready_ = false; }); paint(); });
 document.addEventListener('input', e => { if (e.target.type === 'range') paint(); });
 document.addEventListener('touchstart', () => {}, {passive: true}); // active :active sur iPhone
@@ -1122,12 +1117,12 @@ function fill(p) {
   bar.addEventListener('pointerdown', e => {
     if (e.button || bar.classList.contains('off')) return;
     bar.setPointerCapture(e.pointerId);
-    g = {x: e.clientX, from: +br.value, moved: false, w: bar.offsetWidth, left: bar.getBoundingClientRect().left};
+    g = {x: e.clientX, y: e.clientY, from: +br.value, moved: false, w: bar.offsetWidth, left: bar.getBoundingClientRect().left};
   });
   bar.addEventListener('pointermove', e => {
     if (!g) return;
     const dx = e.clientX - g.x;
-    if (!g.moved && Math.abs(dx) < 4) return;
+    if (!g.moved && (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - g.y))) return;  // Vers le bas : on fait defiler, on ne regle pas.
     g.moved = true;
     const raw = g.from + dx / g.w * 100, p = Math.min(100, Math.max(1, raw)), old = br.value;
     drag.add('br');
@@ -1140,6 +1135,7 @@ function fill(p) {
   const up = e => {
     if (!g) return;
     if (!g.moved && e.type === 'pointerup') br.value = Math.max(1, (e.clientX - g.left) / g.w * 100);
+    if (e.type === 'pointercancel') br.value = g.from;  // Le geste est devenu un defilement.
     if (g.moved || e.type === 'pointerup') { set(br.value, 'change'); fill(+br.value); }
     g = null;
     stretch.go(0, {response: .3});
@@ -1257,7 +1253,8 @@ $('#prub').onclick = () => { brush = '#000000'; draw(); };
     }
     last = to;
   };
-  $('#tv').addEventListener('pointerdown', e => { if (e.button || stroke !== null || !live || view !== 'ctl' || !painting()) return; stroke = e.pointerId; was = last = null; past = null; drag.add('brush'); at(e); });
+  $('#tv').addEventListener('pointerdown', e => { if (e.button || stroke !== null || !live || view !== 'ctl' || !painting() || !e.target.closest('[data-i]')) return; stroke = e.pointerId; was = last = null; past = null; drag.add('brush'); at(e); });
+  $('#tv').addEventListener('touchstart', e => { if (e.cancelable && view === 'ctl' && painting() && e.target.closest('[data-i]')) e.preventDefault(); }, {passive: false});
   addEventListener('pointermove', e => { if (e.pointerId === stroke) at(e); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === stroke) { stroke = null; drag.delete('brush'); } });
 }
@@ -1583,12 +1580,13 @@ function onPing(e) {
     }
   } catch {}
 }
+let redraw = 0;
 function onState(e) {
   seen = Date.now();
   const d = JSON.parse(e.data);
   if (Date.now() - (sent[d.id] || 0) < 400) { setTimeout(resync, 500, d.id); return; }
   S[d.id] = {...S[d.id], ...d};
-  draw();
+  redraw ||= requestAnimationFrame(() => { redraw = 0; draw(); });  // A la connexion, plus de cent etats arrivent d'un coup.
 }
 async function resync(id) {
   if (Date.now() - (sent[id] || 0) < 400) return;

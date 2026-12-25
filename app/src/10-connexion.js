@@ -95,13 +95,14 @@ function onPing(e) {
     }
   } catch {}
 }
+let redraw = 0;
 function onState(e) {
   seen = Date.now();
   const d = JSON.parse(e.data);
   // Ignore les echos d'avant notre derniere commande.
   if (Date.now() - (sent[d.id] || 0) < 400) { setTimeout(resync, 500, d.id); return; }
   S[d.id] = {...S[d.id], ...d};
-  draw();
+  redraw ||= requestAnimationFrame(() => { redraw = 0; draw(); });  // A la connexion, plus de cent etats arrivent d'un coup.
 }
 async function resync(id) {
   if (Date.now() - (sent[id] || 0) < 400) return;

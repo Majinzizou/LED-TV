@@ -63,7 +63,6 @@ function draw() {
   extra(z, off, isOn, m, l);
   tv(z, off, isOn, m, l);
   paint();
-  push();
 }
 // L'image recue ne va pas avec le mode choisi a la main : cable, prise ou reglage de la console.
 // Attend 30 s, car le boitier met un moment a reconnaitre une nouvelle image.
@@ -80,7 +79,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.5';
+const VERSION = '3.6';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -331,10 +330,6 @@ function paint() {
     g.ready_ = true;
   });
 }
-// La TV reste en haut pendant la peinture, puis part avec elle : elle ne doit pas cacher les ambiances et la minuterie.
-const push = () => { if (view === 'ctl' && painting()) $('#stage').style.setProperty('--push', $('#color').getBoundingClientRect().bottom - $('#stage').offsetHeight + 'px'); };
-addEventListener('scroll', push, {passive: true});
-addEventListener('resize', push);
 addEventListener('resize', () => { all('.seg').forEach(g => { g.ready_ = false; }); paint(); });
 document.addEventListener('input', e => { if (e.target.type === 'range') paint(); });
 document.addEventListener('touchstart', () => {}, {passive: true}); // active :active sur iPhone
