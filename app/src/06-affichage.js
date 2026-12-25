@@ -83,7 +83,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr(looks);
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.9';
+const VERSION = '3.10';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';

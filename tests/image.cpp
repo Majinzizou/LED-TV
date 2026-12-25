@@ -125,6 +125,17 @@ int main() {
     tv.hdr_on = R(2); tv.saturation_ = R(40) / 10.f; tv.hdr_saturation_ = R(30) / 10.f; tv.hdr_contrast_ = 1 + R(10) / 10.f; tv.inner_mix_ = R(101) / 100.f; tv.inner_dim_ = R(101) / 100.f; tv.depth_ = 1 + R(8); tv.smoothing_ms_ = R(300); tv.video_gamma_ = .5f + R(25) / 10.f; for (auto &s : tv.side_offset_) s = R(4);
     for (int k = 0; k < 3; k++) { Frame f(1 + R(48), 1 + R(27)); const int top = R(4) ? 256 : 1 + R(20); for (auto &v : f.p) v = R(top); tv.show(f, 1 + R(3)); }
     OK("valeurs possibles", tv.all([](auto &, const float *v) { return v[0] >= 0 && v[0] <= 255 && v[1] >= 0 && v[1] <= 255 && v[2] >= 0 && v[2] <= 255; })); }
+  { // Changement de source (adaptateur HDMI) : le mode HDR suit vite ; sans coupure, la prudence reste.
+    Bytes sdr(STOCK), hdr(STOCK);
+    for (size_t i = 0; i < STOCK; i++) { sdr[i] = i % 2 ? 235 : 60; hdr[i] = i % 2 ? 140 : 100; }
+    HdrDetector d; uint32_t now = 5000;
+    const auto feed = [&](const Bytes &b, uint32_t limit) { const uint32_t from = now; while (now - from < limit) { now += 100; if (d.observe(b.data(), STOCK / 3, 0, 1, 2, now)) return now - from; } return uint32_t(0); };
+    uint32_t t = feed(hdr, 30000); OK("HDR reconnu au depart", d.hdr() && t <= 6000);
+    feed(hdr, 30000); t = feed(sdr, 30000); OK("sans coupure : 5 s avant de quitter le HDR", !d.hdr() && t >= 4900);
+    OK("sans coupure : pas de retour rapide en HDR", feed(hdr, 30000) == 0 && !d.hdr());
+    now += 1500; t = feed(hdr, 30000); OK("apres coupure : HDR en 6 s au plus", d.hdr() && t <= 6000);
+    now += 1500; t = feed(sdr, 30000); OK("apres coupure : SDR en 3 s au plus", !d.hdr() && t && t <= 3000);
+    now += 1500; OK("noir apres coupure : on ne decide rien", feed(Bytes(STOCK, 0), 10000) == 0 && !d.hdr()); }
   printf("%d controles d'image, %d rates\n", done, bad);
   return bad != 0;
 }

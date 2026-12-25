@@ -14,6 +14,8 @@ class HdrDetector {
  public:
   static constexpr uint32_t SAMPLE_MS = 95, GAP_MS = 700;
   static constexpr uint32_t ENTER_MS = 10000, LEAVE_MS = 5000;
+  // After a hole in the picture (HDMI switch, console restarting the link) the source may be another one.
+  static constexpr uint32_t FRESH_MS = 20000, FRESH_ENTER_MS = 5000, FRESH_LEAVE_MS = 2500;
   static constexpr uint32_t REENTER_MS = 60000;  // This source has already shown ordinary video.
   static constexpr int BRIGHT = 90, UNIFORM = 20;
   static constexpr int ENTER_PEAK = 175, ENTER_PURITY = 5;
@@ -30,7 +32,11 @@ class HdrDetector {
     if (now - this->last_frame_ > GAP_MS) {  // Consoles renegotiate the link when HDR is toggled: collect afresh.
       this->seen_sdr_ = false;
       this->enter_ = this->leave_ = 0;
+      this->fresh_ = true;
+      this->fresh_since_ = now;
     }
+    if (now - this->fresh_since_ > FRESH_MS)
+      this->fresh_ = false;
     this->last_frame_ = now;
     const uint32_t elapsed = now - this->last_sample_;
     if (elapsed < SAMPLE_MS)
@@ -42,7 +48,7 @@ class HdrDetector {
       this->enter_ = 0;
       if (!this->hdr_) {
         this->seen_sdr_ = true;
-      } else if ((this->leave_ += dt) >= LEAVE_MS) {
+      } else if ((this->leave_ += dt) >= (this->fresh_ ? FRESH_LEAVE_MS : LEAVE_MS)) {
         this->hdr_ = false;
         this->seen_sdr_ = true;
         this->leave_ = 0;
@@ -50,7 +56,7 @@ class HdrDetector {
       }
     } else if (this->verdict == LIKE_HDR) {
       this->leave_ -= std::min(this->leave_, dt / 4);
-      if (!this->hdr_ && (this->enter_ += dt) >= (this->seen_sdr_ ? REENTER_MS : ENTER_MS)) {
+      if (!this->hdr_ && (this->enter_ += dt) >= (this->seen_sdr_ ? REENTER_MS : this->fresh_ ? FRESH_ENTER_MS : ENTER_MS)) {
         this->hdr_ = true;
         this->enter_ = 0;
         return true;
@@ -93,8 +99,8 @@ class HdrDetector {
     return sure_sdr >= 2 ? LIKE_SDR : near_sdr == 0 ? LIKE_HDR : DOUBT;
   }
   uint32_t last_frame_{0}, last_sample_{0};
-  uint32_t enter_{0}, leave_{0};
-  bool hdr_{false}, seen_sdr_{false};
+  uint32_t enter_{0}, leave_{0}, fresh_since_{0};
+  bool hdr_{false}, seen_sdr_{false}, fresh_{false};
 };
 
 }  // namespace esphome::hdmi_syncbox
