@@ -78,7 +78,7 @@ function setSw(n, v) {
   draw();
 }
 const AU = 'Ambilight auto settings', AUTO = 'switch/' + AU, isAuto = () => isSw(AU), setAuto = v => setSw(AU, v);
-const PROFILE = 'select/Ambilight profile', profile = () => S[PROFILE]?.state === 'Film' ? 'Film' : 'Game';
+const PROFILE = 'select/Ambilight profile', profile = () => ['Film', 'Auto'].includes(S[PROFILE]?.state) ? S[PROFILE].state : 'Game';
 function setProfile(v) { (S[PROFILE] ||= {}).state = v; post(PROFILE, 'set', {option: v}); draw(); }
 const right = () => S['switch/Layout cable right']?.state === 'ON';
 const offMask = () => (num('Layout zones off A') || 0) + (num('Layout zones off B') || 0) * 16384;

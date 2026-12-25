@@ -47,6 +47,7 @@ for (const a of A.ART) for (const n of [1, 2, 16, 28]) for (let p = 0; p < n; p+
 { const g = {k: 'grad', c: ['#000000', '#ffffff', '#ff0000']}; ok('degrade', A.artColour(g, 0, 3) === '#000000' && A.artColour(g, 1, 3) === '#ffffff' && A.artColour(g, 2, 3) === '#ff0000'); const f = Array.from({length: 16}, (_, p) => A.artColour(A.ART.find(a => a.k === 'bands' && a.c.length === 3), p, 16)); ok('drapeau en trois', new Set(f).size === 3 && f[0] !== f[15]); }
 { const p = '0a84ff'.repeat(28), m = v => A.cleanMood({name: 'x', fx: 'Paint', p, a: v}).a; ok('mouvement garde', m(25) === 25); for (const v of [0, 5, 10, 20, 40, 2.5, '25', null]) ok('mouvement refuse ' + v, m(v) === undefined); }
 ok('profil garde', load(() => {}).profile === 'Film');
+{ const d = {...good(), profile: 'Auto'}; delete d.sum; d.sum = A.backupSum(d); const r = A.readBackup(JSON.stringify(d)); ok('profil Auto garde', !refused(r) && r.profile === 'Auto'); }
 ok('reglage automatique garde', load(() => {}).auto === true);
 ok('reglage automatique absent', refused(load(d => { delete d.auto; d.sum = A.backupSum(d); })));
 ok('reglage automatique modifie', refused(load(d => { d.auto = false; })));

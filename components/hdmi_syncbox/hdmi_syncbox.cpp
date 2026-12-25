@@ -327,7 +327,10 @@ bool SyncBox::update_source_() {
   this->source_ = next;
   this->output_active_ = false;
   if (this->light_ != nullptr && this->light_->is_on())
-    this->light_->begin_source_transition(this->uses_animation() ? 0 : this->source_transition_us_);
+    this->light_->begin_source_transition(this->uses_animation() ? 0
+                                          : next == AmbilightSource::MANUAL && this->mode_ == MODE_VIDEO
+                                              ? LOST_FADE_US
+                                              : this->source_transition_us_);
   return true;
 }
 

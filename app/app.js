@@ -185,6 +185,7 @@ Heure du boîtier|Box time|Hora de la caja|Uhrzeit der Box
 Garde les réglages actuels pour les retrouver en un appui, sur tous tes appareils.|Save the current settings to get them back in one tap, on all your devices.|Guarda los ajustes actuales para recuperarlos con un toque, en todos tus dispositivos.|Speichere die aktuellen Einstellungen und rufe sie mit einem Tippen ab, auf allen Geräten.
 Réglages du suivi|Follow settings|Ajustes del seguimiento|Einstellungen der Bildfolge
 Automatiques|Automatic|Automáticos|Automatisch
+Auto : Jeu quand l’image est en HDR, sinon Film, plus doux et un peu moins rapide.|Auto: Game when the picture is in HDR, otherwise Movie, softer and slightly slower.|Auto: Juego cuando la imagen es HDR; si no, Película, más suave y algo menos rápida.|Auto: Spiel bei HDR-Bild, sonst Film, sanfter und etwas langsamer.
 Les miens|Mine|Los míos|Meine
 Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.|The best settings come back each time you switch to screen following. A manual change lasts until then.|Los mejores ajustes vuelven cada vez que pasas al seguimiento. Un cambio manual dura hasta entonces.|Bei jedem Wechsel zur Bildfolge kommen die besten Einstellungen zurück. Eigene Änderungen gelten bis dahin.
 Le suivi garde tes réglages. Seule la luminosité revient à 100 %.|Following keeps your settings. Only the brightness goes back to 100%.|El seguimiento conserva tus ajustes. Solo el brillo vuelve al 100 %.|Die Bildfolge behält deine Einstellungen. Nur die Helligkeit geht auf 100 % zurück.
@@ -435,7 +436,7 @@ function readBackup(text) {
   try { d = JSON.parse(text); } catch { return tr('Ce fichier est abîmé. Rien n’a été changé.'); }
   if (d?.led_tv === 1) return tr('Cette sauvegarde vient d’une ancienne version. Rien n’a été changé : refais une sauvegarde.');
   if (![2, 3, 4, 5, 6].includes(d?.led_tv)) return tr('Ce fichier n’est pas une sauvegarde LED TV. Rien n’a été changé.');
-  const ok = typeof d.cable_right === 'boolean' && (d.led_tv < 4 || typeof d.auto === 'boolean') && (d.led_tv < 5 || Array.isArray(d.sw) && d.sw.length === SWS.length && d.sw.every(v => typeof v === 'boolean') && ['Game', 'Film'].includes(d.profile)) && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED(d.led_tv).every(n => okNum(n, d.n[n]));
+  const ok = typeof d.cable_right === 'boolean' && (d.led_tv < 4 || typeof d.auto === 'boolean') && (d.led_tv < 5 || Array.isArray(d.sw) && d.sw.length === SWS.length && d.sw.every(v => typeof v === 'boolean') && ['Game', 'Film', 'Auto'].includes(d.profile)) && ['Auto', 'HDR', 'SDR'].includes(d.hdr) && Array.isArray(d.moods) && d.n && SAVED(d.led_tv).every(n => okNum(n, d.n[n]));
   if (!ok || d.sum !== backupSum(d)) return tr('Ce fichier est incomplet ou abîmé. Rien n’a été changé.');
   return {led_tv: d.led_tv, auto: d.auto === true, sw: d.sw, profile: d.profile, cable_right: d.cable_right, hdr: d.hdr, n: d.n, moods: d.moods.map(cleanMood).filter(Boolean).slice(0, MAX_MOODS)};
 }
@@ -637,7 +638,7 @@ ${seg('mode', [['data-m=hdmi', tr('Suivi écran')], ['data-m=color', tr('Couleur
 <section><h2>${tr('Blocs')}</h2><p class=mut>${tr('Touche un bloc sur le dessin de la TV pour l’éteindre ou le rallumer.')}</p><p class=mut id=zs></p><button id=allon>${tr('Rallumer tous les blocs')}</button></section>
 </div>
 <div class=view id=v-set hidden>
-<section id=autos><h2>${tr('Réglages du suivi')}</h2>${seg('auto1', [['data-a=1', tr('Automatiques')], ['data-a=0', tr('Les miens')]])}<div id=profrow>${seg('prof', [['data-f=Game', tr('Jeu')], ['data-f=Film', tr('Film')]])}</div><p class=mut id=autoh></p></section>
+<section id=autos><h2>${tr('Réglages du suivi')}</h2>${seg('auto1', [['data-a=1', tr('Automatiques')], ['data-a=0', tr('Les miens')]])}<div id=profrow>${seg('prof', [['data-f=Game', tr('Jeu')], ['data-f=Film', tr('Film')], ['data-f=Auto', 'Auto']])}</div><p class=mut id=autoh></p></section>
 <section><h2>${tr('Image')}</h2><div class=list>${go('white', tr('Régler les couleurs'), tr('Blanc, gris, rouge, vert et bleu'))}${go('wall', tr('Couleur du mur'), tr('Si les côtés et le haut n’ont pas la même peinture'))}${go('tune', tr('Couleurs et douceur'))}</div></section>
 <section><h2>${tr('Mode HDR')}</h2>${seg('hdrm', [['data-r=Auto', 'Auto'], ['data-r=HDR', 'HDR'], ['data-r=SDR', 'SDR']])}
 <div class=list><div class=li><span>${tr('Utilisé en ce moment')}</span><output id=hdrnow></output></div><label class=sl><span class=row>${tr('Blanc de référence')}<output id=hwo></output></span><input type=range id=hw min=80 max=400 step=1></label><label class=sl><span class=row>${tr('Intensité des couleurs en HDR')}<output id=hso></output></span><input type=range id=hs min=.5 max=2.5 step=.1></label><label class=sl><span class=row>${tr('Contraste en HDR')}<output id=hco></output></span><input type=range id=hc min=1 max=2 step=.05></label></div>
@@ -747,7 +748,7 @@ function setSw(n, v) {
   draw();
 }
 const AU = 'Ambilight auto settings', AUTO = 'switch/' + AU, isAuto = () => isSw(AU), setAuto = v => setSw(AU, v);
-const PROFILE = 'select/Ambilight profile', profile = () => S[PROFILE]?.state === 'Film' ? 'Film' : 'Game';
+const PROFILE = 'select/Ambilight profile', profile = () => ['Film', 'Auto'].includes(S[PROFILE]?.state) ? S[PROFILE].state : 'Game';
 function setProfile(v) { (S[PROFILE] ||= {}).state = v; post(PROFILE, 'set', {option: v}); draw(); }
 const right = () => S['switch/Layout cable right']?.state === 'ON';
 const offMask = () => (num('Layout zones off A') || 0) + (num('Layout zones off B') || 0) * 16384;
@@ -876,7 +877,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr('Auto');
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.16';
+const VERSION = '3.17';
 const WAKE = 'Allume l’appareil, puis vérifie son câble HDMI ou l’entrée choisie sur l’adaptateur.';
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';
@@ -968,7 +969,7 @@ function extra(z, off, isOn, m, l) {
   press('#sched button', b => (b.dataset.n === '1') === isSw('Schedule'));
   $('#schedrow').hidden = $('#schedh').hidden = !isSw('Schedule');
   $('#schedh').textContent = clock === '--' ? tr('Le boîtier n’a pas encore l’heure : il lui faut Internet.') : num(SO) === num(SF) ? tr('Choisis deux heures différentes.') : tr('Tous les jours, même sans téléphone.');
-  $('#autoh').textContent = isAuto() ? tr('Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.') : tr('Le suivi garde tes réglages. Seule la luminosité revient à 100 %.');
+  $('#autoh').textContent = isAuto() ? (profile() === 'Auto' ? tr('Auto : Jeu quand l’image est en HDR, sinon Film, plus doux et un peu moins rapide.') + ' ' : '') + tr('Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.') : tr('Le suivi garde tes réglages. Seule la luminosité revient à 100 %.');
   press('#night button', b => (b.dataset.n === '1') === nl > 0);
   $('#nightrow').hidden = !nl;
   if (!drag.has('nl')) $('#nl').value = nl || 30;

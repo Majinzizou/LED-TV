@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace esphome::hdmi_syncbox {
@@ -20,6 +21,12 @@ inline std::array<float, 3> idle_color(bool follows_screen, const std::array<flo
     return plain;
   return {plain[0] * hello, plain[1] * hello, plain[2] * hello};
 }
+
+// Choice of the settings: 0 game, 1 film, 2 automatic (consoles send HDR, films on other devices mostly do not).
+constexpr bool film_profile(size_t choice, bool hdr) { return choice == 1 || (choice == 2 && !hdr); }
+
+// Following and the picture is gone: fade slowly, a console changing its mode may be back before the end.
+constexpr uint32_t LOST_FADE_US = 2000000;
 
 // Switched on without a picture: a soft light answers the button for a moment, then the strip waits in the dark.
 // A picture lost along the way gets no such light.

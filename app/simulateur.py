@@ -88,10 +88,12 @@ def horloge():
                 plein()
 
 
-def plein():  # comme le boitier : 100 %, et les meilleurs reglages si « Automatiques » est choisi
-    change("number/Ambilight brightness", value="100", state="100")
+def plein(lum=True):  # comme le boitier : 100 %, et les meilleurs reglages si « Automatiques » est choisi
+    if lum:
+        change("number/Ambilight brightness", value="100", state="100")
     if etat["switch/Ambilight auto settings"]["value"]:
-        film = etat["select/Ambilight profile"]["state"] == "Film"
+        p = etat["select/Ambilight profile"]["state"]
+        film = p == "Film" or p == "Auto" and not etat["binary_sensor/HDR picture"]["value"]
         for n in ("Ambilight auto power", "Ambilight steady"):
             change("switch/" + n, state="ON", value=True)
         for n, v in (("Ambilight power", 100 if film else 130), ("Ambilight smoothing", 45 if film else 0), ("Color: saturation", 1.3 if film else 1.5), ("HDR reference white", 100), ("HDR saturation", 1 if film else 1.2),
@@ -175,6 +177,8 @@ class H(BaseHTTPRequestHandler):
             with verrou:
                 v = not etat["binary_sensor/HDR picture"]["value"]
                 change("binary_sensor/HDR picture", state="ON" if v else "OFF", value=v)
+                if etat["select/Ambilight profile"]["state"] == "Auto":
+                    plein(False)
             return self.rep(200)
         if ident not in etat:
             return self.rep(404)
@@ -189,7 +193,7 @@ class H(BaseHTTPRequestHandler):
                             plein()
                 elif mini <= v <= maxi:
                     change(ident, value=f"{v:.10g}", state=f"{v:.10g}")
-            elif ident == "select/Ambilight profile" and action == "set" and a.get("option") in ("Game", "Film"):
+            elif ident == "select/Ambilight profile" and action == "set" and a.get("option") in ("Game", "Film", "Auto"):
                 change(ident, state=a["option"], value=a["option"])
                 if etat["switch/Ambilight auto settings"]["value"]:
                     plein()

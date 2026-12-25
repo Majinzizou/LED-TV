@@ -83,7 +83,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr('Auto');
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.16';
+const VERSION = '3.17';
 const WAKE = 'Allume l’appareil, puis vérifie son câble HDMI ou l’entrée choisie sur l’adaptateur.';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
@@ -179,7 +179,7 @@ function extra(z, off, isOn, m, l) {
   press('#sched button', b => (b.dataset.n === '1') === isSw('Schedule'));
   $('#schedrow').hidden = $('#schedh').hidden = !isSw('Schedule');
   $('#schedh').textContent = clock === '--' ? tr('Le boîtier n’a pas encore l’heure : il lui faut Internet.') : num(SO) === num(SF) ? tr('Choisis deux heures différentes.') : tr('Tous les jours, même sans téléphone.');
-  $('#autoh').textContent = isAuto() ? tr('Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.') : tr('Le suivi garde tes réglages. Seule la luminosité revient à 100 %.');
+  $('#autoh').textContent = isAuto() ? (profile() === 'Auto' ? tr('Auto : Jeu quand l’image est en HDR, sinon Film, plus doux et un peu moins rapide.') + ' ' : '') + tr('Les meilleurs réglages reviennent à chaque passage en suivi. Un changement fait à la main dure jusque-là.') : tr('Le suivi garde tes réglages. Seule la luminosité revient à 100 %.');
   press('#night button', b => (b.dataset.n === '1') === nl > 0);
   $('#nightrow').hidden = !nl;
   if (!drag.has('nl')) $('#nl').value = nl || 30;

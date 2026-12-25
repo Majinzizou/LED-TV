@@ -45,9 +45,10 @@ esphome:
               if (std::abs(n->state - v) > 0.001f)
                 n->make_call().set_value(v).perform();
             };
-            set(id(video_brightness), 100);
+            if (!id(profile_only))
+              set(id(video_brightness), 100);
             if (id(auto_settings).state) {
-              const bool film = id(follow_profile).active_index().value_or(0) == 1;
+              const bool film = hdmi_syncbox::film_profile(id(follow_profile).active_index().value_or(0), id(box).is_hdr());
               if (!id(auto_power).state)
                 id(auto_power).turn_on();
               if (!id(steady).state)
@@ -211,7 +212,8 @@ hdmi_syncbox:
     letterbox_detection: true
     # Une console coupe le signal quelques secondes quand elle change de mode :
     # garder la derniere image au lieu de sauter a la couleur fixe.
-    signal_timeout: 15s
+    # Une entree vide s'eteint donc en 5 s, puis un fondu lent : une coupure a peine plus longue se voit peu.
+    signal_timeout: 5s
     log_frames: false
   ambilight:
     smoothing_ms: ${ambilight_smoothing_ms}
@@ -426,6 +428,10 @@ globals:
   - id: sleep_publishing
     type: bool
     initial_value: "false"
+  # Changement de profil en cours de suivi : la luminosite choisie reste.
+  - id: profile_only
+    type: bool
+    initial_value: "false"
   # Eteint faute d'image : garde apres une coupure de courant (multiprise), pour se rallumer avec la console.
   - id: auto_off_done
     type: bool
@@ -482,6 +488,18 @@ interval:
           else if (action == Keeper::END_TEST)
             id(end_test).execute();
           id(auto_off_done) = keeper.waiting();
+          // Profil Auto : suit l'image, seulement pendant le suivi et si les reglages n'ont pas ete changes a la main.
+          static bool was_hdr = false;
+          if (in.signal && id(box).is_hdr() != was_hdr) {
+            was_hdr = !was_hdr;
+            const bool untouched = std::abs(id(ambilight_power).state - (was_hdr ? 100 : 130)) < 0.5f;
+            if (in.on && in.mode == Keeper::FOLLOWS && id(auto_settings).state && untouched &&
+                id(follow_profile).active_index().value_or(0) == 2) {
+              id(profile_only) = true;
+              id(box).follow_started();
+              id(profile_only) = false;
+            }
+          }
           // Nuit : lumiere plus douce, sans toucher aux reglages. Le test de placement reste en pleine lumiere.
           const auto now = id(clock_time).now();
           const int minute = now.is_valid() ? now.hour * 60 + now.minute : -1;
@@ -606,7 +624,7 @@ select:
     id: follow_profile
     name: "Ambilight profile"
     entity_category: config
-    options: ["Game", "Film"]
+    options: ["Game", "Film", "Auto"]  # Auto : Game en HDR, Film sinon. Ajouter a la fin : le choix est garde par son rang.
     initial_option: "Game"
     optimistic: true
     restore_value: true
