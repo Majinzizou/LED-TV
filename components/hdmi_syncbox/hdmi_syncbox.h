@@ -449,6 +449,7 @@ class SyncBox : public Component {
   bool hdmi_target_ready_{false};
   uint32_t hdmi_received_us_{0};
   uint32_t delay_sum_us_{0}, delay_max_us_{0}, delay_count_{0}, loop_last_us_{0}, loop_gap_us_{0};
+  uint32_t work_sum_us_{0}, black_count_{0};
   volatile uint32_t frames_total_{0};
   volatile uint32_t frames_partial_{0};
   volatile uint32_t frames_dropped_{0};

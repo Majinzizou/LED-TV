@@ -109,6 +109,15 @@ int main() {
       tv.show(Frame(w, h).paint([](int, int) { return 0x808080; }), 5); OK("plein ecran : cadre rendu vite", tv.crop_ == Crop({0, 0, uint8_t(w - 1), uint8_t(h - 1)})); }
     { Tv tv; tv.show(Frame(w, h).paint([=](int, int y) { return y < h * 2 / 3 ? 0 : 0xffffff; }), 200); OK("scene sombre : pas une bande", tv.crop_.y0 == 0); } }
   { Tv tv; tv.show(Frame(48, 27).paint([](int, int) { return 0xffffff; })); tv.show(Frame(16, 16).paint([](int, int) { return 0xff0000; })); OK("changement de taille", tv.crop_ == Crop({0, 0, 15, 15}) && tv.all([](auto &, const float *v) { return near(v, 0xff0000); })); }
+  { // Menu dont la premiere ligne tremble autour du noir : le cadre ne doit jamais bouger.
+    Tv tv; bool moved = false; float lo = 999, hi = 0;
+    for (int i = 0; i < 600; i++) { const int k = i % 200 < 150 ? 10 : 14; tv.show(Frame(16, 16).paint([=](int, int y) { return y == 0 ? k * 0x010101 : y == 1 ? 0x040404 : 0x99886a; })); moved |= tv.crop_.y0 != 0;
+      for (size_t z = 0; z < tv.seq_.size(); z++) if (tv.seq_[z].side == SIDE_TOP) lo = std::min(lo, tv.hdmi_levels_[z * 3]), hi = std::max(hi, tv.hdmi_levels_[z * 3]); }
+    OK("bord sombre : pas une bande de film", !moved); OK("bord sombre : le haut ne clignote pas", hi - lo < 6); }
+  { // Sous-titres dans la bande du bas : le cadre reste, puis part avec le film.
+    Tv tv; auto film = [](bool text) { return Frame(16, 16).paint([=](int x, int y) { return y < 2 || y > 13 ? (text && y == 14 && x > 4 && x < 11 ? 0xc0c0c0 : 0) : 0x40a0e0; }); };
+    tv.show(film(false), 120); OK("film : cadre", tv.crop_.y0 == 2 && tv.crop_.y1 == 13); tv.show(film(true), 200); OK("sous-titres : cadre garde", tv.crop_.y0 == 2 && tv.crop_.y1 == 13);
+    tv.show(Frame(16, 16).paint([](int, int) { return 0x808080; }), 5); OK("fin du film : cadre rendu", tv.crop_.y0 == 0 && tv.crop_.y1 == 15); }
   { Tv tv; tv.pix_order_[0] = 2; tv.pix_order_[2] = 0; tv.show(Frame(16, 16).paint([](int, int) { return 0xff0000; })); OK("ordre des couleurs", tv.all([](auto &, const float *v) { return near(v, 0x0000ff); })); }
   { Tv tv; tv.inner_mix_ = .5f; tv.show(Frame(48, 27).paint([](int x, int y) { return x < 3 || x > 44 || y < 3 || y > 23 ? 0 : 0xffffff; }), 20); OK("centre clair : eclaire les bords noirs", tv.all([](auto &z, const float *v) { const bool corner = z.t0 < .15f || z.t1 > .85f; return v[0] > (corner ? 0 : 60) && v[0] < 200; })); }
   for (int i = 0; i < 6000; i++) { // Images et reglages au hasard : toujours une vraie valeur entre 0 et 255.

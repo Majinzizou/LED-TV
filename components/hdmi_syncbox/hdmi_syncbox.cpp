@@ -662,10 +662,13 @@ std::string SyncBox::picture_stats() const {
 }
 
 std::string SyncBox::follow_delay() {
-  char buf[64];
+  char buf[128];
   const uint32_t mean = this->delay_count_ == 0 ? 0 : this->delay_sum_us_ / this->delay_count_;
-  snprintf(buf, sizeof(buf), "%u pictures, mean %.1f ms, max %.1f ms, loop %.1f ms", (unsigned) this->delay_count_,
-           mean / 1000.0f, this->delay_max_us_ / 1000.0f, this->loop_gap_us_ / 1000.0f);
+  snprintf(buf, sizeof(buf), "%u pictures, mean %.1f ms, max %.1f ms, loop %.1f ms, work %.1f ms, black %u, lost %u",
+           (unsigned) this->delay_count_, mean / 1000.0f, this->delay_max_us_ / 1000.0f, this->loop_gap_us_ / 1000.0f,
+           this->delay_count_ == 0 ? 0.0f : this->work_sum_us_ / 1000.0f / this->delay_count_, (unsigned) this->black_count_,
+           (unsigned) (this->frames_partial_ + this->frames_dropped_));
+  this->work_sum_us_ = this->black_count_ = 0;
   this->delay_sum_us_ = this->delay_max_us_ = this->delay_count_ = this->loop_gap_us_ = 0;
   return buf;
 }
@@ -1057,8 +1060,12 @@ void SyncBox::loop() {
   if (consumed_hdmi_frame && !udp_active) {
     const uint8_t *end = this->frame_buf_ + size_t(this->frame_w_) * this->frame_h_ * 3;
     const bool black = std::none_of(static_cast<const uint8_t *>(this->frame_buf_), end, [](uint8_t v) { return v > 3; });
-    if (!this->black_hold_.skip(now, black, this->smoothing_ms_ <= 0.0f)) {
+    if (this->black_hold_.skip(now, black, this->smoothing_ms_ <= 0.0f)) {
+      this->black_count_++;
+    } else {
+      const uint32_t work_us = strip_wire_micros();
       received_hdmi_frame = this->process_frame_();
+      this->work_sum_us_ += strip_wire_micros() - work_us;
       this->hdmi_target_ready_ = received_hdmi_frame;
     }
   }
@@ -1285,6 +1292,13 @@ void SyncBox::update_crop_(const uint8_t *rows, const uint8_t *cols, const uint8
     top = 0;
   if (bot > max_v)
     bot = 0;
+  // The bars of a film are the same at the top and at the bottom; a dark sky or menu edge is not a bar.
+  // Subtitles may light one bar: keep the crop as long as the other one is still dark.
+  const int bar = this->crop_.y0;
+  if (bar != 0 && bar == H - 1 - this->crop_.y1 && std::max(top, bot) == bar)
+    top = bot = bar;
+  else
+    top = bot = std::abs(top - bot) > 1 ? 0 : std::min(top, bot);
   while (left <= max_h && left < W && cols[left] < LUM_BAR)
     left++;
   while (right <= max_h && right < W && cols[W - 1 - right] < LUM_BAR)
@@ -1576,7 +1590,7 @@ bool SyncBox::process_frame_() {
 }
 
 void SyncBox::log_stats_() {
-  if ((!this->log_frames_ && !this->log_sections_) || this->frames_total_ - this->last_log_frames_ < 60)
+  if ((!this->log_frames_ && !this->log_sections_) || this->frames_total_ - this->last_log_frames_ < (this->log_sections_ ? 10U : 60U))
     return;
   this->last_log_frames_ = this->frames_total_;
   const uint32_t t0 = micros();
@@ -1604,6 +1618,15 @@ void SyncBox::log_sections_line_() {
     const Color c = this->seg_colors_[s];
     if (k < (int) sizeof(buf) - 10)
       k += snprintf(buf + k, sizeof(buf) - k, "%c%02X%02X%02X ", NAMES[this->seq_[s].side], c.r, c.g, c.b);
+  }
+  // The picture itself, to compare it with the colours above on a PC.
+  const size_t bytes = std::min<size_t>(size_t(this->grid_w_) * this->grid_h_ * 3, 768);
+  char hex[193];
+  for (size_t at = 0; at < bytes; at += 96) {
+    const size_t n = std::min<size_t>(96, bytes - at);
+    for (size_t i = 0; i < n; i++)
+      snprintf(hex + i * 2, 3, "%02X", this->frame_buf_[at + i]);
+    ESP_LOGI(TAG, "pixels %u %u %s", (unsigned) this->frames_total_, (unsigned) at, hex);
   }
   ESP_LOGI(TAG, "sections %s crop x %u..%u y %u..%u inner %.0f%%", buf, this->crop_.x0, this->crop_.x1, this->crop_.y0,
            this->crop_.y1, this->inner_mix_ * 100.0f);
