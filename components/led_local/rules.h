@@ -39,6 +39,19 @@ inline bool whole_list(const char *text) {
   return len >= 2 && text[0] == '[' && text[len - 1] == ']';
 }
 
+// Fingerprint of the page's script, quoted as a web browser expects it.
+inline void fingerprint(const uint8_t *data, size_t size, char out[11]) {
+  uint32_t hash = 2166136261u;
+  for (size_t i = 0; i < size; i++)
+    hash = (hash ^ data[i]) * 16777619u;
+  out[0] = out[9] = '"';
+  out[10] = 0;
+  for (int i = 8; i > 0; i--, hash >>= 4)
+    out[i] = "0123456789abcdef"[hash & 15];
+}
+// The phone already holds this exact script. It may name several copies.
+inline bool same_copy(const char *held, const char *tag) { return strstr(held, tag) != nullptr; }
+
 // Dim light at night. Minutes since midnight; the same start and end means never.
 inline bool is_night(int now, int start, int end) {
   if (now < 0 || start == end)

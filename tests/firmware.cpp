@@ -1,4 +1,5 @@
 // Tests sur PC du code du boitier : veille, minuterie, coupures HDMI, puissance, blocs.
+#include <string>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -133,6 +134,9 @@ int main() {
     OK("peinture : rouge", paint_colour(t, l, 0) == 0xff0000); OK("peinture : majuscules", paint_colour(t, l, 1) == 0x00ff7a);
     OK("peinture : lettre fausse", paint_colour(t, l, 2) == -1); OK("peinture : texte coupe", paint_colour(t, l, 3) == -1); OK("peinture : vide", paint_colour("", 0, 0) == -1); }
   for (auto &[t, r] : std::initializer_list<std::pair<const char *, bool>>{{"[]", true}, {"[{}]", true}, {"[", false}, {"", false}, {"[{\"name\":", false}, {"{}", false}}) OK("liste complete", esphome::led_local::whole_list(t) == r);
+  { using namespace esphome::led_local; const uint8_t a[] = {1, 2, 3}, b[] = {1, 2, 4}; char x[11], y[11], z[11]; fingerprint(a, 3, x); fingerprint(a, 3, y); fingerprint(b, 3, z);
+    OK("empreinte stable, 10 signes entre guillemets", !strcmp(x, y) && strlen(x) == 10 && x[0] == '"' && x[9] == '"'); OK("empreinte change avec l'appli", strcmp(x, z));
+    OK("copie du telephone reconnue", same_copy(x, x) && same_copy((std::string("W/") + x + ", " + z).c_str(), x)); OK("vieille copie refusee", !same_copy(z, x) && !same_copy("", x)); }
   { using namespace esphome::hdmi_syncbox;
     const uint32_t p[4] = {0xFF0000, 0x00FF00, 0x0000FF, 0x000000};
     for (int i = 0; i < 4; i++) {

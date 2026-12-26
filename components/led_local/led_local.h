@@ -8,7 +8,8 @@
 
 namespace esphome::led_local {
 
-// First in line on the web server: refuses visitors from outside the home network and serves /moods.
+// First in line on the web server: refuses visitors from outside the home network, serves /moods
+// and the page's script, which phones may keep.
 // Everything else goes on to ESPHome's own handlers.
 class LedLocal : public Component, public AsyncWebHandler {
  public:
@@ -27,6 +28,7 @@ class LedLocal : public Component, public AsyncWebHandler {
   };
   bool allowed_(AsyncWebServerRequest *request) const;
 
+  char script_tag_[11]{};
   Stored moods_{};  // JSON written and checked by the page.
   ESPPreferenceObject pref_;
 };

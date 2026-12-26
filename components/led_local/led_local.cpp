@@ -4,6 +4,7 @@
 
 #include "esphome/core/helpers.h"
 #include "esphome/components/captive_portal/captive_portal.h"
+#include "esphome/components/web_server/web_server.h"
 
 namespace esphome::led_local {
 
@@ -12,6 +13,7 @@ void LedLocal::setup() {
   if (!this->pref_.load(&this->moods_))
     this->moods_ = {};
   this->moods_.text[MAX_MOODS] = 0;
+  fingerprint(ESPHOME_WEBSERVER_JS_INCLUDE, ESPHOME_WEBSERVER_JS_INCLUDE_SIZE, this->script_tag_);
   web_server_base::global_web_server_base->add_handler_without_auth(this);
 }
 
@@ -25,7 +27,8 @@ bool LedLocal::allowed_(AsyncWebServerRequest *request) const {
 }
 
 bool LedLocal::canHandle(AsyncWebServerRequest *request) const {
-  return request->url() == "/moods" || !this->allowed_(request);
+  return request->url() == "/moods" || (request->url() == "/0.js" && request->method() == HTTP_GET) ||
+         !this->allowed_(request);
 }
 
 void LedLocal::handleBody(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
@@ -40,6 +43,20 @@ void LedLocal::handleBody(AsyncWebServerRequest *request, uint8_t *data, size_t 
 void LedLocal::handleRequest(AsyncWebServerRequest *request) {
   if (!this->allowed_(request)) {
     request->send(403, "text/plain", "LED TV: home network only / uniquement sur le Wi-Fi de la maison");
+    return;
+  }
+  if (request->url() == "/0.js") {
+    // The phone keeps the script, and only asks whether it changed: 50 KB saved at each opening.
+    const AsyncWebHeader *held = request->getHeader("If-None-Match");
+    const bool same = held != nullptr && same_copy(held->value().c_str(), this->script_tag_);
+    AsyncWebServerResponse *response =
+        same ? request->beginResponse(304)
+             : request->beginResponse(200, "text/javascript", ESPHOME_WEBSERVER_JS_INCLUDE, ESPHOME_WEBSERVER_JS_INCLUDE_SIZE);
+    if (!same)
+      response->addHeader("Content-Encoding", "gzip");
+    response->addHeader("Cache-Control", "no-cache");
+    response->addHeader("ETag", this->script_tag_);
+    request->send(response);
     return;
   }
   if (request->method() == HTTP_GET) {

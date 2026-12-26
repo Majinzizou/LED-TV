@@ -877,7 +877,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr('Auto');
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.23';
+const VERSION = '3.24';
 const WAKE = 'Allume l’appareil, puis vérifie son câble HDMI ou l’entrée choisie sur l’adaptateur.';
 function diag() {
   const v = id => S['sensor/' + id]?.value, wifi = v('WiFi signal'), mem = v('Free memory'), fps = v('Input FPS'), cuts = v('Picture cuts'), sig = S['binary_sensor/HDMI signal']?.state === 'ON';

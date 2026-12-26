@@ -83,7 +83,7 @@ function odd(isOn, m, sig) {
   $('#warnfix').onclick = () => setHdr('Auto');
   $('#warnno').onclick = () => { oddNo = looks; draw(); };
 }
-const VERSION = '3.23';
+const VERSION = '3.24';
 const WAKE = 'Allume l’appareil, puis vérifie son câble HDMI ou l’entrée choisie sur l’adaptateur.';
 // Etat du boitier en mots simples, avec quoi faire quand quelque chose ne va pas.
 function diag() {
