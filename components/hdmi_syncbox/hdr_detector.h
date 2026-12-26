@@ -14,11 +14,14 @@ namespace esphome::hdmi_syncbox {
 class HdrDetector {
  public:
   static constexpr uint32_t SAMPLE_MS = 95, GAP_MS = 700;
-  static constexpr uint32_t ENTER_MS = 10000, LEAVE_MS = 5000;
+  static constexpr uint32_t ENTER_MS = 1000, LEAVE_MS = 1000;
   // After a hole in the picture (HDMI switch, console restarting the link) the source may be another one.
-  static constexpr uint32_t FRESH_MS = 20000, FRESH_ENTER_MS = 3500, FRESH_LEAVE_MS = 2500, WEAK_LEAVE_MS = 5000;
-  static constexpr uint32_t REENTER_MS = 60000;  // This source has already shown ordinary video.
-  static constexpr int LIT = 50, PART = 10;  // Colours count from this level, when a tenth of the lit cells agree.
+  static constexpr uint32_t FRESH_MS = 20000, FRESH_ENTER_MS = 300, FRESH_LEAVE_MS = 300, WEAK_LEAVE_MS = 1000;
+  // This source has already shown ordinary video: a start-up logo costs little, a film or a real HDR exit the most.
+  static constexpr uint32_t REENTER_MS = 60000, REENTER_PER_SDR = 2;
+  static constexpr int LIT = 20, PART = 10;  // Colours count from this level, when a tenth of the lit cells agree.
+  // PQ lifts the shadows: measured HDR keeps at most 35 % of its visible cells this dark, a dark SDR film 60 to 90 %.
+  static constexpr int SEEN = 6, SHADOW = 30, SHADOWS = 60;
   static constexpr int SPARK = 115, SPARKS = 4;  // A dark scene still counts with a few cells this bright.
   static constexpr int BRIGHT = 90, UNIFORM = 20;
   static constexpr int ENTER_PEAK = 175, ENTER_PURITY = 5;
@@ -37,7 +40,8 @@ class HdrDetector {
   // Returns true when the mode changes.
   bool observe(const uint8_t *p, size_t cells, uint8_t ir, uint8_t ig, uint8_t ib, uint32_t now) {
     if (now - this->last_frame_ > GAP_MS) {  // Consoles renegotiate the link when HDR is toggled: collect afresh.
-      this->seen_sdr_ = false;
+      this->seen_sdr_ = this->unsure_ = false;
+      this->sdr_ms_ = 0;
       this->enter_ = this->leave_ = 0;
       this->fresh_ = true;
       this->fresh_since_ = now;
@@ -52,11 +56,14 @@ class HdrDetector {
     const uint32_t dt = std::min<uint32_t>(elapsed, 250);
     this->verdict = this->judge_(p, cells, ir, ig, ib);
     if (this->verdict == LIKE_SDR) {
+      this->sdr_ms_ = std::min(this->sdr_ms_ + dt, uint32_t{REENTER_MS});
       this->enter_ = 0;
+      this->unsure_ = false;
       if (!this->hdr_) {
         this->seen_sdr_ = true;
       } else if ((this->leave_ += dt) >= (this->fresh_ ? FRESH_LEAVE_MS : LEAVE_MS)) {
         this->hdr_ = false;
+        this->sdr_ms_ = REENTER_MS;
         this->seen_sdr_ = true;
         this->leave_ = 0;
         return true;
@@ -66,12 +73,16 @@ class HdrDetector {
       this->enter_ = 0;
       if (this->hdr_ && this->fresh_ && (this->leave_ += dt) >= WEAK_LEAVE_MS) {
         this->hdr_ = false;
+        this->unsure_ = true;  // Come back quickly if the picture looks like HDR after all.
         this->leave_ = 0;
         return true;
       }
     } else if (this->verdict == LIKE_HDR) {
       this->leave_ -= std::min(this->leave_, dt / 4);
-      if (!this->hdr_ && (this->enter_ += dt) >= (this->seen_sdr_ ? REENTER_MS : this->fresh_ ? FRESH_ENTER_MS : ENTER_MS)) {
+      const uint32_t wait = this->seen_sdr_ ? std::min(ENTER_MS + REENTER_PER_SDR * this->sdr_ms_, uint32_t{REENTER_MS})
+                            : this->fresh_ || this->unsure_ ? FRESH_ENTER_MS
+                                                            : ENTER_MS;
+      if (!this->hdr_ && (this->enter_ += dt) >= wait) {
         this->hdr_ = true;
         this->enter_ = 0;
         return true;
@@ -83,7 +94,7 @@ class HdrDetector {
  protected:
   Verdict judge_(const uint8_t *p, size_t cells, uint8_t ir, uint8_t ig, uint8_t ib) {
     size_t bright = 0, near_sdr = 0, sure_sdr = 0, above = 0;
-    size_t lit = 0, vivid_sdr = 0, vivid_doubt = 0, vivid_some = 0;
+    size_t seen = 0, shadow = 0, lit = 0, vivid_sdr = 0, vivid_doubt = 0, vivid_some = 0;
     int top = -1, best = -1, low[3] = {255, 255, 255}, high[3] = {0, 0, 0};
     for (size_t i = 0; i < cells; i++, p += 3) {
       const int c[3] = {p[ir], p[ig], p[ib]};
@@ -97,6 +108,8 @@ class HdrDetector {
         top = hi;
         std::copy(c, c + 3, this->peak);
       }
+      seen += hi >= SEEN;
+      shadow += hi >= SEEN && hi < SHADOW;
       if (hi < LIT)
         continue;
       // A wide-gamut HDR red also loses its blue entirely, but keeps about half as much green.
@@ -121,12 +134,13 @@ class HdrDetector {
     this->wide = above;
     const int spread = std::max(high[0] - low[0], std::max(high[1] - low[1], high[2] - low[2]));
     this->pure = false;
-    if (lit * 8 < cells || spread < UNIFORM)
+    if (seen * 16 < cells || spread < UNIFORM)
       return IGNORED;
+    const bool colours = lit * 16 >= cells;
     const bool enough = bright * 8 >= cells;
-    if ((enough && sure_sdr >= 2) || vivid_sdr * PART >= lit)
+    if ((enough && sure_sdr >= 2) || (colours && vivid_sdr * PART >= lit))
       return LIKE_SDR;
-    this->pure = vivid_doubt * PART >= lit;
+    this->pure = (colours && vivid_doubt * PART >= lit) || shadow * 100 >= seen * SHADOWS;
     if (this->pure)
       return DOUBT;
     if (!enough && (top < SPARK || bright < SPARKS))
@@ -134,8 +148,8 @@ class HdrDetector {
     return near_sdr == 0 && vivid_some * PART < lit ? LIKE_HDR : DOUBT;
   }
   uint32_t last_frame_{0}, last_sample_{0};
-  uint32_t enter_{0}, leave_{0}, fresh_since_{0};
-  bool hdr_{false}, seen_sdr_{false}, fresh_{false};
+  uint32_t enter_{0}, leave_{0}, fresh_since_{0}, sdr_ms_{0};
+  bool hdr_{false}, seen_sdr_{false}, fresh_{false}, unsure_{false};
 };
 
 }  // namespace esphome::hdmi_syncbox

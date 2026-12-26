@@ -132,10 +132,10 @@ int main() {
     HdrDetector d; uint32_t now = 5000;
     const auto feed = [&](const Bytes &b, uint32_t limit) { const uint32_t from = now; while (now - from < limit) { now += 100; if (d.observe(b.data(), STOCK / 3, 0, 1, 2, now)) return now - from; } return uint32_t(0); };
     uint32_t t = feed(hdr, 30000); OK("HDR reconnu au depart", d.hdr() && t <= 6000);
-    feed(hdr, 30000); t = feed(sdr, 30000); OK("sans coupure : 5 s avant de quitter le HDR", !d.hdr() && t >= 4900);
+    feed(hdr, 30000); t = feed(sdr, 30000); OK("sans coupure : HDR quitte en 1 s", !d.hdr() && t >= 900 && t <= 1200);
     OK("sans coupure : pas de retour rapide en HDR", feed(hdr, 30000) == 0 && !d.hdr());
-    now += 1500; t = feed(hdr, 30000); OK("apres coupure : HDR en 6 s au plus", d.hdr() && t <= 6000);
-    now += 1500; t = feed(sdr, 30000); OK("apres coupure : SDR en 3 s au plus", !d.hdr() && t && t <= 3000);
+    now += 1500; t = feed(hdr, 30000); OK("apres coupure : HDR en 0,4 s au plus", d.hdr() && t <= 400);
+    now += 1500; t = feed(sdr, 30000); OK("apres coupure : SDR en 0,4 s au plus", !d.hdr() && t && t <= 400);
     Bytes terne(STOCK, 90), eclat(STOCK, 90); std::fill_n(terne.begin(), 60, 190); std::fill_n(eclat.begin(), 9, 190);
     now += 1500; feed(hdr, 30000); feed(hdr, 30000); OK("sans coupure : une image terne ne change rien", feed(terne, 30000) == 0 && d.hdr());
     now += 1500; OK("apres coupure : un petit eclat HDR ne change rien", feed(eclat, 30000) == 0 && d.hdr());
@@ -157,6 +157,19 @@ int main() {
       HdrDetector n; uint32_t at = 5000; for (int k = 0; k < 40; k++) n.observe(nuit.data(), STOCK / 3, 0, 1, 2, at += 100); OK("jeu sombre : HDR en 4 s", n.hdr());
       HdrDetector m; for (size_t i = 0; i < 6 * 3; i++) nuit[i] = 95; for (int k = 0; k < 300; k++) m.observe(nuit.data(), STOCK / 3, 0, 1, 2, at += 100); OK("scene sombre sans point clair : on ne decide rien", !m.hdr()); }
     OK("profil : choix", !film_profile(0, false) && !film_profile(0, true) && film_profile(1, true) && film_profile(1, false)); OK("profil Auto", film_profile(2, false) && !film_profile(2, true));
+    { const auto film = [](int light) { Bytes b(STOCK, 0); for (int i = 0; i < 90; i++) { const int v = i < 70 ? 8 + i % 20 : light; b[i * 3] = v; b[i * 3 + 1] = v * 8 / 10; b[i * 3 + 2] = v * 6 / 10; } return b; };
+      const auto hdr = [] { Bytes b(STOCK); for (int i = 0; i < 256; i++) { const int v = 40 + i % 100; b[i * 3] = v; b[i * 3 + 1] = v * 9 / 10; b[i * 3 + 2] = v * 8 / 10; } return b; };
+      const auto play = [](HdrDetector &d, uint32_t &t, const Bytes &b, int ms) { for (int m = 0; m < ms; m += 100) d.observe(b.data(), 256, 0, 1, 2, t += 100); return d.hdr(); };
+      HdrDetector d; uint32_t t = 5000; OK("film sombre : HDR au depart", play(d, t, hdr(), 25000));
+      OK("film sombre sans coupure : HDR garde", play(d, t, film(60), 60000)); t += 1500;
+      OK("retour HDR apres coupure : HDR garde", play(d, t, hdr(), 15000)); t += 1500;
+      OK("film sombre apres coupure : SDR en 6 s", !play(d, t, film(60), 6000)); OK("puis HDR de nouveau", play(d, t, hdr(), 12000));
+      t += 1500; play(d, t, film(60), 25000); OK("sortie peu sure, longtemps apres : HDR rendu en 4 s", !d.hdr() && play(d, t, hdr(), 4000));
+      Bytes sdr(STOCK); for (int i = 0; i < 256; i++) { sdr[i * 3] = 240; sdr[i * 3 + 1] = i % 200; sdr[i * 3 + 2] = 5; }
+      t += 1500; play(d, t, film(60), 25000); play(d, t, sdr, 30000); OK("sortie confirmee par de vraies couleurs SDR : pas de retour rapide", !play(d, t, hdr(), 30000));
+      HdrDetector l; uint32_t u = 5000; play(l, u, sdr, 1000); OK("logo SDR d'une seconde sans coupure : HDR en 4 s", play(l, u, hdr(), 4000));
+      HdrDetector g; u = 5000; play(g, u, sdr, 60000); OK("long film SDR : une minute de protection", !play(g, u, hdr(), 58000));
+      HdrDetector q; u = 5000; OK("console au demarrage : HDR en 0,4 s", play(q, u, hdr(), 400)); }
     { Hello h; const uint32_t t0 = 60000; OK("signe : rien sans allumage", h.level(t0) == 0); h.arm(); OK("signe : tout de suite", h.level(t0) > 0.3f && h.level(t0 + 2400) > 0.3f);
       const float half = h.level(t0 + 2750); OK("signe : s'eteint en douceur", half > 0.1f && half < 0.3f); OK("signe : puis noir", h.level(t0 + 3000) == 0 && h.level(t0 + 90000) == 0);
       h.arm(); h.disarm(); OK("signe : pas quand l'image se perd", h.level(t0 + 100000) == 0); Hello b; b.arm(); OK("signe : pas au demarrage", b.level(3000) == 0 && b.level(20000) == 0);
