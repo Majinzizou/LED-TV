@@ -137,6 +137,9 @@ int main() {
   { using namespace esphome::led_local; const uint8_t a[] = {1, 2, 3}, b[] = {1, 2, 4}; char x[11], y[11], z[11]; fingerprint(a, 3, x); fingerprint(a, 3, y); fingerprint(b, 3, z);
     OK("empreinte stable, 10 signes entre guillemets", !strcmp(x, y) && strlen(x) == 10 && x[0] == '"' && x[9] == '"'); OK("empreinte change avec l'appli", strcmp(x, z));
     OK("copie du telephone reconnue", same_copy(x, x) && same_copy((std::string("W/") + x + ", " + z).c_str(), x)); OK("vieille copie refusee", !same_copy(z, x) && !same_copy("", x)); }
+  { InputLog j; OK("journal : depart", j.update(36000, false, false, 0) && j.text() == "10:00:00 off, 10:00:00 start"); OK("journal : rien de neuf", !j.update(36001, false, true, 0));
+    OK("journal : HDR", j.update(36005, true, true, 0) && j.text().rfind("10:00:05 HDR, ", 0) == 0); OK("journal : coupure sans changer d'etat", j.update(36010, true, true, 1) && j.text().rfind("10:00:10 cut, 10:00:05 HDR", 0) == 0);
+    bool tout = true; for (int i = 0; i < 500; i++) tout &= j.update(86395 + i, true, i % 2, 1); OK("journal : chaque changement compte", tout); const auto x = j.text(); OK("journal : 16 lignes, moins de 256 signes", std::count(x.begin(), x.end(), ',') == 15 && x.size() < 256); OK("journal : minuit", x.rfind("00:08:14 HDR, 00:08:13 SDR", 0) == 0); }
   { using namespace esphome::hdmi_syncbox;
     const uint32_t p[4] = {0xFF0000, 0x00FF00, 0x0000FF, 0x000000};
     for (int i = 0; i < 4; i++) {

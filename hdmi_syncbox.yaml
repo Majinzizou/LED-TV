@@ -573,6 +573,18 @@ text_sensor:
     entity_category: diagnostic
     lambda: return id(box).follow_delay();
     update_interval: 30s
+  # Les 16 derniers evenements de l'entree : coupures, extinctions, HDR ou SDR. Sans heure d'Internet : temps depuis l'allumage.
+  - platform: template
+    name: "Input history"
+    entity_category: diagnostic
+    lambda: |-
+      static esphome::hdmi_syncbox::InputLog history;
+      auto now = id(clock_time).now();
+      const uint32_t clock = now.is_valid() ? now.hour * 3600 + now.minute * 60 + now.second : millis() / 1000;
+      if (!history.update(clock, id(box).has_signal(), id(box).is_hdr(), id(box).picture_cuts()))
+        return {};
+      return history.text();
+    update_interval: 250ms
   - platform: template
     name: "Picture stats"
     entity_category: diagnostic

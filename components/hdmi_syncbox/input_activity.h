@@ -1,8 +1,11 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <string>
 
 namespace esphome::hdmi_syncbox {
 
@@ -127,6 +130,56 @@ class CutCounter {
  private:
   static constexpr uint32_t MIN_MS = 700, MAX_MS = 15000, STEADY_FRAMES = 20;
   uint32_t last_{0}, count_{0}, steady_{0};
+};
+
+// What the input did lately, newest first: "17:40:27 HDR, 17:40:21 off". Explains a cut seen from the sofa.
+// Kept in memory only: a start of the box shows as "start".
+class InputLog {
+ public:
+  // True when something new was written down.
+  bool update(uint32_t clock_s, bool signal, bool hdr, uint32_t cuts) {
+    const Kind now = !signal ? OFF : hdr ? HDR : SDR;
+    const uint8_t before = this->total_;
+    if (this->total_ == 0)
+      this->add_(clock_s, START);
+    if (cuts != this->cuts_)
+      this->add_(clock_s, CUT);
+    this->cuts_ = cuts;
+    if (now != this->state_)
+      this->add_(clock_s, now);
+    this->state_ = now;
+    return this->total_ != before;
+  }
+  std::string text() const {
+    static const char *const NAMES[] = {"start", "off", "SDR", "HDR", "cut"};
+    std::string out;
+    for (uint8_t i = 0; i < std::min<uint8_t>(this->total_, SIZE); i++) {
+      const Entry &e = this->entries_[(this->next_ + SIZE - 1 - i) % SIZE];
+      char buf[24];
+      snprintf(buf, sizeof(buf), "%s%02u:%02u:%02u %s", i == 0 ? "" : ", ", unsigned(e.clock_s / 3600 % 24),
+               unsigned(e.clock_s / 60 % 60), unsigned(e.clock_s % 60), NAMES[e.kind]);
+      out += buf;
+    }
+    return out;
+  }
+
+ private:
+  enum Kind : uint8_t { START, OFF, SDR, HDR, CUT };
+  struct Entry {
+    uint32_t clock_s;
+    Kind kind;
+  };
+  static constexpr uint8_t SIZE = 16;
+  void add_(uint32_t clock_s, Kind kind) {
+    this->entries_[this->next_] = {clock_s, kind};
+    this->next_ = (this->next_ + 1) % SIZE;
+    // Stays between 16 and 31 once full: never back to 0, and always different after an entry.
+    this->total_ = this->total_ >= 2 * SIZE - 1 ? SIZE : this->total_ + 1;
+  }
+  Entry entries_[SIZE]{};
+  uint32_t cuts_{0};
+  uint8_t next_{0}, total_{0};
+  Kind state_{START};
 };
 
 // A short burst acquires the signal. Once acquired, isolated corrupt or
