@@ -132,7 +132,7 @@ int main() {
     HdrDetector d; uint32_t now = 5000;
     const auto feed = [&](const Bytes &b, uint32_t limit) { const uint32_t from = now; while (now - from < limit) { now += 100; if (d.observe(b.data(), STOCK / 3, 0, 1, 2, now)) return now - from; } return uint32_t(0); };
     uint32_t t = feed(hdr, 30000); OK("HDR reconnu au depart", d.hdr() && t <= 6000);
-    feed(hdr, 30000); t = feed(sdr, 30000); OK("sans coupure : HDR quitte en 1 s", !d.hdr() && t >= 900 && t <= 1200);
+    feed(hdr, 30000); t = feed(sdr, 30000); OK("sans coupure : HDR quitte en 0,4 s", !d.hdr() && t && t <= 400);
     OK("sans coupure : pas de retour rapide en HDR", feed(hdr, 30000) == 0 && !d.hdr());
     now += 1500; t = feed(hdr, 30000); OK("apres coupure : HDR en 0,4 s au plus", d.hdr() && t <= 400);
     now += 1500; t = feed(sdr, 30000); OK("apres coupure : SDR en 0,4 s au plus", !d.hdr() && t && t <= 400);
@@ -148,10 +148,17 @@ int main() {
     { // Scenes sombres : la purete des couleurs departage. Moitie grise, moitie coloree.
       const auto scene = [&](int r, int g, int b, int grey = 100) { Bytes x(STOCK, uint8_t(grey)); for (size_t i = 0; i < STOCK / 2; i += 3) { x[i] = r; x[i + 1] = g; x[i + 2] = b; } return x; };
       HdrDetector n; uint32_t at = 5000; const auto play = [&](const Bytes &x, uint32_t ms) { for (uint32_t k = 0; k < ms; k += 100) n.observe(x.data(), STOCK / 3, 0, 1, 2, at += 100); return n.hdr(); };
-      OK("film sombre SDR : pas pris pour du HDR", !play(scene(14, 60, 120), 30000)); OK("SDR deja vu : une scene grise n'y change rien", !play(scene(140, 120, 100), 30000));
+      OK("film sombre SDR : pas pris pour du HDR", !play(scene(30, 100, 40), 30000)); OK("SDR deja vu : une scene grise n'y change rien", !play(scene(140, 120, 100), 30000));
       at += 1500; OK("jeu HDR colore reconnu", play(scene(140, 110, 70), 8000)); OK("HDR : rouge vif garde", play(scene(140, 70, 0), 30000)); OK("HDR : bleu mesure sur la console garde", play(scene(67, 38, 159), 30000));
-      at += 1500; OK("film tres sombre apres la console : SDR", !play(scene(6, 40, 80, 60), 4000));
-      at += 1500; play(scene(140, 110, 70), 8000); at += 1500; OK("couleurs un peu trop pures apres la console : SDR", !play(scene(20, 60, 100), 6000)); }
+      at += 1500; OK("film tres sombre apres la console : SDR", !play(scene(12, 62, 20, 60), 4000));
+      at += 1500; play(scene(140, 110, 70), 8000); at += 1500; OK("vert impossible en HDR apres la console : SDR", !play(scene(20, 80, 20), 1000));
+      at += 1500; OK("console de retour", play(scene(140, 110, 70), 8000)); OK("jeu HDR de nuit, bleu fonce : HDR garde", play(scene(14, 60, 120), 30000));
+      at += 1500; OK("meme chose apres une coupure", play(scene(6, 40, 80, 60), 30000)); }
+    { // Couleurs P3 les plus vives, a toutes les lumieres : possibles en HDR, donc jamais une preuve de SDR.
+      const auto pq = [](double n) { const double m = std::pow(std::max(n, 0.0) / 10000, .1593017578125); return uint8_t(std::lround(255 * std::pow((.8359375 + 18.8515625 * m) / (1 + 18.6875 * m), 78.84375))); };
+      for (double nits : {2., 5., 12., 40., 120., 200.}) for (int k = 1; k < 7; k++) { const double r = k & 1, g = k >> 1 & 1, b = k >> 2; Bytes x(STOCK, pq(nits * .4));
+        for (size_t i = 0; i < STOCK / 2; i += 3) { x[i] = pq(nits * (.7538 * r + .1986 * g + .0476 * b)); x[i + 1] = pq(nits * (.0457 * r + .9418 * g + .0125 * b)); x[i + 2] = pq(nits * (-.0012 * r + .0176 * g + .9836 * b)); }
+        HdrDetector v; v.observe(x.data(), STOCK / 3, 0, 1, 2, 5000); OK("P3 vif : pas une preuve de SDR", v.verdict != HdrDetector::LIKE_SDR); } }
     { // Scene de jeu sombre avec quelques points clairs : le HDR revient quand meme, et vite.
       Bytes nuit(STOCK, 40); for (size_t i = 0; i < 40 * 3; i++) nuit[i] = 70; for (size_t i = 0; i < 6 * 3; i++) nuit[i] = 125;
       HdrDetector n; uint32_t at = 5000; for (int k = 0; k < 40; k++) n.observe(nuit.data(), STOCK / 3, 0, 1, 2, at += 100); OK("jeu sombre : HDR en 4 s", n.hdr());
@@ -160,15 +167,20 @@ int main() {
     { const auto film = [](int light) { Bytes b(STOCK, 0); for (int i = 0; i < 90; i++) { const int v = i < 70 ? 8 + i % 20 : light; b[i * 3] = v; b[i * 3 + 1] = v * 8 / 10; b[i * 3 + 2] = v * 6 / 10; } return b; };
       const auto hdr = [] { Bytes b(STOCK); for (int i = 0; i < 256; i++) { const int v = 40 + i % 100; b[i * 3] = v; b[i * 3 + 1] = v * 9 / 10; b[i * 3 + 2] = v * 8 / 10; } return b; };
       const auto play = [](HdrDetector &d, uint32_t &t, const Bytes &b, int ms) { for (int m = 0; m < ms; m += 100) d.observe(b.data(), 256, 0, 1, 2, t += 100); return d.hdr(); };
+      Bytes pale(STOCK, 100); std::fill_n(pale.begin(), STOCK / 2, 190); Bytes vert(STOCK, 30); for (int i = 0; i < 60; i++) { vert[i * 3] = 20; vert[i * 3 + 1] = 80; vert[i * 3 + 2] = 20; }
       HdrDetector d; uint32_t t = 5000; OK("film sombre : HDR au depart", play(d, t, hdr(), 25000));
       OK("film sombre sans coupure : HDR garde", play(d, t, film(60), 60000)); t += 1500;
       OK("retour HDR apres coupure : HDR garde", play(d, t, hdr(), 15000)); t += 1500;
-      OK("film sombre apres coupure : SDR en 6 s", !play(d, t, film(60), 6000)); OK("puis HDR de nouveau", play(d, t, hdr(), 12000));
-      t += 1500; play(d, t, film(60), 25000); OK("sortie peu sure, longtemps apres : HDR rendu en 4 s", !d.hdr() && play(d, t, hdr(), 4000));
+      OK("jeu HDR sombre apres coupure : HDR garde", play(d, t, film(60), 60000)); t += 1500;
+      OK("film sombre aux couleurs SDR apres coupure : SDR tout de suite", !play(d, t, vert, 300)); t += 1500; OK("puis HDR de nouveau", play(d, t, hdr(), 1000));
+      t += 1500; play(d, t, pale, 25000); OK("sortie peu sure, longtemps apres : HDR rendu en 4 s", !d.hdr() && play(d, t, hdr(), 4000));
       Bytes sdr(STOCK); for (int i = 0; i < 256; i++) { sdr[i * 3] = 240; sdr[i * 3 + 1] = i % 200; sdr[i * 3 + 2] = 5; }
-      t += 1500; play(d, t, film(60), 25000); play(d, t, sdr, 30000); OK("sortie confirmee par de vraies couleurs SDR : pas de retour rapide", !play(d, t, hdr(), 30000));
+      t += 1500; play(d, t, pale, 25000); play(d, t, sdr, 30000); OK("sortie confirmee par de vraies couleurs SDR : pas de retour rapide", !play(d, t, hdr(), 30000));
       HdrDetector l; uint32_t u = 5000; play(l, u, sdr, 1000); OK("logo SDR d'une seconde sans coupure : HDR en 4 s", play(l, u, hdr(), 4000));
       HdrDetector g; u = 5000; play(g, u, sdr, 60000); OK("long film SDR : une minute de protection", !play(g, u, hdr(), 58000));
+      HdrDetector c; u = 5000; play(c, u, hdr(), 30000); u += 1500; play(c, u, sdr, 200); OK("eclair SDR apres une coupure : HDR rendu en 1 s", play(c, u, hdr(), 1000));
+      u += 1500; play(c, u, sdr, 1000); OK("logo SDR apres une coupure : HDR rendu en 3 s", play(c, u, hdr(), 3000));
+      u += 1500; OK("coupure : une image isolee ne suffit pas pour quitter le HDR", play(c, u, sdr, 100)); OK("coupure : SDR en deux images", !play(c, u, sdr, 100)); u += 1500; OK("coupure : HDR des la premiere image", play(c, u, hdr(), 100));
       HdrDetector q; u = 5000; OK("console au demarrage : HDR en 0,4 s", play(q, u, hdr(), 400)); }
     { Hello h; const uint32_t t0 = 60000; OK("signe : rien sans allumage", h.level(t0) == 0); h.arm(); OK("signe : tout de suite", h.level(t0) > 0.3f && h.level(t0 + 2400) > 0.3f);
       const float half = h.level(t0 + 2750); OK("signe : s'eteint en douceur", half > 0.1f && half < 0.3f); OK("signe : puis noir", h.level(t0 + 3000) == 0 && h.level(t0 + 90000) == 0);
